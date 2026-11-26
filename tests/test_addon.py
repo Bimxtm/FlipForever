@@ -4392,6 +4392,14 @@ assert _engine.merge_notes(_nc, "R", {5: {"text": "older", "t": 50}, 6: {"text":
 assert _engine.notes_text(_nc, "R") == {5: "buy under 2g", 6: "game note"}
 assert _engine.merge_notes(_nc, "R", {5: {"text": "", "t": 200}}) == 1   # removed in game
 assert _engine.notes_text(_nc, "R") == {6: "game note"} and list(_engine.all_notes(_nc)) == ["R"]
+# scans keep prices above 2^31 copper (an 800,000g listing broke WoW's %d on AUCTION_HOUSE_CLOSED)
+lua.execute("""
+local FF = FlipForever
+FF:AddScan("partial", { [77001] = { min = 8000000000, p25 = 8000000000, qty = 1, n = 1 } })
+local scans = FF:DB().scans
+BIGSCAN = scans[#scans].d
+""")
+assert L("BIGSCAN") == "77001:8000000000:8000000000:1:1", L("BIGSCAN")
 # gold per hour (app setting gold_per_hour): play sessions from the addon, gold change per hour played
 lua.execute("""
 local FF, S = FlipForever, FlipForever.Sessions

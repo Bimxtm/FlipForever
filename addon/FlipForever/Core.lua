@@ -304,7 +304,9 @@ function FF:AddScan(src, items)
   local parts, count = {}, 0
   for id, a in pairs(items) do
     count = count + 1
-    parts[#parts + 1] = ("%d:%d:%d:%d:%d"):format(id, a.min, a.p25 or a.min, a.qty, a.n)
+    -- "%.0f", not "%d": WoW's %d stops at 2^31 copper (~214,748g) and a joke listing at 800,000g broke it
+    parts[#parts + 1] = ("%.0f:%.0f:%.0f:%.0f:%.0f"):format(id, math.floor(a.min or 0), math.floor(a.p25 or a.min or 0),
+      math.floor(a.qty or 0), math.floor(a.n or 0))
   end
   if count == 0 then return 0 end
   local scans = self:DB().scans
