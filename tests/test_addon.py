@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5013,4 +5013,46 @@ assert L("GB_ROW") == "spell,Power Word: Fortitude,party1" and L("GB_SHOWN") == 
 assert L("GB_MAGE") == "1:party2", L("GB_MAGE")
 assert L("GB_PALA") == "party1/Blessing of Might,party2/Blessing of Wisdom", L("GB_PALA")
 assert L("GB_DONE") == "false" and L("GB_OFF") == 0 and L("GB_SECRET") == 0
+# --- resurrect helper (switch resurrectHelper): dead group members, click to resurrect
+lua.execute("""
+local R = FlipForever.Resurrect
+local s = FlipForeverDB.settings
+local old = { UnitClass, UnitExists, UnitName, UnitIsUnit, KNOWN, UnitIsDeadOrGhost, UnitIsGhost, UnitHasIncomingResurrection, IsInRaid }
+UnitClass = function() return "Priest", "PRIEST" end
+local DEAD = { party1 = true, party2 = true, party3 = true }
+UnitExists = function(u) return u == "player" or u == "party1" or u == "party2" or u == "party3" or u == "party4" end
+UnitName = function(u) return ({ party1 = "Thrall", party2 = "Jaina", party3 = "Anduin", party4 = "Valeera" })[u] end
+UnitIsUnit = function(a, b) return a == b end
+UnitIsDeadOrGhost = function(u) return DEAD[u] or false end
+UnitIsGhost = function(u) return u == "party2" end
+UnitHasIncomingResurrection = function(u) return u == "party3" end
+IsInRaid = function() return false end
+KNOWN = {}
+RS_UNKNOWN = #R:Dead()
+KNOWN = { "Resurrection" }
+local d = R:Dead()
+local parts = {}
+for _, e in ipairs(d) do parts[#parts + 1] = e.unit end
+RS_ORDER = table.concat(parts, ",")
+RS_LABEL = R:Label(d[2]) .. "|" .. R:Label(d[3])
+R:Apply()
+local r1 = _G.FlipForeverResRow1
+RS_ROW = tostring(r1:GetAttribute("type1")) .. "," .. tostring(r1:GetAttribute("spell1")) .. "," .. tostring(r1:GetAttribute("unit"))
+RS_SHOWN = tostring(_G.FlipForeverResFrame:IsShown())
+DEAD.player = true
+RS_SELFDEAD = #R:Dead()
+DEAD = {}
+R:Apply()
+RS_HIDDEN = tostring(_G.FlipForeverResFrame:IsShown())
+DEAD = { party1 = true }
+s.resurrectHelper = false
+RS_OFF = #R:Dead()
+s.resurrectHelper = nil
+UnitClass, UnitExists, UnitName, UnitIsUnit, KNOWN, UnitIsDeadOrGhost, UnitIsGhost, UnitHasIncomingResurrection, IsInRaid = table.unpack(old)
+""")
+print("resurrect:", L("RS_ORDER"), "|", L("RS_LABEL"), "|", L("RS_ROW"))
+assert L("RS_UNKNOWN") == 0 and L("RS_ORDER") == "party1,party2,party3", L("RS_ORDER")
+assert "(released - at their body)" in L("RS_LABEL") and "(being resurrected)" in L("RS_LABEL")
+assert L("RS_ROW") == "spell,Resurrection,party1" and L("RS_SHOWN") == "true" and L("RS_HIDDEN") == "false"
+assert L("RS_SELFDEAD") == 0 and L("RS_OFF") == 0
 print("ALL ADDON TESTS PASSED")
