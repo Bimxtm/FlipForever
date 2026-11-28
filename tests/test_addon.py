@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,durabilityAlert=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,durabilityAlert=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5210,4 +5210,30 @@ print("mob value:", L("MV_LOG"), "|", L("MV_AVG"), "|", L("MV_LINE"))
 assert L("MV_LOG") == "3:315" and L("MV_AVG") == 105, L("MV_LOG")
 assert "Drops for you:" in L("MV_LINE") and "(3 kills)" in L("MV_LINE") and L("MV_UNKNOWN") == "" and L("MV_PLAYER") == ""
 assert L("MV_NPCID") == "1234,nil" and L("MV_OFF") == ""
+# --- loot roll values (switch lootRollValues): value and upgrade on Need/Greed rolls
+lua.execute("""
+local R = FlipForever.LootRoll
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { GetLootRollItemLink, FF.PriceOf, FF.VendorPrice, FF.Tooltip.Upgrade, _G.GroupLootFrame1 }
+FF.PriceOf = function(_, id) return ({ [1001] = 12000 })[id] end
+FF.VendorPrice = function(_, id) return ({ [1002] = 350 })[id] end
+FF.Tooltip.Upgrade = function(_, id) if id == 1001 then return { "  upgrade for you", "+12% Chest" } end end
+LR_A = R:Text(1001)
+LR_B = R:Text(1002)
+LR_C = R:Text(1003)
+GetLootRollItemLink = function(id) return "|Hitem:" .. (1000 + id) .. "::|h[x]|h" end
+local f = CreateFrame("Frame", "GroupLootFrame1")
+f.rollID = 1
+LR_FRAME = R:OnRoll(1) or ""
+LR_HAS = tostring(R.labels[f] ~= nil)
+s.lootRollValues = false
+LR_OFF = tostring(R:OnRoll(1))
+s.lootRollValues = nil
+GetLootRollItemLink, FF.PriceOf, FF.VendorPrice, FF.Tooltip.Upgrade, _G.GroupLootFrame1 = table.unpack(old, 1, 5)
+""")
+print("loot roll:", L("LR_A"), "|", L("LR_B"), "|", L("LR_C"))
+assert "(auction)" in L("LR_A") and "Upgrade for you" in L("LR_A") and "+12% Chest" in L("LR_A")
+assert "(vendor)" in L("LR_B") and "not an upgrade" in L("LR_B") and "No price known" in L("LR_C")
+assert L("LR_FRAME") == L("LR_A") and L("LR_HAS") == "true" and L("LR_OFF") == "nil"
 print("ALL ADDON TESTS PASSED")

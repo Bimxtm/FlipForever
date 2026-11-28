@@ -756,6 +756,8 @@ local function build()
   group("Gear")
   feature("gearTooltip", "Gear upgrade line in item tooltips", true)
   feature("gearStats", "Gear finder: show the stat gains against what I wear", true)
+  feature("lootRollValues", "Loot rolls: show the item's value and whether it is an upgrade for me", true, nil,
+    "On Need/Greed rolls, the roll window shows the scanned auction price (vendor price when unscanned) and whether the item is an upgrade for your build.")
   feature("durabilityAlert", "Durability alert: warn me below 20% and point the arrow to a repair merchant", true, nil,
     "Repair merchants are remembered when you open their window. The arrow points to the nearest one you have visited on your map.")
   pg:SetHeight(-fy + 16)
