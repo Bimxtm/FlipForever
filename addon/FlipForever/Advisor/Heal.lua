@@ -313,9 +313,19 @@ function H:Update()
     local hp, max, pct = self:Health(u)
     if UnitExists(u) then
       b:SetAlpha(1)
-      b.bar:SetValue(hp and pct or 0)
-      if pct then b.bar:SetStatusBarColor(pct < 35 and 0.9 or 0.2, pct < 35 and 0.2 or 0.75, 0.2) end
-      b.text:SetText(nameOf(u) .. (pct and ("  " .. pct .. "%") or FF:T("  dead")))
+      local dead = UnitIsDeadOrGhost and plain(UnitIsDeadOrGhost(u))
+      if pct then
+        b.bar:SetMinMaxValues(0, 100)
+        b.bar:SetValue(pct)
+        b.bar:SetStatusBarColor(pct < 35 and 0.9 or 0.2, pct < 35 and 0.2 or 0.75, 0.2)
+      elseif not dead then
+        -- the game may hide exact health in fights: the bar still takes the hidden values
+        pcall(b.bar.SetMinMaxValues, b.bar, 0, UnitHealthMax(u))
+        pcall(b.bar.SetValue, b.bar, UnitHealth(u))
+      else
+        b.bar:SetValue(0)
+      end
+      b.text:SetText(nameOf(u) .. (pct and ("  " .. pct .. "%") or (dead and FF:T("  dead") or "")))
       if low and UnitIsUnit(u, low) then b.mark:Show() else b.mark:Hide() end
     else
       b:SetAlpha(0.25)
@@ -350,14 +360,22 @@ end
 -- After-fight tips (switch healTips): overhealing and mana used ------------------------------------
 H.fight = nil
 function H:FightStart()
-  self.fight = { healed = 0, over = 0, mana = self:ManaPct() }
+  self.fight = { casts = 0, wasted = 0, mana = self:ManaPct() }
 end
 
-function H:OnHeal(amount, over)
+-- one of this class's heals (English or client name)
+function H:IsHeal(name)
+  local en = FF.Spells and FF.Spells:English(name) or name
+  for _, list in pairs(self.HEALS[self:Class()] or {}) do
+    for _, s in ipairs(list) do if s == en or s == name then return true end end
+  end
+  return false
+end
+
+function H:OnHealCast(wasted)
   if not self.fight then return end
-  amount, over = tonumber(amount) or 0, tonumber(over) or 0
-  self.fight.healed = self.fight.healed + math.max(0, amount - over)
-  self.fight.over = self.fight.over + over
+  self.fight.casts = self.fight.casts + 1
+  if wasted then self.fight.wasted = self.fight.wasted + 1 end
 end
 
 function H:Tips()
@@ -365,11 +383,10 @@ function H:Tips()
   self.fight = nil
   if not f or not on("healTips") or not self:IsHealer() then return {} end
   local tips = {}
-  local total = f.healed + f.over
-  if total >= 300 then
-    local share = math.floor(f.over / total * 100 + 0.5)
+  if f.casts >= 3 then
+    local share = math.floor(f.wasted / f.casts * 100 + 0.5)
     if share >= 30 then
-      tips[#tips + 1] = FF:T("%d%% of your healing was overhealing - use the smaller heal (Right-click) on small damage or wait a moment longer."):format(share)
+      tips[#tips + 1] = FF:T("%d%% of your heals landed when everyone was above 90%% health - use the smaller heal (Right-click) on small damage or wait a moment longer."):format(share)
     end
   end
   local now = self:ManaPct()
@@ -384,10 +401,13 @@ FF:On("PLAYER_REGEN_ENABLED", function()
   for _, t in ipairs(H:Tips()) do FF:Print(FF:T("Healing tip: ") .. t) end
   if pending then H:Apply() end
 end)
-pcall(FF.On, FF, "COMBAT_LOG_EVENT_UNFILTERED", function()
-  if not H.fight or not CombatLogGetCurrentEventInfo then return end
-  local _, sub, _, src, _, _, _, _, _, _, _, _, _, _, amount, over = CombatLogGetCurrentEventInfo()
-  if (sub == "SPELL_HEAL" or sub == "SPELL_PERIODIC_HEAL") and src == UnitGUID("player") then H:OnHeal(amount, over) end
+-- no combat log (this client blocks it for addons): a heal you finish while nobody in the group
+-- is below 90% health counts as overhealing
+pcall(FF.On, FF, "UNIT_SPELLCAST_SUCCEEDED", function(unit, _, spellID)
+  if unit ~= "player" or not H.fight then return end
+  local name = spellID and (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID) or (GetSpellInfo and GetSpellInfo(spellID)))
+  name = plain(name)
+  if name and H:IsHeal(name) then H:OnHealCast(H:Lowest() == nil) end
 end)
 for _, ev in ipairs({ "GROUP_ROSTER_UPDATE", "PARTY_MEMBERS_CHANGED", "SPELLS_CHANGED", "PLAYER_LEVEL_UP" }) do
   pcall(FF.On, FF, ev, function() if FlipForeverDB then H:Apply() end end)

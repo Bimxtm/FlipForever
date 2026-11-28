@@ -4893,12 +4893,13 @@ HEAL_HIDDEN = tostring(_G.FlipForeverHealFrame:IsShown())
 s.healHelper = nil
 -- after-fight tips
 H:FightStart()
-H:OnHeal(1000, 600)
+H:OnHealCast(true) H:OnHealCast(true) H:OnHealCast(false)
 MANA = 10
 HEAL_TIPS = table.concat(H:Tips(), " | ")
 MANA = 80
 H:FightStart()
-H:OnHeal(1000, 50)
+H:OnHealCast(false) H:OnHealCast(false) H:OnHealCast(false)
+HEAL_IS = tostring(H:IsHeal('Greater Heal')) .. tostring(H:IsHeal('Frostbolt'))
 HEAL_TIPS_GOOD = #H:Tips()
 s.combat, s.combatHealer = false, nil
 H:Apply()
@@ -4916,7 +4917,10 @@ assert "Low mana (15%)" in L("HEAL_WARN_MANA") and "Tank Thrall at 30%" in L("HE
 assert "Jaina has Magic (Shadow Word: Pain)" in L("HEAL_DISPEL") and "Ctrl-click: Dispel Magic" in L("HEAL_DISPEL") and L("HEAL_DISPEL_OFF") == ""
 assert L("HEAL_ROW") == "party1,Heal,Greater Heal,Renew,Dispel Magic,Cure Disease", L("HEAL_ROW")
 assert L("HEAL_SHOWN") == "true" and L("HEAL_HIDDEN") == "false"
-assert "60% of your healing was overhealing" in L("HEAL_TIPS") and "cost 70% of your mana" in L("HEAL_TIPS") and L("HEAL_TIPS_GOOD") == 0
+assert L("HEAL_IS") == "truefalse"
+# this client blocks the combat log for addons (registering it stops the addon): never use it
+assert not [f for f in files if "COMBAT_LOG_EVENT" in (ADDON / f.replace("\\", "/")).read_text(encoding="utf-8")], "an addon file registers the combat log"
+assert "67% of your heals landed when everyone was above 90% health" in L("HEAL_TIPS") and "cost 70% of your mana" in L("HEAL_TIPS") and L("HEAL_TIPS_GOOD") == 0
 # --- relist helper (switch relistHelper): expired auctions back in the bags are posted again
 lua.execute("""
 local T = FlipForever.Trader
