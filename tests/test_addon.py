@@ -3342,7 +3342,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,threatWarning=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -4838,4 +4838,82 @@ assert [(r["name"], r["total"]) for r in _fr["items"]] == [("Item8", 200), ("Ite
 assert _engine.fees_report(_bc, "R", _engine.build_ledger(_bc, "R"), now=_bnow)["cut"] == 70
 print("falling price:", L("FALLN"))
 assert L("FALLN") == "-0.2#nil#nil#-20% in 3 days, sell soon#nil", L("FALLN")
+# --- healer helper (switches healHelper, healDispel, healWarnings, healTips)
+lua.execute("""
+local H = FlipForever.Heal
+local s = FlipForeverDB.settings
+local old = { UnitClass, UnitExists, UnitHealth, UnitHealthMax, UnitName, UnitIsUnit, UnitPower, UnitPowerMax, KNOWN, UnitDebuff, UnitThreatSituation, UnitGroupRolesAssigned }
+UnitClass = function() return "Priest", "PRIEST" end
+KNOWN = { "Lesser Heal", "Heal", "Renew", "Greater Heal", "Dispel Magic", "Cure Disease" }
+HPS = { player = 90, party1 = 30, party2 = 75 }
+UnitExists = function(u) return HPS[u] ~= nil end
+UnitHealth = function(u) return HPS[u] or 0 end
+UnitHealthMax = function() return 100 end
+UnitName = function(u) return ({ player = "Tester", party1 = "Thrall", party2 = "Jaina" })[u] end
+UnitIsUnit = function(a, b) return a == b end
+MANA = 80
+UnitPower = function() return MANA end
+UnitPowerMax = function() return 100 end
+DEBUFFS = {}
+UnitDebuff = function(u, i) local d = DEBUFFS[u] and DEBUFFS[u][i] if d then return d[1], nil, 1, d[2] end end
+s.combatHealer = nil
+HEAL_NOT_MAGE = tostring(H:IsHealer())
+s.combatHealer = true
+local sp = H:Spells()
+HEAL_SPELLS = table.concat({ sp.small, sp.normal, sp.big, sp.dispel1, sp.dispel2 }, ",")
+HEAL_SIZES = table.concat({ H:Size(10, 80), H:Size(40, 80), H:Size(70, 80), H:Size(70, 20) }, ",")
+HEAL_LOW = H:Lowest()
+HEAL_ADVICE = H:Advice() or ""
+MANA = 15
+HEAL_ADVICE_LOWMANA = H:Advice() or ""
+HEAL_WARN_MANA = H:Warnings() or ""
+MANA = 80
+UnitGroupRolesAssigned = function(u) return u == "party1" and "TANK" or "NONE" end
+HEAL_WARN_TANK = H:Warnings() or ""
+UnitGroupRolesAssigned = nil
+UnitThreatSituation = function() return 3 end
+HEAL_WARN_AGGRO = H:Warnings() or ""
+UnitThreatSituation = nil
+DEBUFFS = { party2 = { { "Shadow Word: Pain", "Magic" } } }
+HEAL_DISPEL = H:DispelAlert() or ""
+s.healDispel = false
+HEAL_DISPEL_OFF = H:DispelAlert() or ""
+s.healDispel = nil
+DEBUFFS = {}
+-- the rows: secure unit buttons with the click spells
+s.combat = true
+H:Apply()
+local r2 = _G.FlipForeverHealRow2
+HEAL_ROW = table.concat({ r2:GetAttribute("unit"), r2:GetAttribute("spell1"), r2:GetAttribute("shift-spell1"), r2:GetAttribute("spell2"), r2:GetAttribute("ctrl-spell1"), r2:GetAttribute("alt-spell1") }, ",")
+HEAL_SHOWN = tostring(_G.FlipForeverHealFrame:IsShown())
+s.healHelper = false
+H:Apply()
+HEAL_HIDDEN = tostring(_G.FlipForeverHealFrame:IsShown())
+s.healHelper = nil
+-- after-fight tips
+H:FightStart()
+H:OnHeal(1000, 600)
+MANA = 10
+HEAL_TIPS = table.concat(H:Tips(), " | ")
+MANA = 80
+H:FightStart()
+H:OnHeal(1000, 50)
+HEAL_TIPS_GOOD = #H:Tips()
+s.combat, s.combatHealer = false, nil
+H:Apply()
+UnitClass, UnitExists, UnitHealth, UnitHealthMax, UnitName, UnitIsUnit, UnitPower, UnitPowerMax, KNOWN, UnitDebuff, UnitThreatSituation, UnitGroupRolesAssigned = table.unpack(old)
+""")
+print("healer:", L("HEAL_SPELLS"), "|", L("HEAL_SIZES"), "|", L("HEAL_ADVICE"), "|", L("HEAL_ADVICE_LOWMANA"))
+print("healer warnings:", L("HEAL_WARN_MANA"), "|", L("HEAL_WARN_TANK"), "|", L("HEAL_WARN_AGGRO"), "|", L("HEAL_DISPEL"))
+print("healer row:", L("HEAL_ROW"), "| tips:", L("HEAL_TIPS"))
+assert L("HEAL_NOT_MAGE") == "false"
+assert L("HEAL_SPELLS") == "Renew,Heal,Greater Heal,Dispel Magic,Cure Disease", L("HEAL_SPELLS")
+assert L("HEAL_SIZES") == "small,normal,big,normal"
+assert L("HEAL_LOW") == "party1" and "Heal Thrall (30%)" in L("HEAL_ADVICE") and "Shift-click: Greater Heal" in L("HEAL_ADVICE")
+assert "Click: Heal" in L("HEAL_ADVICE_LOWMANA")
+assert "Low mana (15%)" in L("HEAL_WARN_MANA") and "Tank Thrall at 30%" in L("HEAL_WARN_TANK") and "Fade" in L("HEAL_WARN_AGGRO")
+assert "Jaina has Magic (Shadow Word: Pain)" in L("HEAL_DISPEL") and "Ctrl-click: Dispel Magic" in L("HEAL_DISPEL") and L("HEAL_DISPEL_OFF") == ""
+assert L("HEAL_ROW") == "party1,Heal,Greater Heal,Renew,Dispel Magic,Cure Disease", L("HEAL_ROW")
+assert L("HEAL_SHOWN") == "true" and L("HEAL_HIDDEN") == "false"
+assert "60% of your healing was overhealing" in L("HEAL_TIPS") and "cost 70% of your mana" in L("HEAL_TIPS") and L("HEAL_TIPS_GOOD") == 0
 print("ALL ADDON TESTS PASSED")

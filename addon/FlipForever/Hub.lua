@@ -523,6 +523,7 @@ local function build()
   f.combatMode = row(check(pg, "Blizzard's assistant decides", function() FF.Combat:ToggleBlizzard() end))
   f.autoTarget = row(check(pg, "Auto-target", function(self) FF.Combat:SetAutoTarget(self:GetChecked()) end))
   f.tank = row(check(pg, "Tank mode", function(self) FF.Combat:SetTank(self:GetChecked()) end))
+  f.healer = row(check(pg, "Healer mode", function(self) if FF.Heal then FF.Heal:SetHealer(self:GetChecked()) end end))
   f.smart = row(check(pg, "Wait for cooldowns", function(self)
     FlipForeverDB.settings.combatSmart = self:GetChecked() and true or false
     FF.Combat:Rebuild()
@@ -530,7 +531,7 @@ local function build()
   f.combatKeyText, f.combatKeyButton = keyRow(function()
     startCapture("the combat helper", function(k) FF.Combat:SetKey(k) end)
   end, function() FF.Combat:SetKey(nil) end)
-  note("Auto-target: nearest enemy when you have none. Tank: click an ally, then the key hits what's on them.")
+  note("Auto-target: nearest enemy when you have none. Tank: click an ally, then the key hits what's on them. Healer: your group's health with the heal that fits; click a name to heal it.")
 
   -- Auction house -------------------------------------------------------
   section("Auction house")
@@ -724,6 +725,13 @@ local function build()
   group("Combat helper")
   feature("combatBuffs", "Combat helper: cast my missing buffs before a fight", true, combatApply)
   feature("threatWarning", "Combat helper: warn me about high threat", true)
+  local function healApply() if FF.Heal then FF.Heal:Apply() end end
+  feature("healHelper", "Healer helper: my group's health, the heal that fits, click to heal", true, healApply,
+    "For healing builds (or Healer mode): who needs healing most and the heal for it. Click = heal, Shift = big heal, right-click = small heal. You always choose who gets healed.")
+  feature("healDispel", "Healer helper: tell me who has a debuff I can remove", true, nil,
+    "Ctrl-click and Alt-click a name to cast your dispels.")
+  feature("healWarnings", "Healer helper: warn me when the tank is low, enemies are on me or my mana is low", true)
+  feature("healTips", "Healer helper: overhealing and mana tips after a fight", true)
   feature("combatLearn", "Combat helper: learn the best order from my fights", true, combatApply,
     "Tries small changes to the spell order and keeps the one that kills fastest for you.")
   feature("combatTips", "Combat helper: tell me after a fight what to do better", true)
@@ -764,6 +772,7 @@ function H:Refresh()
   frame.combat:SetChecked(FF.Combat:Enabled())
   frame.autoTarget:SetChecked(FF.Combat:AutoTarget())
   frame.tank:SetChecked(FF.Combat:IsTank())
+  if FF.Heal then frame.healer:SetChecked(FF.Heal:IsHealer()) end
   frame.smart:SetChecked(FF.Combat:Smart())
   frame.combatMode:SetChecked(s.combatBlizzard == true)
   frame.combatMode:SetEnabled(FF.Combat:BlizzardAssistSpell() ~= nil)

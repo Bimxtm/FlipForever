@@ -986,6 +986,7 @@ function C:Apply()
     ClearOverrideBindings(bar)
     bar:Hide()
   end
+  if FF.Heal then pcall(FF.Heal.Apply, FF.Heal) end -- healer rows follow the combat helper switch
 end
 
 function C:Toggle()
