@@ -479,6 +479,68 @@ function T:StartSelling()
   self:NextSellTarget()
 end
 
+-- Relist helper (switch relistHelper): one button posts again every item whose auction expired in
+-- the last 3 days and is back in your bags (take the mail first: Open all mail). Priced like any
+-- post: live against the cheapest other seller, capped at the ceiling, never below the floor (what
+-- you paid + the cut, the app's floor, the vendor price); the expiry saver still holds items that
+-- expired twice. Returns { [itemID] = last posted unit price or false } for this character.
+function T:RelistEnabled() return FlipForeverDB.settings.relistHelper ~= false end
+
+function T:Expired()
+  local me, since = UnitName("player"), time() - 3 * 86400
+  local out, done = {}, {}
+  local log = FF:DB().log
+  for i = #log, 1, -1 do -- newest first: a post or sale after the expiry means it's handled
+    local e = log[i]
+    local id = e.id
+    if id and (e.t or 0) >= since and (e.char == nil or e.char == me) and not done[id] then
+      if e.e == "post" or e.e == "sold" or e.e == "invoice" then
+        if out[id] == nil then done[id] = true end
+        if out[id] == false and e.e == "post" and e.p then out[id] = e.p end -- the price it didn't sell at
+      elseif e.e == "expired" and out[id] == nil then
+        out[id] = false
+      end
+    end
+  end
+  -- older posts tell the last price even when outside the 3 days
+  for id, p in pairs(out) do
+    if p == false then
+      for i = #log, 1, -1 do local e = log[i] if e.id == id and e.e == "post" and e.p then out[id] = e.p break end end
+    end
+  end
+  return out
+end
+
+-- the expired items that are in your bags now, as sell targets
+function T:RelistList()
+  local list = {}
+  for id, last in pairs(self:Expired()) do
+    if self:FindInBags(id) then
+      local rule = self:SellRule(id)
+      local normal = math.max(rule and rule.normal or 0, last or 0)
+      if normal > 0 or rule then
+        list[#list + 1] = { id = id, floor = rule and rule.floor or 0, normal = normal,
+                            ceil = math.max(normal * 2, rule and rule.ceil or 0), relist = true }
+      end
+    end
+  end
+  table.sort(list, function(a, b) return a.id < b.id end)
+  return list
+end
+
+function T:StartRelist()
+  if not self:RelistEnabled() then return end
+  local list = self:RelistList()
+  if #list == 0 then
+    local msg = FF:T("No expired auctions in your bags - take them from the mailbox first (Open all mail), then relist.")
+    FF:Print(msg) FF:SetStatus(msg)
+    return
+  end
+  self.mode, self.sidx, self.sellList = "sell", 0, list
+  FF:SetStatus(FF:T("Relisting %d expired items at today's price (never below your floor)."):format(#list))
+  self:NextSellTarget()
+end
+
 -- What you paid per unit for recent purchases (last 14 days), from the trade log.
 function T:CostBasis(id)
   local qty, cost, expQty, exp = 0, 0, 0, 0

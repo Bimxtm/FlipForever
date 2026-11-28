@@ -1833,10 +1833,11 @@ FlipForever_Plans = { ["Tester @ Testrealm - Horde"] = { generated = 5, budget =
 FF.Trader:Stop()
 FF.Trader.target = { id = 902, floor = 1, normal = 1300, ceil = 3000 }
 FF.Trader.mode = "sell"
+local realNext = FF.Trader.NextSellTarget
 FF.Trader.NextSellTarget = function(self) VENDOR_HOLD = true end
 VENDOR_HOLD = false
 FF.Trader:EvaluateSell({ { unitPrice = 1200, quantity = 5 } })
-FF.Trader.NextSellTarget = nil
+FF.Trader.NextSellTarget = realNext
 FF.Trader:Stop()
 C_Item.GetItemInfo = oldInfo
 """)
@@ -3342,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -4916,4 +4917,42 @@ assert "Jaina has Magic (Shadow Word: Pain)" in L("HEAL_DISPEL") and "Ctrl-click
 assert L("HEAL_ROW") == "party1,Heal,Greater Heal,Renew,Dispel Magic,Cure Disease", L("HEAL_ROW")
 assert L("HEAL_SHOWN") == "true" and L("HEAL_HIDDEN") == "false"
 assert "60% of your healing was overhealing" in L("HEAL_TIPS") and "cost 70% of your mana" in L("HEAL_TIPS") and L("HEAL_TIPS_GOOD") == 0
+# --- relist helper (switch relistHelper): expired auctions back in the bags are posted again
+lua.execute("""
+local T = FlipForever.Trader
+local log = FlipForever:DB().log
+local now = time()
+local oldBags, oldInfo, oldSlots = BAGS, C_Container.GetContainerItemInfo, C_Container.GetContainerNumSlots
+C_Container.GetContainerItemInfo = function(bag, slot) return BAGS[bag] and BAGS[bag][slot] end
+C_Container.GetContainerNumSlots = function(bag) return BAGS[bag] and 4 or 0 end
+table.insert(log, { e = "post", id = 2589, p = 60, q = 20, t = now - 3000, char = "Tester" })
+table.insert(log, { e = "expired", id = 2589, t = now - 1000, char = "Tester" })
+table.insert(log, { e = "post", id = 2770, p = 120, q = 5, t = now - 3000, char = "Tester" })
+table.insert(log, { e = "expired", id = 2770, t = now - 2000, char = "Tester" })
+table.insert(log, { e = "post", id = 2770, p = 110, q = 5, t = now - 500, char = "Tester" })  -- already relisted
+table.insert(log, { e = "expired", id = 4306, t = now - 1000, char = "Tester" })             -- not in the bags
+table.insert(log, { e = "expired", id = 2592, t = now - 1000, char = "Someone" })            -- another character
+BAGS = { [0] = { [1] = { itemID = 2589, stackCount = 20 }, [2] = { itemID = 2770, stackCount = 5 }, [3] = { itemID = 2592, stackCount = 5 } } }
+local ex = T:Expired()
+RL_EXPIRED = tostring(ex[2589]) .. "," .. tostring(ex[2770]) .. "," .. tostring(ex[4306]) .. "," .. tostring(ex[2592])
+local list = T:RelistList()
+RL_LIST = #list .. ":" .. (list[1] and (list[1].id .. "/" .. list[1].normal .. "/" .. list[1].ceil) or "")
+T:Stop()
+T:StartRelist()
+RL_MODE = tostring(T.mode) .. ":" .. tostring(T.target and T.target.id)
+T:Stop()
+FlipForeverDB.settings.relistHelper = false
+T:StartRelist()
+RL_OFF = tostring(T.mode)
+FlipForeverDB.settings.relistHelper = nil
+BAGS = {}
+T:StartRelist()
+RL_EMPTY = tostring(FlipForever.status)
+BAGS, C_Container.GetContainerItemInfo, C_Container.GetContainerNumSlots = oldBags, oldInfo, oldSlots
+for i = #log, 1, -1 do if log[i].t and log[i].t >= now - 3000 and (log[i].id == 2589 or log[i].id == 2770 or log[i].id == 4306 or log[i].id == 2592) then table.remove(log, i) end end
+""")
+print("relist:", L("RL_EXPIRED"), "|", L("RL_LIST"), "|", L("RL_MODE"), "|", L("RL_EMPTY"))
+assert L("RL_EXPIRED") == "60,nil,false,nil", L("RL_EXPIRED")
+assert L("RL_LIST") == "1:2589/60/120", L("RL_LIST")
+assert L("RL_MODE") == "sell:2589" and L("RL_OFF") == "nil" and "take them from the mailbox" in L("RL_EMPTY")
 print("ALL ADDON TESTS PASSED")

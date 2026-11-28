@@ -18,7 +18,7 @@ end
 function UI:Build()
   if self.frame then return end
   -- shown next to the auction house: no Escape or close button of its own
-  local f = FF:Window("FlipForeverPanel", WIDTH, 430, { pos = "panelPos", strata = "HIGH", alpha = 0.95, escape = false, close = false })
+  local f = FF:Window("FlipForeverPanel", WIDTH, 456, { pos = "panelPos", strata = "HIGH", alpha = 0.95, escape = false, close = false })
   self.frame = f
 
   -- flashing gold glow while a deal waits for you
@@ -101,6 +101,20 @@ function UI:Build()
   mats:Hide()
   self.matsButton = mats
 
+  -- relist helper (switch relistHelper): post every expired auction in your bags again
+  local relist = button(f, "Relist expired", WIDTH - 28, 24)
+  relist:SetPoint("TOP", 0, -380)
+  relist:SetScript("OnClick", function() FF.Trader:StartRelist() end)
+  relist:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:AddLine("Relist expired auctions")
+    GameTooltip:AddLine("Posts every item whose auction expired in the last 3 days again, at today's price against the cheapest other seller - never below your floor. Take the mail first.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  relist:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  relist:Hide()
+  self.relistButton = relist
+
   local settings = button(f, "Settings", 70, 20)
   settings:SetPoint("TOPRIGHT", -10, -10)
   settings:SetScript("OnClick", function() FF.Hub:Show("settings") end)
@@ -158,6 +172,13 @@ function UI:Refresh()
     self.reloadButton:UnlockHighlight()
   end
   if pendingMats then self.matsButton:SetText(FF:T("Buy profession mats (%d)"):format(#pendingMats)) end
+  local relistN = 0
+  if T:RelistEnabled() and not T.mode then
+    local ok, list = pcall(T.RelistList, T)
+    relistN = ok and #list or 0
+  end
+  self.relistButton:SetShown(relistN > 0)
+  if relistN > 0 then self.relistButton:SetText(FF:T("Relist expired (%d)"):format(relistN)) end
 
   local auto = FF.Auto
   self.autoButton:SetText(auto:Enabled() and "|cff33ff99Autopilot: ON|r" or "Autopilot: OFF")

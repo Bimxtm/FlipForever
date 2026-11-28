@@ -641,6 +641,8 @@ local function build()
     "Before buying, counts the units listed below your sell price and how fast the item sells; skips it when they would take more than twice the hold time to sell.")
   feature("expirySaver", "Expiry saver: items that expired twice go to a merchant or disenchanting", true, nil,
     "Before posting an item whose auctions expired twice or more in a row, FlipForever compares the auction (after cut and deposit) with what a merchant pays and what disenchanting gives, and holds it with a tip when those pay as much. Tooltips show the streak.")
+  feature("relistHelper", "Relist expired: one button posts expired auctions again at today's price", true, function() if FF.UI and FF.UI.Refresh then pcall(FF.UI.Refresh, FF.UI) end end,
+    "Items whose auctions expired in the last 3 days and are back in your bags. Priced against the cheapest other seller, never below your floor.")
   feature("disenchant","Disenchant values in tooltips, /ff disenchant buy list", true, nil,
     "What a green, blue or purple weapon or armor piece gives when disenchanted, at your scanned prices. /ff disenchant lists items listed below that value and buys them at the auction house.")
   feature("vendorResale", "Vendor resale finder at merchants, /ff vendors", true, nil,
