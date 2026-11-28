@@ -58,6 +58,7 @@ Advisor\CombatShared.lua
 Advisor\CombatLearn.lua
 Advisor\CombatGuide.lua
 Advisor\Heal.lua
+Advisor\GroupBuffs.lua
 Advisor\Trainer.lua
 Advisor\TalentOverlay.lua
 Professions.lua

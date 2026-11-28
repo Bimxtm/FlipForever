@@ -726,6 +726,8 @@ local function build()
   feature("advisorQuestSpots", "Advisor: class quests in my log point to their next learned spot", true)
   group("Combat helper")
   feature("combatBuffs", "Combat helper: cast my missing buffs before a fight", true, combatApply)
+  feature("groupBuffs", "Group buffs: who is missing a buff I can give, click to buff", true, function() if FF.GroupBuffs then FF.GroupBuffs:Apply() end end,
+    "Out of combat, a small list shows group members without your Fortitude, Mark of the Wild, Arcane Intellect or Blessing. Click a name to buff that player; the list hides in fights.")
   feature("threatWarning", "Combat helper: warn me about high threat", true)
   local function healApply() if FF.Heal then FF.Heal:Apply() end end
   feature("healHelper", "Healer helper: my group's health, the heal that fits, click to heal", true, healApply,

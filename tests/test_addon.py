@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -4959,4 +4959,58 @@ print("relist:", L("RL_EXPIRED"), "|", L("RL_LIST"), "|", L("RL_MODE"), "|", L("
 assert L("RL_EXPIRED") == "60,nil,false,nil", L("RL_EXPIRED")
 assert L("RL_LIST") == "1:2589/60/120", L("RL_LIST")
 assert L("RL_MODE") == "sell:2589" and L("RL_OFF") == "nil" and "take them from the mailbox" in L("RL_EMPTY")
+# --- group buffs (switch groupBuffs): group members missing a buff you can give, click to buff
+lua.execute("""
+local G = FlipForever.GroupBuffs
+local s = FlipForeverDB.settings
+local old = { UnitClass, UnitExists, UnitName, UnitIsUnit, KNOWN, UnitBuff, IsInRaid }
+local CLS = { player = "PRIEST", party1 = "WARRIOR", party2 = "MAGE", party3 = "ROGUE" }
+UnitClass = function(u) return CLS[u], CLS[u] end
+UnitExists = function(u) return CLS[u] ~= nil end
+UnitName = function(u) return ({ party1 = "Thrall", party2 = "Jaina", party3 = "Valeera" })[u] end
+UnitIsUnit = function(a, b) return a == b end
+IsInRaid = function() return false end
+UB = { party1 = {}, party2 = { "Prayer of Fortitude" }, party3 = { "Power Word: Fortitude" } }
+UnitBuff = function(u, i) return UB[u] and UB[u][i] end
+KNOWN = { "Power Word: Fortitude" }
+local m = G:Missing()
+GB_PRIEST = #m .. ":" .. (m[1] and (m[1].unit .. "/" .. m[1].spell) or "")
+G:Apply()
+local r1 = _G.FlipForeverBuffRow1
+GB_ROW = tostring(r1:GetAttribute("type1")) .. "," .. tostring(r1:GetAttribute("spell1")) .. "," .. tostring(r1:GetAttribute("unit"))
+GB_SHOWN = tostring(_G.FlipForeverBuffFrame:IsShown())
+-- mage: no Intellect for warriors and rogues
+CLS.player = "MAGE"
+KNOWN = { "Arcane Intellect" }
+UB.party2 = {}
+m = G:Missing()
+GB_MAGE = #m .. ":" .. (m[1] and m[1].unit or "")
+-- paladin: Wisdom for mana users, Might for warriors and rogues, any Blessing counts
+CLS.player = "PALADIN"
+KNOWN = { "Blessing of Might", "Blessing of Wisdom" }
+UB = { party1 = {}, party2 = {}, party3 = { "Blessing of Kings" } }
+m = G:Missing()
+local parts = {}
+for _, e in ipairs(m) do parts[#parts + 1] = e.unit .. "/" .. e.spell end
+GB_PALA = table.concat(parts, ",")
+-- everyone buffed: the list hides; switch off: nothing
+UB = { party1 = { "Blessing of Might" }, party2 = { "Blessing of Wisdom" }, party3 = { "Blessing of Kings" } }
+G:Apply()
+GB_DONE = tostring(_G.FlipForeverBuffFrame:IsShown())
+UB = { party1 = {}, party2 = {}, party3 = {} }
+s.groupBuffs = false
+GB_OFF = #G:Missing()
+s.groupBuffs = nil
+-- hidden auras: that player is left out
+UnitBuff = function() error("Auras cannot be accessed when secret") end
+GB_SECRET = #G:Missing()
+G:Apply()
+UnitClass, UnitExists, UnitName, UnitIsUnit, KNOWN, UnitBuff, IsInRaid = table.unpack(old)
+""")
+print("group buffs:", L("GB_PRIEST"), "|", L("GB_ROW"), "|", L("GB_MAGE"), "|", L("GB_PALA"))
+assert L("GB_PRIEST") == "1:party1/Power Word: Fortitude", L("GB_PRIEST")
+assert L("GB_ROW") == "spell,Power Word: Fortitude,party1" and L("GB_SHOWN") == "true", L("GB_ROW")
+assert L("GB_MAGE") == "1:party2", L("GB_MAGE")
+assert L("GB_PALA") == "party1/Blessing of Might,party2/Blessing of Wisdom", L("GB_PALA")
+assert L("GB_DONE") == "false" and L("GB_OFF") == 0 and L("GB_SECRET") == 0
 print("ALL ADDON TESTS PASSED")
