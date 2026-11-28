@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,durabilityAlert=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5055,4 +5055,58 @@ assert L("RS_UNKNOWN") == 0 and L("RS_ORDER") == "party1,party2,party3", L("RS_O
 assert "(released - at their body)" in L("RS_LABEL") and "(being resurrected)" in L("RS_LABEL")
 assert L("RS_ROW") == "spell,Resurrection,party1" and L("RS_SHOWN") == "true" and L("RS_HIDDEN") == "false"
 assert L("RS_SELFDEAD") == 0 and L("RS_OFF") == 0
+# --- durability alert (switch durabilityAlert): warn below 20%, arrow to a visited repair merchant
+lua.execute("""
+local D = FlipForever.Durability
+local A = FlipForever.Arrow
+local s = FlipForeverDB.settings
+local old = { GetInventoryItemDurability, CanMerchantRepair, UnitName, A.PlayerPos, A.manual }
+DUR = { [1] = { 50, 100 }, [5] = { 15, 100 } }
+GetInventoryItemDurability = function(slot) local d = DUR[slot] if d then return d[1], d[2] end end
+POS = { 1429, 0.40, 0.60 }
+A.PlayerPos = function() return POS[1], POS[2], POS[3] end
+FlipForeverDB.repairers = nil
+A.manual = nil
+DU_NONE = D:Check() or ""
+D.warned = false
+-- visit two repair merchants on this map and one elsewhere
+CanMerchantRepair = function() return true end
+UnitName = function() return "Smith A" end
+POS = { 1429, 0.10, 0.10 } D:OnMerchant()
+UnitName = function() return "Smith B" end
+POS = { 1429, 0.45, 0.62 } D:OnMerchant()
+UnitName = function() return "Smith C" end
+POS = { 1411, 0.40, 0.60 } D:OnMerchant()
+CanMerchantRepair = function() return false end
+UnitName = function() return "Not a smith" end
+D:OnMerchant()
+local n = 0 for _ in pairs(FlipForeverDB.repairers) do n = n + 1 end
+DU_PLACES = n
+POS = { 1429, 0.40, 0.60 }
+DU_LOW = D:Lowest()
+DU_MSG = D:Check() or ""
+DU_ARROW = tostring(A.manual and A.manual.label) .. "," .. tostring(A.manual and A.manual.x)
+DU_AGAIN = D:Check() or ""
+DUR[5] = { 0, 100 }
+DU_BROKEN = D:Check() or ""
+-- repaired: the next drop warns again; at the merchant the repair arrow is dropped
+CanMerchantRepair = function() return true end
+D:OnMerchant()
+DU_CLEARED = tostring(A.manual)
+DUR = { [1] = { 100, 100 }, [5] = { 100, 100 } }
+DU_OK = D:Check() or ""
+DUR[5] = { 10, 100 }
+s.durabilityAlert = false
+DU_OFF = D:Check() or ""
+s.durabilityAlert = nil
+DU_REWARN = (D:Check() or ""):find("10%%") and "yes" or "no"
+GetInventoryItemDurability, CanMerchantRepair, UnitName, A.PlayerPos, A.manual = table.unpack(old, 1, 5)
+FlipForeverDB.repairers = nil
+D.warned, D.broken = false, false
+""")
+print("durability:", L("DU_LOW"), "|", L("DU_MSG"), "|", L("DU_ARROW"), "|", L("DU_BROKEN"))
+assert "No repair merchant you have visited" in L("DU_NONE") and L("DU_PLACES") == 3
+assert L("DU_LOW") == 15 and "down to 15% durability" in L("DU_MSG") and "Smith B" in L("DU_MSG"), L("DU_MSG")
+assert L("DU_ARROW") == "Repair: Smith B,0.45" and L("DU_AGAIN") == "" and "broken" in L("DU_BROKEN")
+assert L("DU_CLEARED") == "nil" and L("DU_OK") == "" and L("DU_OFF") == "" and L("DU_REWARN") == "yes"
 print("ALL ADDON TESTS PASSED")

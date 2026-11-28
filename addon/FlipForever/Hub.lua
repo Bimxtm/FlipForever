@@ -752,6 +752,8 @@ local function build()
   group("Gear")
   feature("gearTooltip", "Gear upgrade line in item tooltips", true)
   feature("gearStats", "Gear finder: show the stat gains against what I wear", true)
+  feature("durabilityAlert", "Durability alert: warn me below 20% and point the arrow to a repair merchant", true, nil,
+    "Repair merchants are remembered when you open their window. The arrow points to the nearest one you have visited on your map.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

@@ -66,5 +66,6 @@ Professions.lua
 Cooldowns.lua
 GearFinder.lua
 Arrow.lua
+Durability.lua
 
 Hub.lua
