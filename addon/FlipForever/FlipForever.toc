@@ -67,5 +67,6 @@ Cooldowns.lua
 GearFinder.lua
 Arrow.lua
 Durability.lua
+Fishing.lua
 
 Hub.lua

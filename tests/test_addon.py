@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,durabilityAlert=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,durabilityAlert=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5109,4 +5109,51 @@ assert "No repair merchant you have visited" in L("DU_NONE") and L("DU_PLACES") 
 assert L("DU_LOW") == 15 and "down to 15% durability" in L("DU_MSG") and "Smith B" in L("DU_MSG"), L("DU_MSG")
 assert L("DU_ARROW") == "Repair: Smith B,0.45" and L("DU_AGAIN") == "" and "broken" in L("DU_BROKEN")
 assert L("DU_CLEARED") == "nil" and L("DU_OK") == "" and L("DU_OFF") == "" and L("DU_REWARN") == "yes"
+# --- fishing log (switch fishingLog): catches per zone, value, best place for the skill
+lua.execute("""
+local F = FlipForever.Fishing
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { IsFishingLoot, GetNumLootItems, GetLootSlotLink, GetLootSlotInfo, GetRealZoneText, GetNumSkillLines, GetSkillLineInfo, FF.PriceOf, GetItemInfo }
+FF:DB().fishing = nil
+ZONE = "Stranglethorn Vale"
+GetRealZoneText = function() return ZONE end
+LOOT = { { 6362, 1 } }
+IsFishingLoot = function() return true end
+GetNumLootItems = function() return #LOOT end
+GetLootSlotLink = function(i) return "|cffffffff|Hitem:" .. LOOT[i][1] .. "::::|h[x]|h|r" end
+GetLootSlotInfo = function(i) return nil, "x", LOOT[i][2] end
+FF.PriceOf = function(_, id) return ({ [6362] = 100, [13422] = 500 })[id] end
+GetItemInfo = function(id) return ({ [6362] = "Raw Rockscale Cod", [13422] = "Stonescale Eel" })[id] end
+for i = 1, 4 do F:OnLoot() end
+LOOT = { { 13422, 2 } }
+F:OnLoot()
+IsFishingLoot = function() return false end
+F:OnLoot()                -- not fishing: not counted
+local z = FF:DB().fishing[ZONE]
+local total, per = F:Value(z)
+FI_ZONE = z.n .. ":" .. total .. ":" .. per
+GetNumSkillLines = function() return 2 end
+GetSkillLineInfo = function(i) if i == 1 then return "Professions", true end return "Fishing", nil, nil, 180 end
+FI_SKILL = F:Skill()
+FI_LINES = table.concat(F:Lines(), " | ")
+-- STV needs 225: with 180 the best logged zone is not used, the 150 zones are named
+FI_SPOT = F:BestSpot(180)
+FI_SPOT2 = F:BestSpot(240)
+FI_NONE = F:BestSpot(nil)
+ZONE = "Durotar"
+FI_EMPTY = F:Lines()[1]
+s.fishingLog = false
+IsFishingLoot = function() return true end
+F:OnLoot()
+FI_OFF = tostring(FF:DB().fishing["Durotar"])
+s.fishingLog = nil
+FF:DB().fishing = nil
+IsFishingLoot, GetNumLootItems, GetLootSlotLink, GetLootSlotInfo, GetRealZoneText, GetNumSkillLines, GetSkillLineInfo, FF.PriceOf, GetItemInfo = table.unpack(old, 1, 9)
+""")
+print("fishing:", L("FI_ZONE"), "|", L("FI_LINES"), "|", L("FI_SPOT"), "|", L("FI_SPOT2"))
+assert L("FI_ZONE") == "5:1400:280" and L("FI_SKILL") == 180, L("FI_ZONE")
+assert "Stranglethorn Vale: 5 catches" in L("FI_LINES") and "Stonescale Eel x2" in L("FI_LINES") and "Your best zones per catch: Stranglethorn Vale" in L("FI_LINES")
+assert "Redridge Mountains" in L("FI_SPOT") and "Stranglethorn Vale" in L("FI_SPOT2") and "per catch" in L("FI_SPOT2")
+assert "Learn Fishing" in L("FI_NONE") and "No fish caught in Durotar" in L("FI_EMPTY") and L("FI_OFF") == "nil"
 print("ALL ADDON TESTS PASSED")

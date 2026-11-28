@@ -614,6 +614,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     FF:Print(FF:T("Bag space: buying keeps %d bag slot%s free. Change: /ff bags <slots>."):format(tonumber(FlipForeverDB.settings.bagKeepFree) or 2, FF:Plural(tonumber(FlipForeverDB.settings.bagKeepFree) or 2)))
   elseif cmd == "goal" then
     FF:GoalCommand(rest)
+  elseif cmd == "fish" or cmd == "fishing" then
+    if FF.Fishing then FF.Fishing:Command() end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then
@@ -671,7 +673,7 @@ FF.HELP = {
   { "Leveling", "guide (Advisor) | quest (arrow to the next quest spot) | talents | /ffway x y (arrow)" },
   { "Combat helper", "combat | combatkey <KEY> | combatmode | emergencykey <KEY> | fights" },
   { "Auction house", "scan | buy | sell | stop | auto | key <KEY> | reserve <percent> <gold> | goal day|week <gold> (profit goals) | bags <slots> (free bag slots kept while buying) | disenchant (buy items worth more disenchanted) | vendors (vendor items that resell for more) | watch <item> <price> (alert when listed at or below) | watch sell <item> <price> (alert when it sells at or above) | find <item> (which characters hold it) | note <item> <text> (your note in its tooltip) | reset" },
-  { "Gathering", "gather" },
+  { "Gathering", "gather | fish (fishing log: catches here, their value, the best place for your skill)" },
   { "Controller", "Key Bindings, FlipForever: combat helper, emergency, arrow (gamepad buttons work too)" },
   { "Reports", "bug <text> | suggest <text> | errors" },
   { "Chat", "log (messages kept by quiet chat on RP realms) | chattab (a FlipForever chat tab) | talk [troll|orc|dwarf|goblin|pirate|forsaken|tauren|nightelf|skyborne] [text] (speak in dialect; /fft <text> sends in your dialect)" },
