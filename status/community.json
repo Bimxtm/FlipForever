@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-26",
+ "updated": "2026-11-28",
  "developers": [
   "Alix"
  ],
@@ -466,6 +466,12 @@
    "r": "idea-20261126114510",
    "text": "Relist helper: at the auction house, one button reposts every expired auction from the mailbox and bags at today's sell price (never below the floor), so expire",
    "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "owner-20261126-healer",
+   "text": "Healer helper: the combat helper shows who needs healing most and which heal fits, with click-to-heal, tank and aggro warnings, dispel alerts and mana tips.",
+   "status": "in_progress",
    "version": ""
   }
  ],
