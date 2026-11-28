@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,durabilityAlert=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,durabilityAlert=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5156,4 +5156,58 @@ assert L("FI_ZONE") == "5:1400:280" and L("FI_SKILL") == 180, L("FI_ZONE")
 assert "Stranglethorn Vale: 5 catches" in L("FI_LINES") and "Stonescale Eel x2" in L("FI_LINES") and "Your best zones per catch: Stranglethorn Vale" in L("FI_LINES")
 assert "Redridge Mountains" in L("FI_SPOT") and "Stranglethorn Vale" in L("FI_SPOT2") and "per catch" in L("FI_SPOT2")
 assert "Learn Fishing" in L("FI_NONE") and "No fish caught in Durotar" in L("FI_EMPTY") and L("FI_OFF") == "nil"
+# --- mob value (switch mobValue): average loot value per enemy in its tooltip
+lua.execute("""
+local M = FlipForever.MobValue
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { IsFishingLoot, GetNumLootItems, GetLootSlotLink, GetLootSlotInfo, GetLootSourceInfo, UnitExists, UnitName, UnitGUID, UnitIsPlayer, GetMoney, FF.PriceOf, GetItemInfo }
+FF:DB().mobs = nil
+M.seen = {}
+IsFishingLoot = function() return false end
+LOOT = { { 2589, 2 }, { 4865, 1 } }
+GetNumLootItems = function() return #LOOT end
+GetLootSlotLink = function(i) return "|Hitem:" .. LOOT[i][1] .. "::|h[x]|h" end
+GetLootSlotInfo = function(i) return nil, "x", LOOT[i][2] end
+FF.PriceOf = function(_, id) return ({ [2589] = 30 })[id] end
+GetItemInfo = function(id) if id == 4865 then return "Ruined Pelt", nil, 0, nil, nil, nil, nil, nil, nil, nil, 5 end end
+MONEY = 1000
+GetMoney = function() return MONEY end
+UnitExists = function(u) return u == "target" or u == "mouseover" end
+UnitName = function() return "Defias Thug" end
+UnitIsPlayer = function() return false end
+for k = 1, 3 do
+  local guid = "Creature-0-1-2-3-38-" .. k
+  GetLootSourceInfo = function() return guid end
+  M:OnLootOpened()
+  MONEY = MONEY + 40
+  M:OnLootClosed()
+end
+-- the same corpse again: not counted twice
+M:OnLootOpened()
+M:OnLootClosed()
+local e = FF:DB().mobs[38]
+MV_LOG = e.n .. ":" .. e.v
+MV_AVG = M:Average(38)
+UnitGUID = function() return "Creature-0-1-2-3-38-99" end
+MV_LINE = M:Line("mouseover") or ""
+UnitGUID = function() return "Creature-0-1-2-3-40-1" end
+MV_UNKNOWN = M:Line("mouseover") or ""
+UnitGUID = function() return "Player-1-0ABC" end
+UnitIsPlayer = function() return true end
+MV_PLAYER = M:Line("mouseover") or ""
+MV_NPCID = tostring(M:NpcID("Creature-0-4170-0-12-1234-000ABC")) .. "," .. tostring(M:NpcID("Player-1-0ABC"))
+UnitIsPlayer = function() return false end
+UnitGUID = function() return "Creature-0-1-2-3-38-99" end
+s.mobValue = false
+MV_OFF = M:Line("mouseover") or ""
+s.mobValue = nil
+FF:DB().mobs = nil
+M.seen = {}
+IsFishingLoot, GetNumLootItems, GetLootSlotLink, GetLootSlotInfo, GetLootSourceInfo, UnitExists, UnitName, UnitGUID, UnitIsPlayer, GetMoney, FF.PriceOf, GetItemInfo = table.unpack(old, 1, 12)
+""")
+print("mob value:", L("MV_LOG"), "|", L("MV_AVG"), "|", L("MV_LINE"))
+assert L("MV_LOG") == "3:315" and L("MV_AVG") == 105, L("MV_LOG")
+assert "Drops for you:" in L("MV_LINE") and "(3 kills)" in L("MV_LINE") and L("MV_UNKNOWN") == "" and L("MV_PLAYER") == ""
+assert L("MV_NPCID") == "1234,nil" and L("MV_OFF") == ""
 print("ALL ADDON TESTS PASSED")

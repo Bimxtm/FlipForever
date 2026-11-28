@@ -712,6 +712,8 @@ local function build()
     "On PvP realms in the open world: when a player of the other faction who can attack you shows up on a nameplate or targets you. Quiet in dungeons and battlegrounds; each player is named at most once a minute.")
   feature("fishingLog", "Fishing log: catches per zone, their value, the best place for my skill", true, nil,
     "Every fishing catch is counted per zone. /ff fish shows what you caught here at your scanned prices, your best zones per catch and where to fish for your skill.")
+  feature("mobValue", "Mob value: enemy tooltips show what that enemy dropped for me on average", true, nil,
+    "Each enemy you loot is counted: coins plus items at your scanned price (vendor price when unscanned). Shown after 3 kills of the same enemy.")
   feature("bagValue", "Overview: value of my bags, items worth posting", true)
   group("Advisor, quests and talents")
   feature("trainerReminder", "Advisor: remind me of new spells at my class trainer", true)
