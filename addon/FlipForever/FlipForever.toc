@@ -70,5 +70,6 @@ Durability.lua
 Fishing.lua
 MobValue.lua
 LootRoll.lua
+QuestReward.lua
 
 Hub.lua

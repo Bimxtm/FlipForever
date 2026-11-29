@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28",
+ "updated": "2026-11-29",
  "developers": [
   "Alix"
  ],
@@ -508,6 +508,18 @@
    "r": "idea-20261128051017-2",
    "text": "Loot roll values: Need/Greed rolls show the auction value and whether the item is an upgrade",
    "status": "in_progress",
+   "version": ""
+  },
+  {
+   "r": "idea-20261128192452",
+   "text": "Quest reward picker: at quest turn-in, the reward that is an upgrade and the most valuable one are marked",
+   "status": "in_progress",
+   "version": ""
+  },
+  {
+   "r": "idea-20261128192452-2",
+   "text": "Reagent and ammo alert: warns when ammo, soul shards or class reagents run low and reminds you at the next vendor",
+   "status": "planned",
    "version": ""
   }
  ],

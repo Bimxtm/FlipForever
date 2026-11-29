@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,durabilityAlert=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5236,4 +5236,34 @@ print("loot roll:", L("LR_A"), "|", L("LR_B"), "|", L("LR_C"))
 assert "(auction)" in L("LR_A") and "Upgrade for you" in L("LR_A") and "+12% Chest" in L("LR_A")
 assert "(vendor)" in L("LR_B") and "not an upgrade" in L("LR_B") and "No price known" in L("LR_C")
 assert L("LR_FRAME") == L("LR_A") and L("LR_HAS") == "true" and L("LR_OFF") == "nil"
+# --- quest reward picker (switch questRewardPicker): marks the upgrade and the best value
+lua.execute("""
+local Q = FlipForever.QuestReward
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { GetNumQuestChoices, GetQuestItemLink, GetQuestItemInfo, FF.PriceOf, FF.VendorPrice, FF.Tooltip.Upgrade, _G.QuestRewardItem1, _G.QuestRewardItem2, _G.QuestRewardItem3 }
+FF.PriceOf = function(_, id) return ({ [2001] = 5000 })[id] end
+FF.VendorPrice = function(_, id) return ({ [2002] = 900, [2003] = 400 })[id] end
+FF.Tooltip.Upgrade = function(_, id) if id == 2002 then return { "x", "+4% Legs" } elseif id == 2003 then return { "x", "+9.5% Legs" } end end
+local up, val = Q:Pick({ { id = 2001, count = 1 }, { id = 2002, count = 1 }, { id = 2003, count = 1 } })
+QR_PICK = tostring(up) .. "," .. tostring(val)
+GetNumQuestChoices = function() return 3 end
+GetQuestItemLink = function(_, i) return "|Hitem:" .. (2000 + i) .. "::|h[x]|h" end
+GetQuestItemInfo = function() return "x", nil, 1 end
+local f1 = CreateFrame("Button", "QuestRewardItem1")
+local f3 = CreateFrame("Button", "QuestRewardItem3")
+local a, b = Q:OnComplete()
+QR_DONE = tostring(a) .. "," .. tostring(b)
+QR_MARKS = tostring(Q.labels[f1] ~= nil) .. "," .. tostring(Q.labels[f3] ~= nil)
+GetNumQuestChoices = function() return 1 end
+QR_ONE = tostring(Q:OnComplete())
+GetNumQuestChoices = function() return 3 end
+s.questRewardPicker = false
+QR_OFF = tostring(Q:OnComplete())
+s.questRewardPicker = nil
+GetNumQuestChoices, GetQuestItemLink, GetQuestItemInfo, FF.PriceOf, FF.VendorPrice, FF.Tooltip.Upgrade, _G.QuestRewardItem1, _G.QuestRewardItem2, _G.QuestRewardItem3 = table.unpack(old, 1, 9)
+""")
+print("quest reward:", L("QR_PICK"), L("QR_DONE"), L("QR_MARKS"))
+assert L("QR_PICK") == "3,1" and L("QR_DONE") == "3,1" and L("QR_MARKS") == "true,true"
+assert L("QR_ONE") == "nil" and L("QR_OFF") == "nil"
 print("ALL ADDON TESTS PASSED")
