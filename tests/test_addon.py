@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5455,4 +5455,45 @@ _engine.set_param(_mc, "R", "chars", {"A": {"mail": [{"exp": 1000 + 3600, "from"
 _mx = _engine.mail_expiry(_mc, now=1000)
 print("mail expiry app:", _mx)
 assert [(r["char"], r["from"], r["deleted"]) for r in _mx] == [("B", "W", True), ("A", "X", False)], _mx
+# --- dungeon and raid consumables (switch consumables): list per build, missing ones to the shopping list
+lua.execute("""
+local C = FlipForever.Consumables
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { UnitLevel, GetItemCount, FF.PriceOf, C.Kind, FF.Plan, UnitName }
+UnitLevel = function() return 60 end
+UnitName = function() return "Consalt" end
+local bag = { [13446] = 7, [13444] = 1 }
+GetItemCount = function(id) return bag[id] or 0 end
+FF.PriceOf = function(_, id) return ({ [13446] = 3000, [13444] = 5000, [13454] = 20000, [13512] = 0 })[id] end
+C.Kind = function() return "caster", "MAGE" end
+local n, top, raid = C:Place("molten")
+CS_PLACE = n .. ":" .. top .. ":" .. tostring(raid)
+local list = C:List(top, raid)
+local ids = {}
+for _, e in ipairs(list) do ids[#ids + 1] = e.id .. "x" .. e.want end
+CS_LIST = table.concat(ids, ",")
+local _, lines, shop = C:Command("molten core")
+CS_SHOP = #shop .. ":" .. shop[1].id .. ":" .. shop[1].qty
+local plan = { buy = { { id = 13444, qty = 1, max = 1 } } }
+FF.Plan = function() return plan end
+bag[13444] = 3
+CS_ADD = C:AddToPlan() .. ":" .. #plan.buy
+C.Kind = function() return "physical", "ROGUE" end
+local l2 = C:List(60, false)
+local i2 = {}
+for _, e in ipairs(l2) do i2[#i2 + 1] = e.id end
+CS_ROGUE = table.concat(i2, ",")
+CS_NONE = tostring(C:Place("nowhere"))
+s.consumables = false
+CS_OFF = tostring(C:Command("molten")) .. "," .. C:AddToPlan() .. ":" .. #plan.buy
+s.consumables = nil
+FF:DB().chars.Consalt = nil
+UnitLevel, GetItemCount, FF.PriceOf, C.Kind, FF.Plan, UnitName = table.unpack(old, 1, 6)
+""")
+print("consumables:", L("CS_PLACE"), "|", L("CS_LIST"), "|", L("CS_SHOP"), "|", L("CS_ADD"), "|", L("CS_ROGUE"))
+assert L("CS_PLACE") == "Molten Core:60:true" and L("CS_LIST") == "13446x10,13444x10,13454x4,13512x1,18254x10,10308x2", L("CS_LIST")
+assert L("CS_SHOP") == "3:13446:3", L("CS_SHOP")          # flask, food and scroll have no price: listed, not bought
+assert L("CS_ADD") == "2:3", L("CS_ADD")                    # mana potion already on the list
+assert L("CS_ROGUE") == "13446,13452,20452,10309" and L("CS_NONE") == "nil" and L("CS_OFF") == "nil,0:1", L("CS_OFF")
 print("ALL ADDON TESTS PASSED")

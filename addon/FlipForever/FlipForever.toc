@@ -76,5 +76,6 @@ Food.lua
 Rested.lua
 WeaponSkill.lua
 MailExpiry.lua
+Consumables.lua
 
 Hub.lua

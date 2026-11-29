@@ -775,6 +775,8 @@ local function build()
     "Warns at 25 points or more below the cap for your level. Once a day it also names the weapons your class can still learn and the weapon masters of your faction.")
   feature("mailExpiry", "Mail expiry: warn me on login about mail with items that runs out within 3 days", true, nil,
     "Covers all your characters on this realm, as of the last time each opened its mailbox. The app's Dashboard shows the same list.")
+  feature("consumables", "Consumables: /ff consumables <dungeon or raid> lists what to bring", true, nil,
+    "Potions, elixirs, food and scrolls for your build and level with your scanned prices. The missing ones join your shopping list at the auction house.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
