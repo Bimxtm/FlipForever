@@ -1167,6 +1167,11 @@ class App(tk.Tk):
         ttk.Label(self.cd_frame, text="Profession cooldowns", style="H.TLabel").pack(anchor="w", pady=(12, 4))
         frame, self.cd_tree = self._tree(self.cd_frame, ("Character", "Cooldown", "Ready"), (300, 220, 160), height=3)
         frame.pack(fill="x")
+        # rested XP of every character below the level cap (switch rested_xp)
+        self.rest_frame = ttk.Frame(left)
+        ttk.Label(self.rest_frame, text="Rested XP", style="H.TLabel").pack(anchor="w", pady=(12, 4))
+        frame, self.rest_tree = self._tree(self.rest_frame, ("Character", "Level", "Rested", "Full"), (300, 70, 150, 160), height=3)
+        frame.pack(fill="x")
         right = ttk.Frame(mid, width=360)
         right.pack(side="left", fill="y", padx=(14, 0))
         right.pack_propagate(False)
@@ -1322,6 +1327,29 @@ class App(tk.Tk):
         for w in rep["stop"]:
             add("Stop buying", w, money(w["profit"], True) if w["profit"] else "", w["why"], "bad")
         self._fill(self.week_tree, rows)
+
+    def _fill_rested(self):
+        """Rested XP on the Dashboard (switch rested_xp): who has the most and when it is full."""
+        self.rest_frame.pack_forget()
+        rows = engine.rested_xp(self.con) if getattr(self.settings, "rested_xp", True) else []
+        if not rows:
+            return
+        self.rest_frame.pack(fill="x")   # below the profession cooldowns
+        many = len({r["realm"] for r in rows}) > 1
+        now = time.time()
+
+        def when(t):
+            left = t - now
+            if left <= 60:
+                return "full"
+            if left < 48 * 3600:
+                return f"in {math.ceil(left / 3600)} h"
+            return f"in {round(left / 86400)} days"
+
+        self._fill(self.rest_tree, [
+            ((r["char"] + (f"  ({r['realm']})" if many else ""), r["level"], f"{round(r['share'] * 100)}% of a level", when(r["full"])),
+             (r["char"].lower(), r["level"], r["share"], r["full"]), "deal" if r["full"] - now <= 60 else None)
+            for r in rows])
 
     def _fill_cooldowns(self):
         """Profession cooldowns on the Dashboard (switch prof_cooldowns), every character on every realm."""
@@ -1803,6 +1831,8 @@ class App(tk.Tk):
             hint="Dashboard: gold made per hour played on each character (last 24 hours and 7 days) and how much of it came from auction sales")
         add("Auction fees report", "fees_report", "bool",
             hint="Dashboard: the auction house cut and the deposits lost on expired auctions, per week and per item, over the last 4 weeks")
+        add("Rested XP", "rested_xp", "bool",
+            hint="Dashboard: each character's rested XP and when it is full, so you know which alt to play")
         add("Profession cooldowns", "prof_cooldowns", "bool",
             hint="Dashboard: when transmutes and other cooldown crafts are ready again on each character")
         add("Aging stock", "aging_stock", "bool",
@@ -2241,6 +2271,7 @@ class App(tk.Tk):
         self._fill_gold_per_hour(realm)
         self._fill_fees(realm, char)
         self._fill_cooldowns()
+        self._fill_rested()
         self._fill_steps(installed, s)
         self._fill_deals()
         self._fill_top_deals()

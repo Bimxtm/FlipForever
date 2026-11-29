@@ -73,5 +73,6 @@ LootRoll.lua
 QuestReward.lua
 Reagents.lua
 Food.lua
+Rested.lua
 
 Hub.lua

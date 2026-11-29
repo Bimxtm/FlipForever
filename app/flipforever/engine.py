@@ -68,6 +68,15 @@ def import_savedvars(con, path: Path) -> dict:
             for cname, info in chars.items():
                 if isinstance(info, dict):
                     known[str(cname)] = {k: info.get(k) for k in ("money", "level", "class", "race", "t", "build", "advisor")}
+                    rs = info.get("rested")
+                    if isinstance(rs, dict):
+                        try:
+                            known[str(cname)]["rested"] = {
+                                "xp": float(rs.get("xp") or 0), "max": float(rs.get("max") or 0),
+                                "level": int(rs.get("level") or 0), "resting": bool(rs.get("resting")),
+                                "t": int(rs.get("t") or 0)}
+                        except (TypeError, ValueError):
+                            pass
                     cds = info.get("cooldowns")
                     if isinstance(cds, (dict, list)):
                         vals = cds.values() if isinstance(cds, dict) else cds
@@ -1120,6 +1129,29 @@ def profession_cooldowns(con) -> list[dict]:
             for e in (info or {}).get("cooldowns") or []:
                 out.append({"realm": realm, "char": cname, "name": e["name"], "ready": int(e["ready"])})
     out.sort(key=lambda e: (e["ready"], e["char"], e["name"]))
+    return out
+
+
+REST_RATE = 0.05 / (8 * 3600)   # share of a level per second in an inn or city (a quarter outside)
+REST_CAP = 1.5
+
+
+def rested_xp(con, now=None, max_level=60) -> list[dict]:
+    """Rested XP of every character below the level cap on every realm, most rested first, from the
+    addon's last record and the time since: realm, char, level, share (of a level, up to 1.5),
+    full (unix time it is full)."""
+    now = now or time.time()
+    out = []
+    for realm in realms(con):
+        for cname, info in get_param(con, realm, "chars", {}).items():
+            e = (info or {}).get("rested")
+            if not isinstance(e, dict) or not e.get("max") or not e.get("t") or int(e.get("level") or 0) >= max_level:
+                continue
+            rate = REST_RATE * (1 if e.get("resting") else 0.25)
+            share = min(REST_CAP, e["xp"] / e["max"] + max(0, now - e["t"]) * rate)
+            out.append({"realm": realm, "char": cname, "level": int(e["level"]), "share": share,
+                        "full": now + (REST_CAP - share) / rate})
+    out.sort(key=lambda r: (-r["share"], r["char"]))
     return out
 
 

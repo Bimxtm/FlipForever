@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5338,4 +5338,46 @@ assert L("FO_OFFER") == "nil,1179,item" and L("FO_LOW") == "nil"
 assert "food (2 left)" in L("FO_LOW2") and "water (0 left)" in L("FO_LOW2") and L("FO_LOW3") == "nil"
 assert "Freshly Baked Bread" in L("FO_SHOP") and "Ice Cold Milk" in L("FO_SHOP") and "Cornbread" not in L("FO_SHOP")
 assert L("FO_OFF") == "nil,nil,nil"
+# --- rested XP tracker (switch restedXP; app setting rested_xp)
+lua.execute("""
+local R = FlipForever.Rested
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { UnitLevel, UnitXPMax, GetXPExhaustion, IsResting, UnitName }
+UnitLevel = function() return 20 end
+UnitXPMax = function() return 10000 end
+GetXPExhaustion = function() return 5000 end
+IsResting = function() return true end
+UnitName = function() return "Restalt" end
+local e = R:Save()
+RS_SAVE = e.xp .. "," .. e.max .. "," .. tostring(e.resting)
+local share, full = R:Now(e, e.t + 8 * 3600)
+RS_NOW = string.format("%.2f,%d", share, full)
+local cs = FF:DB().chars
+cs.Maxed = { rested = { xp = 0, max = 1, level = 60, t = e.t } }
+cs.Fullalt = { rested = { xp = 15000, max = 10000, level = 30, resting = false, t = e.t } }
+local list = R:List(e.t)
+RS_LIST = #list .. ":" .. list[1].char .. ":" .. list[2].char
+RS_LINE = R:Line()
+s.restedXP = false
+RS_OFF = tostring(R:Save()) .. "," .. R:Line()
+s.restedXP = nil
+cs.Maxed, cs.Fullalt, cs.Restalt = nil, nil, nil
+UnitLevel, UnitXPMax, GetXPExhaustion, IsResting, UnitName = table.unpack(old, 1, 5)
+""")
+print("rested:", L("RS_SAVE"), L("RS_NOW"), L("RS_LIST"), "|", L("RS_LINE"))
+assert L("RS_SAVE") == "5000,10000,true" and L("RS_NOW") == "0.55,547200", L("RS_NOW")
+assert L("RS_LIST") == "2:Fullalt:Restalt" and "Fullalt 150% (full)" in L("RS_LINE") and "Restalt 50%" in L("RS_LINE")
+assert L("RS_OFF") == "nil,"
+_rc = _sqlite3.connect(":memory:")
+_rc.executescript(_store.SCHEMA)
+_engine.set_param(_rc, "R", "chars", {"A": {"level": 20, "rested": {"xp": 5000.0, "max": 10000.0, "level": 20, "resting": True, "t": 1000}},
+                                      "B": {"level": 60, "rested": {"xp": 0.0, "max": 1.0, "level": 60, "resting": False, "t": 1000}},
+                                      "C": {"level": 10, "rested": {"xp": 0.0, "max": 2000.0, "level": 10, "resting": False, "t": 1000}},
+                                      "D": {"level": 5}})
+_rx = _engine.rested_xp(_rc, now=1000 + 8 * 3600)
+print("rested app:", _rx)
+assert [r["char"] for r in _rx] == ["A", "C"], _rx
+assert round(_rx[0]["share"], 3) == 0.55 and round(_rx[1]["share"], 4) == 0.0125, _rx
+assert round(_rx[0]["full"] - (1000 + 8 * 3600)) == 547200, _rx
 print("ALL ADDON TESTS PASSED")

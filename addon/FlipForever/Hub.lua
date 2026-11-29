@@ -153,6 +153,8 @@ local function buildOverview(f)
   pg.bags = text(pg, "GameFontHighlightSmall", 20, -458, 360)
   -- profession cooldowns of every character on this realm (Settings: Features)
   pg.cooldowns = text(pg, "GameFontHighlightSmall", 20, -476, 360)
+  -- rested XP of every character on this realm below the level cap (Settings: Features)
+  pg.rested = text(pg, "GameFontHighlightSmall", 20, -494, 360)
   pg.bagsHover = CreateFrame("Button", nil, pg)
   pg.bagsHover:SetPoint("TOPLEFT", 16, -454)
   pg.bagsHover:SetSize(368, 18)
@@ -397,6 +399,7 @@ function H:RefreshOverview()
   pg.level:SetText(FF.Leveling and FF.Leveling:Line() or "")
   pg.bags:SetText(FF.BagValue and FF.BagValue:Line() or "")
   pg.cooldowns:SetText(FF.Cooldowns and FF.Cooldowns:Line() or "")
+  pg.rested:SetText(FF.Rested and FF.Rested:Line() or "")
 end
 
 -- Language ---------------------------------------------------------------------------------------
@@ -766,6 +769,8 @@ local function build()
     "Covers arrows and bullets, soul shards and class reagents such as Ankh, Symbol of Divinity and Rune of Teleportation. A reagent counts once you have carried it.")
   feature("foodHelper", "Food and water: Eat and Drink buttons after a fight, and a warning when I run low", true, nil,
     "After a fight with low health or mana, the buttons use the best food or water in your bags for your level. Merchants name the food and water for your level when you are low.")
+  feature("restedXP", "Rested XP: show each character's rested XP and when it is full", true, function() H:Refresh() end,
+    "Saved when you log out; for alts it is estimated from the time since (faster in an inn or city). Shown on the Overview and the app's Dashboard.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

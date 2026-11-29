@@ -144,6 +144,7 @@ class Settings:
     csv_export: bool = True      # Inventory tab: Export to CSV button (trades, inventory, weekly report)
     flood_warning: bool = True    # Deals + buy list: skip items listed far above their usual amount (market flooded)
     weekly_report: bool = True    # Dashboard: best/worst flips of the week, fastest sellers, what to stop buying
+    rested_xp: bool = True        # Dashboard: rested XP of every character below the level cap
     prof_cooldowns: bool = True   # Dashboard: profession cooldowns (transmutes...) of every character
     share_combat: bool = True     # share the combat helper's anonymous learning (share.py)
     share_warned: bool = False    # the warning about it was shown once
