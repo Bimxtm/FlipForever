@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5300,4 +5300,42 @@ assert "Rough Arrow (150 left)" in L("RA_FIRST") and "Ankh" not in L("RA_FIRST")
 assert "Ankh (1 left)" in L("RA_ANKH") and "Rough Arrow" not in L("RA_ANKH")
 assert "[Ankh]" in L("RA_SHOP") and "Bread" not in L("RA_SHOP")
 assert L("RA_NEW") == "nil" and L("RA_OFF") == "nil,nil"
+# --- food and water helper (switch foodHelper): best food/water for your level, low warning, merchant
+lua.execute("""
+local F = FlipForever.Food
+local s = FlipForeverDB.settings
+local old = { UnitLevel, GetItemCount, UnitPowerType, UnitPowerMax, UnitPower, UnitHealth, UnitHealthMax, InCombatLockdown, GetMerchantNumItems, GetMerchantItemLink }
+local bag = { [4540] = 3, [4541] = 2, [1113] = 4, [1179] = 10, [8952] = 5 }
+UnitLevel = function() return 12 end
+GetItemCount = function(id) return bag[id] or 0 end
+UnitPowerType = function() return 0 end
+UnitPowerMax = function() return 500 end
+UnitPower = function() return 100 end
+UnitHealth = function() return 900 end
+UnitHealthMax = function() return 1000 end
+InCombatLockdown = function() return false end
+local food, fn = F:Best(F.FOOD)
+local water, wn = F:Best(F.WATER)
+FO_BEST = food .. ":" .. fn .. "," .. water .. ":" .. wn
+local a, b = F:Offer()
+FO_OFFER = tostring(a) .. "," .. tostring(b) .. "," .. tostring(FlipForeverFooddrink and FlipForeverFooddrink:GetAttribute("type"))
+F.warned = {}
+FO_LOW = tostring(F:CheckLow())
+bag = { [4540] = 2 }
+FO_LOW2 = F:CheckLow() or ""
+FO_LOW3 = tostring(F:CheckLow())
+GetMerchantNumItems = function() return 3 end
+GetMerchantItemLink = function(i) return ({ "|Hitem:4541::|h[Freshly Baked Bread]|h", "|Hitem:1179::|h[Ice Cold Milk]|h", "|Hitem:4542::|h[Moist Cornbread]|h" })[i] end
+FO_SHOP = F:AtMerchant() or ""
+s.foodHelper = false
+FO_OFF = tostring(F:Offer()) .. "," .. tostring(F:CheckLow()) .. "," .. tostring(F:AtMerchant())
+s.foodHelper = nil
+UnitLevel, GetItemCount, UnitPowerType, UnitPowerMax, UnitPower, UnitHealth, UnitHealthMax, InCombatLockdown, GetMerchantNumItems, GetMerchantItemLink = table.unpack(old, 1, 10)
+""")
+print("food:", L("FO_BEST"), "|", L("FO_OFFER"), "|", L("FO_LOW2"), "|", L("FO_SHOP"))
+assert L("FO_BEST") == "1113:9,1179:10", L("FO_BEST")
+assert L("FO_OFFER") == "nil,1179,item" and L("FO_LOW") == "nil"
+assert "food (2 left)" in L("FO_LOW2") and "water (0 left)" in L("FO_LOW2") and L("FO_LOW3") == "nil"
+assert "Freshly Baked Bread" in L("FO_SHOP") and "Ice Cold Milk" in L("FO_SHOP") and "Cornbread" not in L("FO_SHOP")
+assert L("FO_OFF") == "nil,nil,nil"
 print("ALL ADDON TESTS PASSED")

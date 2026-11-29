@@ -72,5 +72,6 @@ MobValue.lua
 LootRoll.lua
 QuestReward.lua
 Reagents.lua
+Food.lua
 
 Hub.lua

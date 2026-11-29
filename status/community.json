@@ -521,6 +521,36 @@
    "text": "Reagent and ammo alert: warns when ammo, soul shards or class reagents run low and reminds you at the next vendor",
    "status": "shipped",
    "version": "2.7.1-beta.16"
+  },
+  {
+   "r": "idea-20261129150053",
+   "text": "Food and water helper: Eat and Drink buttons after a fight with the best food and water for your level, plus a low-supply warning",
+   "status": "in_progress",
+   "version": ""
+  },
+  {
+   "r": "idea-20261129150053-2",
+   "text": "Rested XP tracker: each character's rested XP and when it will be full, in the app and the addon",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261129150053-3",
+   "text": "Weapon skill tracker: warns when a weapon skill falls behind your level and names the trainer for new weapons",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261129150053-4",
+   "text": "Mail expiry warning: mail with items that will be returned or deleted within 3 days, across your characters",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261129150053-5",
+   "text": "Dungeon and raid consumables: the elixirs, potions, food and scrolls for your build with prices, added to your shopping list",
+   "status": "planned",
+   "version": ""
   }
  ],
  "scores": []

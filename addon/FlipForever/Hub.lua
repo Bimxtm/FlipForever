@@ -764,6 +764,8 @@ local function build()
     "Repair merchants are remembered when you open their window. The arrow points to the nearest one you have visited on your map.")
   feature("reagentAlert", "Reagent and ammo alert: warn me when they run low and at merchants that sell them", true, nil,
     "Covers arrows and bullets, soul shards and class reagents such as Ankh, Symbol of Divinity and Rune of Teleportation. A reagent counts once you have carried it.")
+  feature("foodHelper", "Food and water: Eat and Drink buttons after a fight, and a warning when I run low", true, nil,
+    "After a fight with low health or mana, the buttons use the best food or water in your bags for your level. Merchants name the food and water for your level when you are low.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
