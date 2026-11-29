@@ -762,6 +762,8 @@ local function build()
     "At quest turn-in with a choice of rewards, the biggest upgrade for your build and the reward worth most (auction price, vendor price when unscanned) are marked.")
   feature("durabilityAlert", "Durability alert: warn me below 20% and point the arrow to a repair merchant", true, nil,
     "Repair merchants are remembered when you open their window. The arrow points to the nearest one you have visited on your map.")
+  feature("reagentAlert", "Reagent and ammo alert: warn me when they run low and at merchants that sell them", true, nil,
+    "Covers arrows and bullets, soul shards and class reagents such as Ankh, Symbol of Divinity and Rune of Teleportation. A reagent counts once you have carried it.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

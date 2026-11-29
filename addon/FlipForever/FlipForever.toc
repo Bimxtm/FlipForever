@@ -71,5 +71,6 @@ Fishing.lua
 MobValue.lua
 LootRoll.lua
 QuestReward.lua
+Reagents.lua
 
 Hub.lua

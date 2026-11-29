@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5266,4 +5266,38 @@ GetNumQuestChoices, GetQuestItemLink, GetQuestItemInfo, FF.PriceOf, FF.VendorPri
 print("quest reward:", L("QR_PICK"), L("QR_DONE"), L("QR_MARKS"))
 assert L("QR_PICK") == "3,1" and L("QR_DONE") == "3,1" and L("QR_MARKS") == "true,true"
 assert L("QR_ONE") == "nil" and L("QR_OFF") == "nil"
+# --- reagent and ammo alert (switch reagentAlert): low ammo and reagents, merchant reminder
+lua.execute("""
+local A = FlipForever.Reagents
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { UnitClass, GetInventoryItemID, GetInventoryItemCount, GetItemCount, GetMerchantNumItems, GetMerchantItemLink, GetItemInfo }
+local bag = { [17030] = 4 }
+UnitClass = function() return "Shaman", "SHAMAN" end
+GetInventoryItemID = function(_, slot) if slot == 0 then return 2512 end end
+GetInventoryItemCount = function() return 150 end
+GetItemCount = function(id) return bag[id] or 0 end
+GetItemInfo = function(id) return ({ [2512] = "Rough Arrow", [17030] = "Ankh" })[id] end
+A.warned = {}
+RA_FIRST = A:Check() or ""
+RA_AGAIN = tostring(A:Check())
+bag[17030] = 1
+RA_ANKH = A:Check() or ""
+GetMerchantNumItems = function() return 2 end
+GetMerchantItemLink = function(i) return ({ "|Hitem:17030::|h[Ankh]|h", "|Hitem:4540::|h[Bread]|h" })[i] end
+RA_SHOP = A:AtMerchant() or ""
+GetInventoryItemCount = function() return 900 end
+GetItemCount = function() return 0 end
+UnitClass = function() return "Priest", "PRIEST" end
+RA_NEW = tostring(A:Check())
+s.reagentAlert = false
+RA_OFF = tostring(A:Check()) .. "," .. tostring(A:AtMerchant())
+s.reagentAlert = nil
+UnitClass, GetInventoryItemID, GetInventoryItemCount, GetItemCount, GetMerchantNumItems, GetMerchantItemLink, GetItemInfo = table.unpack(old, 1, 7)
+""")
+print("reagents:", L("RA_FIRST"), "|", L("RA_ANKH"), "|", L("RA_SHOP"))
+assert "Rough Arrow (150 left)" in L("RA_FIRST") and "Ankh" not in L("RA_FIRST") and L("RA_AGAIN") == "nil"
+assert "Ankh (1 left)" in L("RA_ANKH") and "Rough Arrow" not in L("RA_ANKH")
+assert "[Ankh]" in L("RA_SHOP") and "Bread" not in L("RA_SHOP")
+assert L("RA_NEW") == "nil" and L("RA_OFF") == "nil,nil"
 print("ALL ADDON TESTS PASSED")

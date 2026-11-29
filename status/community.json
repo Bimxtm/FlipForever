@@ -519,7 +519,7 @@
   {
    "r": "idea-20261128192452-2",
    "text": "Reagent and ammo alert: warns when ammo, soul shards or class reagents run low and reminds you at the next vendor",
-   "status": "planned",
+   "status": "in_progress",
    "version": ""
   }
  ],
