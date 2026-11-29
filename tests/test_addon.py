@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5380,4 +5380,41 @@ print("rested app:", _rx)
 assert [r["char"] for r in _rx] == ["A", "C"], _rx
 assert round(_rx[0]["share"], 3) == 0.55 and round(_rx[1]["share"], 4) == 0.0125, _rx
 assert round(_rx[0]["full"] - (1000 + 8 * 3600)) == 547200, _rx
+# --- weapon skill tracker (switch weaponSkill): worn weapon skills behind, weapons still to learn
+lua.execute("""
+local W = FlipForever.WeaponSkill
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { UnitClass, IsSpellKnown, GetSpellInfo, GetNumSkillLines, GetSkillLineInfo, GetInventoryItemID, GetItemInfoInstant, UnitFactionGroup, UnitLevel, UnitName }
+local spells = { [1180] = "Daggers", [201] = "One-Handed Swords", [227] = "Staves" }
+UnitClass = function() return "Mage", "MAGE" end
+IsSpellKnown = function(id) return id == 1180 or id == 227 end
+GetSpellInfo = function(id) return spells[id] end
+local lines = { { "Weapon Skills", true }, { "Daggers", false, nil, 120 , nil, nil, 150 }, { "Staves", false, nil, 100, nil, nil, 150 } }
+GetNumSkillLines = function() return #lines end
+GetSkillLineInfo = function(i) return table.unpack(lines[i], 1, 7) end
+GetInventoryItemID = function(_, slot) if slot == 16 then return 3001 end end
+GetItemInfoInstant = function(id) if id == 3001 then return id, nil, nil, nil, nil, 2, 10 end end
+UnitFactionGroup = function() return "Horde" end
+UnitLevel = function() return 30 end
+UnitName = function() return "Wpnmage" end
+local b = W:Behind()
+WS_BEHIND = #b .. ":" .. (b[1] and (b[1].name .. b[1].rank) or "")
+local k, m = W:Learnable()
+WS_LEARN = table.concat(k, ",") .. "|" .. table.concat(m, ",")
+W.warned = {}
+FF.Advisor:CharStore().weaponTip = nil
+WS_CHECK = W:Check(true) or ""
+WS_AGAIN = tostring(W:Check(true))
+s.weaponSkill = false
+WS_OFF = tostring(W:Check(true))
+s.weaponSkill = nil
+FF.Advisor:CharStore().weaponTip = nil
+FF:DB().chars.Wpnmage = nil
+UnitClass, IsSpellKnown, GetSpellInfo, GetNumSkillLines, GetSkillLineInfo, GetInventoryItemID, GetItemInfoInstant, UnitFactionGroup, UnitLevel, UnitName = table.unpack(old, 1, 10)
+""")
+print("weapon skill:", L("WS_BEHIND"), "|", L("WS_LEARN"), "|", L("WS_CHECK"))
+assert L("WS_BEHIND") == "1:Staves100", L("WS_BEHIND")   # daggers are behind too, but not worn
+assert L("WS_LEARN") == "sword1|Archibald (Undercity)", L("WS_LEARN")
+assert "Staves 100/150" in L("WS_CHECK") and "One-Handed Swords" in L("WS_CHECK") and L("WS_AGAIN") == "nil" and L("WS_OFF") == "nil"
 print("ALL ADDON TESTS PASSED")

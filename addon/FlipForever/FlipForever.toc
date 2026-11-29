@@ -74,5 +74,6 @@ QuestReward.lua
 Reagents.lua
 Food.lua
 Rested.lua
+WeaponSkill.lua
 
 Hub.lua

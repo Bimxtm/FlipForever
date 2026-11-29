@@ -771,6 +771,8 @@ local function build()
     "After a fight with low health or mana, the buttons use the best food or water in your bags for your level. Merchants name the food and water for your level when you are low.")
   feature("restedXP", "Rested XP: show each character's rested XP and when it is full", true, function() H:Refresh() end,
     "Saved when you log out; for alts it is estimated from the time since (faster in an inn or city). Shown on the Overview and the app's Dashboard.")
+  feature("weaponSkill", "Weapon skill: warn me when a weapon I wear falls behind my level", true, nil,
+    "Warns at 25 points or more below the cap for your level. Once a day it also names the weapons your class can still learn and the weapon masters of your faction.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
