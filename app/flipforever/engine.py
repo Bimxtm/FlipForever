@@ -77,6 +77,17 @@ def import_savedvars(con, path: Path) -> dict:
                                 "t": int(rs.get("t") or 0)}
                         except (TypeError, ValueError):
                             pass
+                    ml = info.get("mail")
+                    if isinstance(ml, dict):
+                        rows = []
+                        for e in _as_list(ml.get("list")):
+                            try:
+                                rows.append({"exp": int(e["exp"]), "from": str(e.get("from") or "?"),
+                                             "items": int(e.get("items") or 0), "money": int(e.get("money") or 0),
+                                             "returned": bool(e.get("returned"))})
+                            except (KeyError, TypeError, ValueError):
+                                continue
+                        known[str(cname)]["mail"] = rows
                     cds = info.get("cooldowns")
                     if isinstance(cds, (dict, list)):
                         vals = cds.values() if isinstance(cds, dict) else cds
@@ -1152,6 +1163,22 @@ def rested_xp(con, now=None, max_level=60) -> list[dict]:
             out.append({"realm": realm, "char": cname, "level": int(e["level"]), "share": share,
                         "full": now + (REST_CAP - share) / rate})
     out.sort(key=lambda r: (-r["share"], r["char"]))
+    return out
+
+
+def mail_expiry(con, now=None, days=3) -> list[dict]:
+    """Mail with items or gold on every character of every realm that runs out within `days`, soonest
+    first, as each character's mailbox was last read: realm, char, from, items, money, exp, deleted
+    (True: it was already returned once and will be deleted)."""
+    now = now or time.time()
+    out = []
+    for realm in realms(con):
+        for cname, info in get_param(con, realm, "chars", {}).items():
+            for e in (info or {}).get("mail") or []:
+                if now < e["exp"] <= now + days * 86400:
+                    out.append({"realm": realm, "char": cname, "from": e["from"], "items": e["items"],
+                                "money": e["money"], "exp": e["exp"], "deleted": e["returned"]})
+    out.sort(key=lambda r: (r["exp"], r["char"]))
     return out
 
 

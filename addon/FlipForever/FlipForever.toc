@@ -75,5 +75,6 @@ Reagents.lua
 Food.lua
 Rested.lua
 WeaponSkill.lua
+MailExpiry.lua
 
 Hub.lua

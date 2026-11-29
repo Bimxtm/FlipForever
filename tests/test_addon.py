@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5417,4 +5417,42 @@ print("weapon skill:", L("WS_BEHIND"), "|", L("WS_LEARN"), "|", L("WS_CHECK"))
 assert L("WS_BEHIND") == "1:Staves100", L("WS_BEHIND")   # daggers are behind too, but not worn
 assert L("WS_LEARN") == "sword1|Archibald (Undercity)", L("WS_LEARN")
 assert "Staves 100/150" in L("WS_CHECK") and "One-Handed Swords" in L("WS_CHECK") and L("WS_AGAIN") == "nil" and L("WS_OFF") == "nil"
+# --- mail expiry warning (switch mailExpiry; app setting mail_expiry)
+lua.execute("""
+local M = FlipForever.MailExpiry
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { GetInboxNumItems, GetInboxHeaderInfo, UnitName }
+local mail = {
+  { nil, nil, "Trader", "Sold", 0, 0, 1.5, 2, true, false },
+  { nil, nil, "Alix", "Hi", 0, 0, 0.5, 0, true, false },            -- no items or gold: skipped
+  { nil, nil, "Bank", "Back", 5000, 0, 10, 0, true, false },        -- runs out later
+  { nil, nil, "Mom", "Back", 0, 0, 0.25, 1, true, true },           -- returned once: deleted
+}
+UnitName = function() return "Mailalt" end
+GetInboxNumItems = function() return #mail end
+GetInboxHeaderInfo = function(i) return table.unpack(mail[i], 1, 10) end
+local list = M:Read()
+MX_READ = #list
+local soon = M:Soon()
+MX_SOON = #soon .. ":" .. soon[1].from .. ":" .. tostring(soon[1].deleted) .. ":" .. soon[2].from
+MX_WARN = M:Warn() or ""
+s.mailExpiry = false
+MX_OFF = tostring(M:Read()) .. "," .. tostring(M:Warn())
+s.mailExpiry = nil
+FF:DB().chars.Mailalt = nil
+GetInboxNumItems, GetInboxHeaderInfo, UnitName = table.unpack(old, 1, 3)
+""")
+print("mail expiry:", L("MX_READ"), L("MX_SOON"), "|", L("MX_WARN"))
+assert L("MX_READ") == 3 and L("MX_SOON") == "2:Mom:true:Trader", L("MX_SOON")
+assert "Mailalt: 1 items from Mom (deleted in 6 h)" in L("MX_WARN") and "returned in 2 days" in L("MX_WARN") and L("MX_OFF") == "nil,nil"
+_mc = _sqlite3.connect(":memory:")
+_mc.executescript(_store.SCHEMA)
+_engine.set_param(_mc, "R", "chars", {"A": {"mail": [{"exp": 1000 + 3600, "from": "X", "items": 2, "money": 0, "returned": False},
+                                                     {"exp": 1000 + 5 * 86400, "from": "Y", "items": 1, "money": 0, "returned": False},
+                                                     {"exp": 500, "from": "Z", "items": 1, "money": 0, "returned": True}]},
+                                      "B": {"mail": [{"exp": 1000 + 600, "from": "W", "items": 0, "money": 900, "returned": True}]}})
+_mx = _engine.mail_expiry(_mc, now=1000)
+print("mail expiry app:", _mx)
+assert [(r["char"], r["from"], r["deleted"]) for r in _mx] == [("B", "W", True), ("A", "X", False)], _mx
 print("ALL ADDON TESTS PASSED")

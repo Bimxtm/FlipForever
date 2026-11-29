@@ -773,6 +773,8 @@ local function build()
     "Saved when you log out; for alts it is estimated from the time since (faster in an inn or city). Shown on the Overview and the app's Dashboard.")
   feature("weaponSkill", "Weapon skill: warn me when a weapon I wear falls behind my level", true, nil,
     "Warns at 25 points or more below the cap for your level. Once a day it also names the weapons your class can still learn and the weapon masters of your faction.")
+  feature("mailExpiry", "Mail expiry: warn me on login about mail with items that runs out within 3 days", true, nil,
+    "Covers all your characters on this realm, as of the last time each opened its mailbox. The app's Dashboard shows the same list.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

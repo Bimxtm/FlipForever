@@ -1172,6 +1172,11 @@ class App(tk.Tk):
         ttk.Label(self.rest_frame, text="Rested XP", style="H.TLabel").pack(anchor="w", pady=(12, 4))
         frame, self.rest_tree = self._tree(self.rest_frame, ("Character", "Level", "Rested", "Full"), (300, 70, 150, 160), height=3)
         frame.pack(fill="x")
+        # mail with items that runs out within 3 days (switch mail_expiry)
+        self.mailx_frame = ttk.Frame(left)
+        ttk.Label(self.mailx_frame, text="Mail running out", style="H.TLabel").pack(anchor="w", pady=(12, 4))
+        frame, self.mailx_tree = self._tree(self.mailx_frame, ("Character", "From", "Contents", "Runs out"), (220, 160, 140, 160), height=3)
+        frame.pack(fill="x")
         right = ttk.Frame(mid, width=360)
         right.pack(side="left", fill="y", padx=(14, 0))
         right.pack_propagate(False)
@@ -1349,6 +1354,29 @@ class App(tk.Tk):
         self._fill(self.rest_tree, [
             ((r["char"] + (f"  ({r['realm']})" if many else ""), r["level"], f"{round(r['share'] * 100)}% of a level", when(r["full"])),
              (r["char"].lower(), r["level"], r["share"], r["full"]), "deal" if r["full"] - now <= 60 else None)
+            for r in rows])
+
+    def _fill_mail_expiry(self):
+        """Mail running out on the Dashboard (switch mail_expiry): returned or deleted within 3 days."""
+        self.mailx_frame.pack_forget()
+        rows = engine.mail_expiry(self.con) if getattr(self.settings, "mail_expiry", True) else []
+        if not rows:
+            return
+        self.mailx_frame.pack(fill="x")
+        many = len({r["realm"] for r in rows}) > 1
+        now = time.time()
+
+        def when(r):
+            left = r["exp"] - now
+            t = f"{max(1, math.ceil(left / 3600))} h" if left < 86400 else f"{math.ceil(left / 86400)} days"
+            return ("deleted in " if r["deleted"] else "returned in ") + t
+
+        def contents(r):
+            return f"{r['items']} items" if r["items"] else f"{r['money'] / 10000:.2f} g"
+
+        self._fill(self.mailx_tree, [
+            ((r["char"] + (f"  ({r['realm']})" if many else ""), r["from"], contents(r), when(r)),
+             (r["char"].lower(), r["from"].lower(), r["items"], r["exp"]), "deal" if r["deleted"] else None)
             for r in rows])
 
     def _fill_cooldowns(self):
@@ -1831,6 +1859,8 @@ class App(tk.Tk):
             hint="Dashboard: gold made per hour played on each character (last 24 hours and 7 days) and how much of it came from auction sales")
         add("Auction fees report", "fees_report", "bool",
             hint="Dashboard: the auction house cut and the deposits lost on expired auctions, per week and per item, over the last 4 weeks")
+        add("Mail running out", "mail_expiry", "bool",
+            hint="Dashboard: mail with items or gold that will be returned or deleted within 3 days, on every character")
         add("Rested XP", "rested_xp", "bool",
             hint="Dashboard: each character's rested XP and when it is full, so you know which alt to play")
         add("Profession cooldowns", "prof_cooldowns", "bool",
@@ -2272,6 +2302,7 @@ class App(tk.Tk):
         self._fill_fees(realm, char)
         self._fill_cooldowns()
         self._fill_rested()
+        self._fill_mail_expiry()
         self._fill_steps(installed, s)
         self._fill_deals()
         self._fill_top_deals()
