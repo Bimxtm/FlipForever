@@ -465,62 +465,62 @@
   {
    "r": "idea-20261126114510",
    "text": "Relist helper: one button at the auction house posts expired auctions again at todays price, never below your floor",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.16"
   },
   {
    "r": "owner-20261126-healer",
    "text": "Healer helper: the combat helper shows who needs healing most and which heal fits, with click-to-heal, tank and aggro warnings, dispel alerts and mana tips.",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.16"
   },
   {
    "r": "idea-20261128051016",
    "text": "Group buffs: see who is missing a buff you can give and buff them with one click",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.16"
   },
   {
    "r": "idea-20261128051016-2",
    "text": "Resurrect helper: after a wipe, click a dead group member to resurrect them",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.16"
   },
   {
    "r": "idea-20261128051016-3",
    "text": "Durability alert: a warning when your gear is nearly broken, with the arrow to a repair merchant",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.16"
   },
   {
    "r": "idea-20261128051016-4",
    "text": "Fishing log: catches per zone with their auction value and the best spot for your skill",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.16"
   },
   {
    "r": "idea-20261128051017",
    "text": "Mob value: enemy tooltips show the average value of what that enemy dropped for you",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.16"
   },
   {
    "r": "idea-20261128051017-2",
    "text": "Loot roll values: Need/Greed rolls show the auction value and whether the item is an upgrade",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.16"
   },
   {
    "r": "idea-20261128192452",
    "text": "Quest reward picker: at quest turn-in, the reward that is an upgrade and the most valuable one are marked",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.16"
   },
   {
    "r": "idea-20261128192452-2",
    "text": "Reagent and ammo alert: warns when ammo, soul shards or class reagents run low and reminds you at the next vendor",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.16"
   }
  ],
  "scores": []

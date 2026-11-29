@@ -1,3 +1,19 @@
+# FlipForever 2.7.1 Beta 16
+
+- **Healer helper:** who needs healing most and the heal that fits, click to heal, dispels and warnings.
+- **Relist helper:** post your expired auctions again with one button.
+- **Group buffs:** who is missing your class buffs before a pull.
+- **Resurrect helper:** click a dead group member's name to resurrect them.
+- **Durability alert:** a warning below 20% and the arrow to the nearest repair merchant.
+- **Fishing log:** catches and their value per zone, and the best place for your skill (/ff fish).
+- **Mob value:** what an enemy usually drops for you, in its tooltip.
+- **Loot roll values:** item value and upgrade check on Need/Greed rolls.
+- **Quest reward picker:** the upgrade and the most valuable reward marked at turn-in.
+- **Reagent and ammo alert:** a warning when they run low and a reminder at merchants that sell them.
+
+Fixed: very high auction prices no longer cause an error, and the healer helper works without the combat log.
+
+Every new feature has its own switch.
 # FlipForever 2.7.1 Beta 15
 
 - **Speak in dialect:** type in chat as a troll, orc, dwarf, goblin or pirate, in six languages.

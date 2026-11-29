@@ -2,6 +2,21 @@
 
 All notable changes to FlipForever. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [Semantic Versioning](https://semver.org/).
 
+## [2.7.1-beta.16] - 2026-11-29 (beta)
+### Added
+- Healer helper in the combat helper: for healing builds, who needs healing most and the heal that fits; click to heal (Shift for a big heal, right-click for a small one), Ctrl- and Alt-click to remove debuffs, warnings when the tank is low, enemies are on you or your mana runs low, and overhealing and mana tips after a fight. You always choose who gets healed. Own switches in Settings, Features.
+- Relist helper at the auction house: one button posts items whose auctions expired in the last 3 days again at today's price, against the cheapest other seller and never below your floor. Own switch.
+- Group buffs: before a pull, which group members are missing your class buffs (Fortitude, Mark of the Wild, Intellect, Blessings), with a click to buff them. Group versions count. Hidden in fights. Own switch.
+- Resurrect helper: after a wipe, a list of dead group members with your resurrection spell; click a name to resurrect them. Players already being resurrected or released are marked. Own switch.
+- Durability alert: a warning when your gear drops below 20% durability or breaks, and the arrow points to the nearest repair merchant you have visited. Own switch.
+- Fishing log: your catches per zone with their auction value, the best zones for each catch and the best place to fish for your skill (/ff fish). Own switch.
+- Mob value: enemy tooltips show the average coins and item value that enemy dropped in your own kills. Own switch.
+- Loot roll values: Need/Greed roll windows show the item's auction or vendor value and whether it is an upgrade for your build. Own switch.
+- Quest reward picker: at quest turn-in with a choice of rewards, the biggest upgrade for your build and the reward worth most are marked. You still pick. Own switch.
+- Reagent and ammo alert: a warning when arrows or bullets, soul shards or class reagents (Ankh, Symbol of Divinity, Rune of Teleportation and others) run low, and the merchant you talk to names them when it sells them. Own switch.
+### Fixed
+- Scans keep prices above 214,748 gold; closing the auction house after seeing such a listing no longer causes an error.
+- The healer helper no longer relies on the combat log, which this client blocks for addons; health bars also work when exact health is hidden in fights.
 ## [2.7.1-beta.15] - 2026-11-26 (beta)
 ### Added
 - Speak in dialect: a chat window (/ff talk, /fft, the Dialect button on the Overview or a button next to the chat window) that rewrites what you type as a troll, orc, dwarf, goblin or pirate, with a live preview, the channel to send to and item links kept as they are. Works in English, German, French, Spanish, Italian and Portuguese (the game's language, or picked in the window). Own switches in Settings, Features.
