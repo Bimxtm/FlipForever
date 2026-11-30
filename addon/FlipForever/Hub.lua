@@ -799,6 +799,8 @@ local function build()
     "The button uses the best bandage in your bags for your First Aid skill when you end a fight low on health and are not eating. /ff firstaid names the bandage to make next and the cloth it takes.")
   feature("dungeonLoot", "Dungeon loot: list the drops that are upgrades for me when I enter a dungeon", true, nil,
     "Once per visit, the notable drops that fit your armor and level, upgrades for your build first, with their auction value. /ff loot <dungeon> shows the list anywhere.")
+  feature("questLogCleanup", "Quest log cleanup: name quests worth dropping when my quest log is nearly full", true, nil,
+    "At 18 of 20 quests, names the ones grey for your level, then low ones in other zones. Quests ready to hand in are left out. /ff questclean lists them any time.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

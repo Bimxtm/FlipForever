@@ -86,5 +86,6 @@ Hearth.lua
 Rare.lua
 FirstAid.lua
 LootList.lua
+QuestClean.lua
 
 Hub.lua
