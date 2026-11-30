@@ -626,6 +626,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.Leftovers then FF.Leftovers:Command() end
   elseif cmd == "hearth" or cmd == "hearthstone" or cmd == "hs" then
     if FF.Hearth then FF.Hearth:Command() end
+  elseif cmd == "firstaid" or cmd == "fa" or cmd == "bandage" then
+    if FF.FirstAid then FF.FirstAid:Command() end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then

@@ -795,6 +795,8 @@ local function build()
     "Saved for each character on login, when the stone is bound or used, and on logout. The Overview names this realm's characters; /ff hearth lists them and the app's Dashboard shows all realms.")
   feature("rareAlert", "Rare enemies: play a sound and tell me when a rare enemy shows up", true, nil,
     "Watches your target and nameplates for rare and rare-elite enemies, once per enemy. The note names what it dropped in your own kills before: its average value and the items.")
+  feature("firstAidHelper", "First aid: a Bandage button after a fight and /ff firstaid for skill-ups", true, nil,
+    "The button uses the best bandage in your bags for your First Aid skill when you end a fight low on health and are not eating. /ff firstaid names the bandage to make next and the cloth it takes.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

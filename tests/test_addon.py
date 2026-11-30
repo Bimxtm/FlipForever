@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5806,4 +5806,50 @@ assert "Old Grizzlegut (level 42 rare elite)" in L("RA_FIRST") and "Not looted b
 assert L("RA_SAME") == "nil" and L("RA_NORMAL") == "nil" and L("RA_KIND") == "nil" and L("RA_SOUNDS") == "1", (L("RA_SAME"), L("RA_KIND"), L("RA_SOUNDS"))
 assert L("RA_DROPS") == "Bear Cloak x2, Grizzled Fang x4", L("RA_DROPS")
 assert L("RA_OFF") == "nil"
+# --- first aid helper (switch firstAidHelper)
+lua.execute("""
+local A = FlipForever.FirstAid
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { GetNumSkillLines, GetSkillLineInfo, GetItemCount, UnitHealth, UnitHealthMax, C_UnitAuras, GetItemInfo, FF.Print }
+local bag = { [1251] = 10, [3530] = 4, [6450] = 2, [2592] = 7 }
+local auras = {}
+GetNumSkillLines = function() return 2 end
+GetSkillLineInfo = function(i) if i == 1 then return "Professions", true end return "First Aid", false, nil, 90, nil, nil, 150 end
+GetItemCount = function(id) return bag[id] or 0 end
+UnitHealth = function() return 40 end
+UnitHealthMax = function() return 100 end
+C_UnitAuras = { GetPlayerAuraBySpellID = function(id) return auras[id] end }
+GetItemInfo = function(id) return ({ [3530] = "Wool Bandage" })[id] end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local r, m = A:Skill()
+FA_SKILL = r .. "/" .. m
+FA_PICK = tostring(A:Pick())
+auras[11196] = true
+FA_RECENT = tostring(A:Pick())
+auras = { [433] = true }
+FA_EATING = tostring(A:Pick())
+auras = {}
+UnitHealth = function() return 90 end
+FA_FULL = tostring(A:Pick())
+local p = A:Plan(90, 150)
+FA_PLAN = p.bandage .. ":" .. p.target .. ":" .. p.need .. ":" .. p.clothName
+local q = A:Plan(120, 150)
+FA_PLAN2 = q.bandage .. ":" .. q.target .. ":" .. q.need
+FA_CAP = tostring(A:Plan(150, 150))
+A:Command()
+FA_CMD = table.concat(lines, " | ")
+s.firstAidHelper = false
+UnitHealth = function() return 10 end
+FA_OFF = tostring(A:Pick())
+s.firstAidHelper = nil
+GetNumSkillLines, GetSkillLineInfo, GetItemCount, UnitHealth, UnitHealthMax, C_UnitAuras, GetItemInfo, FF.Print = unpack(old, 1, 8)
+""")
+print("first aid:", L("FA_SKILL"), L("FA_PLAN"), L("FA_PLAN2"), "|", L("FA_CMD"))
+assert L("FA_SKILL") == "90/150" and L("FA_PICK") == "3530", (L("FA_SKILL"), L("FA_PICK"))
+assert L("FA_RECENT") == "nil" and L("FA_EATING") == "nil" and L("FA_FULL") == "nil" and L("FA_OFF") == "nil"
+assert L("FA_PLAN") == "Wool Bandage:115:25:Wool Cloth", L("FA_PLAN")
+assert L("FA_PLAN2") == "Heavy Wool Bandage:150:60", L("FA_PLAN2")
+assert L("FA_CAP") == "nil" and "Wool Bandage x4" in L("FA_CMD") and "you carry 7" in L("FA_CMD"), L("FA_CMD")
 print("ALL ADDON TESTS PASSED")

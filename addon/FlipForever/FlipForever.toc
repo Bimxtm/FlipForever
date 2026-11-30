@@ -84,5 +84,6 @@ FlightPaths.lua
 Leftovers.lua
 Hearth.lua
 Rare.lua
+FirstAid.lua
 
 Hub.lua
