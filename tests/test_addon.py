@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5680,4 +5680,45 @@ assert L("FL_SPOT") == "5:flight" and L("FL_QH") == 5
 assert "Sentinel Hill" in L("FL_ZONE") and L("FL_ZONE").endswith("|nil")
 assert "Crossroads" in L("FL_HORDE") and "Thelsamar" not in L("FL_HORDE") and "Ratchet" in L("FL_HORDE")
 assert L("FL_OFF") == "0,nil"
+# --- leftover quest items (switch leftoverQuestItems)
+lua.execute("""
+local LO = FlipForever.Leftovers
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local oldC, oldI, oldG, oldLog = C_Container, GetItemInfoInstant, GetItemInfo, FF.QuestHelper.Log
+local bag = { { 900, 3 }, { 901, 1 }, { 902, 1 }, { 903, 1 }, { 2589, 5 }, { 900, 2 } }
+local items = { [900] = { "Gnoll Paw", 12, 25 }, [901] = { "Scroll of Orders", 12, 0 }, [902] = { "Murloc Fin", 12, 10 },
+                [903] = { "Old Letter", 12, 0 }, [2589] = { "Linen Cloth", 7, 13 } }
+C_Container = {
+  GetContainerNumSlots = function(b) return b == 0 and #bag or 0 end,
+  GetContainerItemInfo = function(b, i) local e = bag[i]; return e and { itemID = e[1], stackCount = e[2] } end,
+  GetContainerItemQuestInfo = function(b, i) if bag[i][1] == 903 then return { isQuestItem = true, questID = 77, isActive = false } end return { isQuestItem = bag[i][1] ~= 2589 } end,
+}
+GetItemInfoInstant = function(id) return id, nil, nil, nil, nil, items[id][2] end
+GetItemInfo = function(id) local e = items[id]; return e[1], nil, nil, nil, nil, nil, nil, nil, nil, nil, e[3] end
+FF.QuestHelper.Log = function() return { { objectives = { { text = "Murloc Fin: 1/8" } } } } end
+local list = LO:Find()
+local parts = {}
+for _, e in ipairs(list) do parts[#parts + 1] = e.id .. "x" .. e.count .. "@" .. e.sell end
+LO_FIND = table.concat(parts, ",")
+local lines = {}
+local oldPrint = FF.Print
+FF.Print = function(_, t) lines[#lines + 1] = t end
+LO.told = {}
+LO_CHECK = tostring(LO:Check())
+LO_AGAIN = tostring(LO:Check())
+LO_SHOP = tostring(LO:AtMerchant())
+LO.told = {}
+s.leftoverQuestItems = false
+LO_OFF = tostring(LO:Check()) .. "," .. tostring(LO:AtMerchant())
+s.leftoverQuestItems = nil
+FF.Print = oldPrint
+LO.told = {}
+C_Container, GetItemInfoInstant, GetItemInfo, FF.QuestHelper.Log = oldC, oldI, oldG, oldLog
+""")
+print("leftovers:", L("LO_FIND"), "|", L("LO_CHECK"), "|", L("LO_SHOP"))
+assert L("LO_FIND") == "900x5@25,901x1@0", L("LO_FIND")
+assert "Gnoll Paw x5" in L("LO_CHECK") and "no vendor value" in L("LO_CHECK") and "Murloc" not in L("LO_CHECK") and "Old Letter" not in L("LO_CHECK")
+assert L("LO_AGAIN") == "nil" and "Gnoll Paw" in L("LO_SHOP") and "Scroll" not in L("LO_SHOP")
+assert L("LO_OFF") == "nil,nil"
 print("ALL ADDON TESTS PASSED")

@@ -786,6 +786,8 @@ local function build()
     "Hunters only. Names the food in your bags your pet eats; the Feed button shows after a fight while the pet is not happy. Merchants name the food they sell for its diet when you carry little.")
   feature("flightFinder", "Flight paths: show flight masters I have not found yet on the map", true, function() if FF.QuestHelper then FF.QuestHelper:RefreshAll() end end,
     "Grey taxi pins on the world map for zones around your level; click one and the arrow points there. /ff flights picks the nearest. Known flight paths are read when you open a flight master's map.")
+  feature("leftoverQuestItems", "Leftover quest items: name quest items no quest of mine needs any more", true, nil,
+    "After you hand in or drop a quest, its leftover items are named with their vendor value; merchants remind you of the ones they buy. /ff leftovers lists them. Items that start a quest are left out.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

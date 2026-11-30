@@ -622,6 +622,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.Reputation then FF.Reputation:Command() end
   elseif cmd == "flights" or cmd == "flight" then
     if FF.FlightPaths then FF.FlightPaths:Command() end
+  elseif cmd == "leftovers" or cmd == "leftover" then
+    if FF.Leftovers then FF.Leftovers:Command() end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then
