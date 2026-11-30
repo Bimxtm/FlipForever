@@ -88,6 +88,24 @@ def import_savedvars(con, path: Path) -> dict:
                             except (KeyError, TypeError, ValueError):
                                 continue
                         known[str(cname)]["mail"] = rows
+                    sp = info.get("space")
+                    if isinstance(sp, dict):
+                        space = {}
+                        for part in ("bags", "bank"):
+                            e = sp.get(part)
+                            if not isinstance(e, dict):
+                                continue
+                            def ids(raw):
+                                raw = raw or {}
+                                pairs = enumerate(raw, 1) if isinstance(raw, list) else raw.items()
+                                return {int(k): int(v) for k, v in pairs if v}
+                            try:
+                                space[part] = {"free": int(e.get("free") or 0), "total": int(e.get("total") or 0),
+                                               "t": int(e.get("t") or 0),
+                                               "slots": ids(e.get("slots")), "counts": ids(e.get("counts"))}
+                            except (TypeError, ValueError):
+                                continue
+                        known[str(cname)]["space"] = space
                     rp = info.get("reps")
                     if isinstance(rp, dict):
                         rows = []
@@ -1190,6 +1208,38 @@ def mail_expiry(con, now=None, days=3) -> list[dict]:
                                 "money": e["money"], "exp": e["exp"], "deleted": e["returned"]})
     out.sort(key=lambda r: (r["exp"], r["char"]))
     return out
+
+
+def bag_space(con, realm, model=None, names=None, worst=6):
+    """Bag and bank space of every character on `realm`, as last seen by the addon, and the items that
+    take the most space for their value. Returns (chars, items).
+    chars: char, bag_free, bag_total, bank_free, bank_total (None when the bank was never opened), least free first.
+    items: char, where ('bags'/'bank'), id, name, slots, count value (market price x count of what the
+    addon saw, 0 if unknown), per_slot; the lowest value per slot first, priced items only."""
+    names = names or {}
+    chars, items = [], []
+    for cname, info in get_param(con, realm, "chars", {}).items():
+        sp = (info or {}).get("space") or {}
+        bags, bank = sp.get("bags"), sp.get("bank")
+        if not bags and not bank:
+            continue
+        chars.append({"char": cname,
+                      "bag_free": bags["free"] if bags else None, "bag_total": bags["total"] if bags else None,
+                      "bank_free": bank["free"] if bank else None, "bank_total": bank["total"] if bank else None})
+        for where, part in (("bags", bags), ("bank", bank)):
+            cnts = {int(k): v for k, v in ((part or {}).get("counts") or {}).items()}   # keys come back as text from storage
+            for iid, n in ((part or {}).get("slots") or {}).items():
+                iid = int(iid)
+                m = model.get(iid) if model else None
+                if not m or m.market <= 0 or n <= 0:
+                    continue
+                cnt = cnts.get(iid) or n
+                value = m.market * int(cnt)
+                items.append({"char": cname, "where": where, "id": iid, "name": names.get(iid, f"item {iid}"),
+                              "slots": n, "count": int(cnt), "value": value, "per_slot": value / n})
+    chars.sort(key=lambda c: ((c["bag_free"] if c["bag_free"] is not None else 999), c["char"]))
+    items.sort(key=lambda r: (r["per_slot"], -r["slots"], r["name"]))
+    return chars, items[:worst]
 
 
 REP_LABELS = ("Hated", "Hostile", "Unfriendly", "Neutral", "Friendly", "Honored", "Revered", "Exalted")

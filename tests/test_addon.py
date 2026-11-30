@@ -5594,4 +5594,40 @@ assert "getting hungry" in L("PC_WARN") and "(7 food in your bags)" in L("PC_WAR
 assert "unhappy" in L("PC_WORSE") and L("PC_OFFER") == "6289" and L("PC_HAPPY") == "nil,nil"
 assert "Haunch of Meat" in L("PC_SHOP") and "Bread" not in L("PC_SHOP"), L("PC_SHOP")
 assert L("PC_MAGE") == "nil,nil" and L("PC_OFF") == "nil,nil"
+# --- bag and bank space record (app setting space_overview)
+lua.execute("""
+local S = FlipForever.Space
+local FF = FlipForever
+local oldC = C_Container
+local bags = { [0] = { 2589, 2589, false, 4306 }, [1] = { false, false }, [-1] = { 2589, false, false } }
+local counts = { [2589] = 20, [4306] = 5 }
+C_Container = {
+  GetContainerNumSlots = function(b) return bags[b] and #bags[b] or 0 end,
+  GetContainerItemInfo = function(b, s) local id = bags[b] and bags[b][s]; if id then return { itemID = id, stackCount = counts[id] } end end,
+}
+local b = S:ReadBags()
+SP_BAGS = b.free .. "/" .. b.total .. ":" .. b.slots[2589] .. ":" .. b.counts[2589] .. ":" .. b.counts[4306]
+local k = S:ReadBank()
+SP_BANK = k.free .. "/" .. k.total .. ":" .. tostring(FF.Advisor:CharStore().space.bank == k) .. ":" .. tostring(FF.Advisor:CharStore().space.bags == b)
+FF.Advisor:CharStore().space = nil
+C_Container = oldC
+""")
+print("space:", L("SP_BAGS"), L("SP_BANK"))
+assert L("SP_BAGS") == "3/6:2:40:5", L("SP_BAGS")
+assert L("SP_BANK") == "2/3:true:true", L("SP_BANK")
+_sc = _sqlite3.connect(":memory:")
+_sc.executescript(_store.SCHEMA)
+_engine.set_param(_sc, "R", "chars", {
+    "A": {"space": {"bags": {"free": 1, "total": 16, "t": 1, "slots": {2589: 4, 4306: 1}, "counts": {2589: 60, 4306: 15}}}},
+    "B": {"space": {"bags": {"free": 9, "total": 16, "t": 1, "slots": {14047: 1}, "counts": {14047: 20}},
+                    "bank": {"free": 20, "total": 24, "t": 1, "slots": {2589: 2}, "counts": {2589: 40}}}},
+    "C": {"level": 5}})
+class _M:
+    def __init__(self, market): self.market = market
+_sm = {2589: _M(10), 4306: _M(500), 14047: _M(2000)}
+_schars, _sitems = _engine.bag_space(_sc, "R", _sm, {2589: "Linen Cloth", 4306: "Silk Cloth"})
+print("space app:", _schars, _sitems)
+assert [c["char"] for c in _schars] == ["A", "B"] and _schars[0]["bank_free"] is None and _schars[1]["bank_free"] == 20, _schars
+assert _sitems[0]["name"] == "Linen Cloth" and _sitems[0]["per_slot"] == 150 and _sitems[0]["slots"] == 4, _sitems
+assert [r["where"] for r in _sitems[:2]] == ["bags", "bank"] and _sitems[-1]["id"] == 14047 and _sitems[-1]["name"] == "item 14047", _sitems
 print("ALL ADDON TESTS PASSED")

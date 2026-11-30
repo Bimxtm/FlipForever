@@ -1177,6 +1177,14 @@ class App(tk.Tk):
         ttk.Label(self.rep_frame, text="Reputation", style="H.TLabel").pack(anchor="w", pady=(12, 4))
         frame, self.rep_tree = self._tree(self.rep_frame, ("Character", "Faction", "Standing", "To next"), (200, 200, 120, 160), height=3)
         frame.pack(fill="x")
+        # free bag and bank slots per character and the items taking the most room (switch space_overview)
+        self.space_frame = ttk.Frame(left)
+        ttk.Label(self.space_frame, text="Bag and bank space", style="H.TLabel").pack(anchor="w", pady=(12, 4))
+        frame, self.space_tree = self._tree(self.space_frame, ("Character", "Bags free", "Bank free"), (300, 190, 190), height=3)
+        frame.pack(fill="x")
+        ttk.Label(self.space_frame, text="Most space for their value (ideas to sell or move)").pack(anchor="w", pady=(6, 2))
+        frame, self.space_items = self._tree(self.space_frame, ("Item", "Character", "Slots", "Value"), (260, 200, 80, 140), height=3)
+        frame.pack(fill="x")
         # mail with items that runs out within 3 days (switch mail_expiry)
         self.mailx_frame = ttk.Frame(left)
         ttk.Label(self.mailx_frame, text="Mail running out", style="H.TLabel").pack(anchor="w", pady=(12, 4))
@@ -1397,6 +1405,31 @@ class App(tk.Tk):
               f"{round(r['share'] * 100)}% to {r['next']}"),
              (r["char"].lower(), r["faction"].lower(), r["standing"], r["share"]), None)
             for r in rows])
+
+    def _fill_space(self, realm):
+        """Bag and bank space on the Dashboard (switch space_overview), characters of this realm."""
+        self.space_frame.pack_forget()
+        if not realm or not getattr(self.settings, "space_overview", True):
+            return
+        chars, items = engine.bag_space(self.con, realm, self.model, engine.item_names(self.con, realm))
+        if not chars:
+            return
+        self.space_frame.pack(fill="x")   # below the reputation
+
+        def slots(free, total):
+            return "bank not opened yet" if free is None else f"{free} of {total}"
+
+        self._fill(self.space_tree, [
+            ((c["char"], slots(c["bag_free"], c["bag_total"]), slots(c["bank_free"], c["bank_total"])),
+             (c["char"].lower(), c["bag_free"] if c["bag_free"] is not None else 999,
+              c["bank_free"] if c["bank_free"] is not None else 999),
+             "bad" if c["bag_free"] is not None and c["bag_free"] <= 2 else None)
+            for c in chars])
+        self._fill(self.space_items, [
+            ((r["name"] + (f" x{r['count']}" if r["count"] > 1 else ""), r["char"] + (" (bank)" if r["where"] == "bank" else ""),
+              r["slots"], money(r["value"])),
+             (r["name"].lower(), r["char"].lower(), r["slots"], r["value"]), None)
+            for r in items])
 
     def _fill_cooldowns(self):
         """Profession cooldowns on the Dashboard (switch prof_cooldowns), every character on every realm."""
@@ -1884,6 +1917,8 @@ class App(tk.Tk):
             hint="Dashboard: each character's rested XP and when it is full, so you know which alt to play")
         add("Reputation", "reputation", "bool",
             hint="Dashboard: each character's factions closest to their next reputation level")
+        add("Bag and bank space", "space_overview", "bool",
+            hint="Dashboard: free bag and bank slots per character and the items that take the most space for their value")
         add("Profession cooldowns", "prof_cooldowns", "bool",
             hint="Dashboard: when transmutes and other cooldown crafts are ready again on each character")
         add("Aging stock", "aging_stock", "bool",
@@ -2324,6 +2359,7 @@ class App(tk.Tk):
         self._fill_cooldowns()
         self._fill_rested()
         self._fill_reputation()
+        self._fill_space(realm)
         self._fill_mail_expiry()
         self._fill_steps(installed, s)
         self._fill_deals()

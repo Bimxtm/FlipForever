@@ -79,5 +79,6 @@ MailExpiry.lua
 Consumables.lua
 Reputation.lua
 PetCare.lua
+Space.lua
 
 Hub.lua
