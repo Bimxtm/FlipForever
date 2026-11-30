@@ -782,6 +782,8 @@ local function build()
     "Potions, elixirs, food and scrolls for your build and level with your scanned prices. The missing ones join your shopping list at the auction house.")
   feature("reputationTracker", "Reputation: track my faction standings and /ff rep shows how to raise them", true, function() H:Refresh() end,
     "Saved for each character when reputation changes. /ff rep lists the progress to the next level with the known turn-ins, dungeons and quests; the Overview and the app's Dashboard show it too.")
+  feature("petCare", "Hunter pet care: warn me when my pet gets hungry and show a Feed button", true, nil,
+    "Hunters only. Names the food in your bags your pet eats; the Feed button shows after a fight while the pet is not happy. Merchants name the food they sell for its diet when you carry little.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

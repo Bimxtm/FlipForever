@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5545,4 +5545,53 @@ _px = _engine.reputations(_pc)
 print("reputation app:", _px)
 assert [r["faction"] for r in _px] == ["Argent Dawn", "Timbermaw Hold"], _px
 assert _px[0]["standing"] == "Friendly" and _px[0]["next"] == "Honored" and _px[0]["share"] == 0.75, _px
+# --- hunter pet care (switch petCare)
+lua.execute("""
+local P = FlipForever.PetCare
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { UnitClass, UnitExists, UnitIsDead, GetPetHappiness, GetPetFoodTypes, GetItemCount, GetMerchantNumItems, GetMerchantItemLink, InCombatLockdown }
+local happy, cls = 2, "HUNTER"
+UnitClass = function() return "Hunter", cls end
+UnitExists = function(u) return u == "pet" end
+UnitIsDead = function() return false end
+GetPetHappiness = function() return happy end
+GetPetFoodTypes = function() return "Meat", "Fish" end
+local bags = { [2672] = 4, [4540] = 10, [6289] = 3 }
+GetItemCount = function(id) return bags[id] or 0 end
+InCombatLockdown = function() return false end
+local food, n = P:Best()
+PC_BEST = tostring(food) .. "," .. n
+local lines = {}
+local oldPrint = FF.Print
+FF.Print = function(_, t) lines[#lines + 1] = t end
+P.last = 3
+PC_WARN = tostring(P:Check())
+PC_AGAIN = tostring(P:Check())
+happy = 1
+PC_WORSE = tostring(P:Check())
+PC_OFFER = tostring(P:Offer())
+happy = 3
+P.last = nil
+PC_HAPPY = tostring(P:Check()) .. "," .. tostring(P:Offer())
+happy = 2
+GetMerchantNumItems = function() return 2 end
+GetMerchantItemLink = function(i) return i == 1 and "|Hitem:4540|h[Tough Hunk of Bread]|h" or "|Hitem:2287|h[Haunch of Meat]|h" end
+PC_SHOP = tostring(P:AtMerchant())
+cls = "MAGE"
+PC_MAGE = tostring(P:Check()) .. "," .. tostring(P:AtMerchant())
+cls = "HUNTER"
+s.petCare = false
+PC_OFF = tostring(P:Check()) .. "," .. tostring(P:Offer())
+s.petCare = nil
+FF.Print = oldPrint
+P.last = nil
+UnitClass, UnitExists, UnitIsDead, GetPetHappiness, GetPetFoodTypes, GetItemCount, GetMerchantNumItems, GetMerchantItemLink, InCombatLockdown = table.unpack(old, 1, 9)
+""")
+print("pet care:", L("PC_BEST"), "|", L("PC_WARN"), "|", L("PC_WORSE"), "|", L("PC_SHOP"))
+assert L("PC_BEST") == "6289,7", L("PC_BEST")
+assert "getting hungry" in L("PC_WARN") and "(7 food in your bags)" in L("PC_WARN") and L("PC_AGAIN") == "nil"
+assert "unhappy" in L("PC_WORSE") and L("PC_OFFER") == "6289" and L("PC_HAPPY") == "nil,nil"
+assert "Haunch of Meat" in L("PC_SHOP") and "Bread" not in L("PC_SHOP"), L("PC_SHOP")
+assert L("PC_MAGE") == "nil,nil" and L("PC_OFF") == "nil,nil"
 print("ALL ADDON TESTS PASSED")

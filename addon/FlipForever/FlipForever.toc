@@ -78,5 +78,6 @@ WeaponSkill.lua
 MailExpiry.lua
 Consumables.lua
 Reputation.lua
+PetCare.lua
 
 Hub.lua
