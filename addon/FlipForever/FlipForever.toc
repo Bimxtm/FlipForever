@@ -83,5 +83,6 @@ Space.lua
 FlightPaths.lua
 Leftovers.lua
 Hearth.lua
+Rare.lua
 
 Hub.lua

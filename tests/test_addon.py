@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5758,4 +5758,52 @@ _engine.set_param(_hc, "R", "chars", {"B": {"hearth": {"loc": "Orgrimmar", "read
 _hr = _engine.hearthstones(_hc)
 print("hearth app:", _hr)
 assert [r["char"] for r in _hr] == ["A", "B"] and _hr[0]["has"] is False and _hr[1]["loc"] == "Orgrimmar", _hr
+# --- rare enemy alert (switch rareAlert)
+lua.execute("""
+local RA = FlipForever.RareAlert
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { UnitExists, UnitIsPlayer, UnitIsDead, UnitClassification, UnitGUID, UnitName, UnitLevel, GetItemInfo, PlaySound, GetNumLootItems, GetLootSlotLink, GetLootSlotInfo, FF.Print }
+local units = { np1 = { "rareelite", "Creature-0-1-2-3-5555-AAA", "Old Grizzlegut", 42 },
+                np2 = { "normal", "Creature-0-1-2-3-6666-BBB", "Gnoll", 30 },
+                np3 = { "rare", "Creature-0-1-2-3-5555-CCC", "Old Grizzlegut", 42 } }
+local dead = false
+UnitExists = function(u) if units[u] then return true end return old[1](u) end
+UnitIsPlayer = function() return false end
+UnitIsDead = function() return dead end
+UnitClassification = function(u) return units[u] and units[u][1] or "normal" end
+UnitGUID = function(u) if units[u] then return units[u][2] end return old[5](u) end
+UnitName = function(u) if units[u] then return units[u][3] end return old[6](u) end
+UnitLevel = function(u) if units[u] then return units[u][4] end return old[7](u) end
+GetItemInfo = function(id) return ({ [4444] = "Grizzled Fang", [5555] = "Bear Cloak" })[id] end
+local sounds = 0
+PlaySound = function() sounds = sounds + 1 end
+FF.Print = function() end
+RA.seen, RA.last = {}, {}
+RA_FIRST = tostring(RA:Check("np1"))
+RA_SAME = tostring(RA:Check("np1"))
+RA_NORMAL = tostring(RA:Check("np2"))
+RA_KIND = tostring(RA:Check("np3"))
+units.target = units.np1
+dead = true
+GetNumLootItems = function() return 2 end
+GetLootSlotLink = function(i) return i == 1 and "|Hitem:4444:0|h" or "|Hitem:5555:0|h" end
+GetLootSlotInfo = function(i) return nil, nil, i == 1 and 2 or 1 end
+RA:OnLootOpened()
+RA:OnLootOpened()
+RA_DROPS = RA:Drops(5555)
+RA_SOUNDS = tostring(sounds)
+dead = false
+RA.seen, RA.last = {}, {}
+s.rareAlert = false
+RA_OFF = tostring(RA:Check("np1"))
+s.rareAlert = nil
+RA.seen, RA.last, FF:DB().rareLoot = {}, {}, nil
+UnitExists, UnitIsPlayer, UnitIsDead, UnitClassification, UnitGUID, UnitName, UnitLevel, GetItemInfo, PlaySound, GetNumLootItems, GetLootSlotLink, GetLootSlotInfo, FF.Print = unpack(old, 1, 13)
+""")
+print("rare:", L("RA_FIRST"), "|", L("RA_DROPS"))
+assert "Old Grizzlegut (level 42 rare elite)" in L("RA_FIRST") and "Not looted by you yet" in L("RA_FIRST"), L("RA_FIRST")
+assert L("RA_SAME") == "nil" and L("RA_NORMAL") == "nil" and L("RA_KIND") == "nil" and L("RA_SOUNDS") == "1", (L("RA_SAME"), L("RA_KIND"), L("RA_SOUNDS"))
+assert L("RA_DROPS") == "Bear Cloak x2, Grizzled Fang x4", L("RA_DROPS")
+assert L("RA_OFF") == "nil"
 print("ALL ADDON TESTS PASSED")

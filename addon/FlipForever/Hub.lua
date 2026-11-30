@@ -793,6 +793,8 @@ local function build()
     "After you hand in or drop a quest, its leftover items are named with their vendor value; merchants remind you of the ones they buy. /ff leftovers lists them. Items that start a quest are left out.")
   feature("hearthTracker", "Hearthstone: track where each character's hearthstone is set and when it is ready", true, function() H:Refresh() end,
     "Saved for each character on login, when the stone is bound or used, and on logout. The Overview names this realm's characters; /ff hearth lists them and the app's Dashboard shows all realms.")
+  feature("rareAlert", "Rare enemies: play a sound and tell me when a rare enemy shows up", true, nil,
+    "Watches your target and nameplates for rare and rare-elite enemies, once per enemy. The note names what it dropped in your own kills before: its average value and the items.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
