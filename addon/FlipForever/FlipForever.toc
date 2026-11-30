@@ -82,5 +82,6 @@ PetCare.lua
 Space.lua
 FlightPaths.lua
 Leftovers.lua
+Hearth.lua
 
 Hub.lua

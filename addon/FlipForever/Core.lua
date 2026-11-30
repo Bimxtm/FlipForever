@@ -624,6 +624,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.FlightPaths then FF.FlightPaths:Command() end
   elseif cmd == "leftovers" or cmd == "leftover" then
     if FF.Leftovers then FF.Leftovers:Command() end
+  elseif cmd == "hearth" or cmd == "hearthstone" or cmd == "hs" then
+    if FF.Hearth then FF.Hearth:Command() end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then

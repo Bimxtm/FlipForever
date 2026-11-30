@@ -148,7 +148,8 @@ class Settings:
     rested_xp: bool = True        # Dashboard: rested XP of every character below the level cap
     reputation: bool = True       # Dashboard: factions closest to their next reputation level per character
     space_overview: bool = True   # Dashboard: free bag and bank slots per character, items taking the most room
-    prof_cooldowns: bool = True   # Dashboard: profession cooldowns (transmutes...) of every character
+    hearth_tracker: bool = True   # Dashboard: where each character's hearthstone is set and when it is ready
+    prof_cooldowns: bool = True  # Dashboard: profession cooldowns (transmutes...) of every character
     share_combat: bool = True     # share the combat helper's anonymous learning (share.py)
     share_warned: bool = False    # the warning about it was shown once
     share_id: str = ""            # random install ID for the shared summaries (not linked to anything)

@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5721,4 +5721,41 @@ assert L("LO_FIND") == "900x5@25,901x1@0", L("LO_FIND")
 assert "Gnoll Paw x5" in L("LO_CHECK") and "no vendor value" in L("LO_CHECK") and "Murloc" not in L("LO_CHECK") and "Old Letter" not in L("LO_CHECK")
 assert L("LO_AGAIN") == "nil" and "Gnoll Paw" in L("LO_SHOP") and "Scroll" not in L("LO_SHOP")
 assert L("LO_OFF") == "nil,nil"
+# --- hearthstone tracker (switch hearthTracker; app setting hearth_tracker)
+lua.execute("""
+local HS = FlipForever.Hearth
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local oldB, oldN, oldC, oldT, oldU = GetBindLocation, GetItemCount, C_Container, GetTime, UnitName
+GetBindLocation = function() return "Crossroads" end
+GetItemCount = function(id) return id == 6948 and 1 or 0 end
+GetTime = function() return 1000 end
+C_Container = { GetItemCooldown = function(id) return 400, 3600, 1 end }
+UnitName = function() return "Zed" end
+local e = HS:Save()
+HS_LEFT = tostring(e.ready - e.t)
+FF:DB().chars["Abe"] = { hearth = { loc = "Orgrimmar", t = 1, ready = 0, has = true } }
+FF:DB().chars["Bo"] = { hearth = { loc = "Undercity", t = 1, ready = 0, has = false } }
+HS_LINE = HS:Line()
+C_Container = { GetItemCooldown = function(id) return 999, 1.5, 1 end }
+HS_GCD = tostring(HS:Remaining())
+GetItemCount = function() return 0 end
+HS_NONE = tostring(HS:Remaining())
+s.hearthTracker = false
+HS_OFF = tostring(HS:Save()) .. "," .. HS:Line()
+s.hearthTracker = nil
+FF:DB().chars["Abe"], FF:DB().chars["Bo"], FF.Advisor:CharStore().hearth = nil, nil, nil
+GetBindLocation, GetItemCount, C_Container, GetTime, UnitName = oldB, oldN, oldC, oldT, oldU
+""")
+print("hearth:", L("HS_LEFT"), "|", L("HS_LINE"))
+assert L("HS_LEFT") == "3000", L("HS_LEFT")
+assert L("HS_LINE").startswith("Hearthstone: Zed Crossroads (in 50 min)") and "Abe Orgrimmar (ready)" in L("HS_LINE") and "Bo Undercity (no stone in bags)" in L("HS_LINE"), L("HS_LINE")
+assert L("HS_GCD") == "0" and L("HS_NONE") == "nil" and L("HS_OFF") == "nil,", (L("HS_GCD"), L("HS_NONE"), L("HS_OFF"))
+_hc = _sqlite3.connect(":memory:")
+_hc.executescript(_store.SCHEMA)
+_engine.set_param(_hc, "R", "chars", {"B": {"hearth": {"loc": "Orgrimmar", "ready": 0, "has": True}},
+                                       "A": {"hearth": {"loc": "Crossroads", "ready": 5000, "has": False}}, "C": {"level": 3}})
+_hr = _engine.hearthstones(_hc)
+print("hearth app:", _hr)
+assert [r["char"] for r in _hr] == ["A", "B"] and _hr[0]["has"] is False and _hr[1]["loc"] == "Orgrimmar", _hr
 print("ALL ADDON TESTS PASSED")

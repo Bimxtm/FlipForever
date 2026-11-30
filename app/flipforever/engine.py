@@ -116,6 +116,13 @@ def import_savedvars(con, path: Path) -> dict:
                             except (KeyError, TypeError, ValueError):
                                 continue
                         known[str(cname)]["reps"] = rows
+                    hs = info.get("hearth")
+                    if isinstance(hs, dict) and hs.get("loc"):
+                        try:
+                            known[str(cname)]["hearth"] = {"loc": str(hs["loc"]), "ready": int(hs.get("ready") or 0),
+                                                           "has": hs.get("has") is not False, "t": int(hs.get("t") or 0)}
+                        except (TypeError, ValueError):
+                            pass
                     cds = info.get("cooldowns")
                     if isinstance(cds, (dict, list)):
                         vals = cds.values() if isinstance(cds, dict) else cds
@@ -1191,6 +1198,21 @@ def rested_xp(con, now=None, max_level=60) -> list[dict]:
             out.append({"realm": realm, "char": cname, "level": int(e["level"]), "share": share,
                         "full": now + (REST_CAP - share) / rate})
     out.sort(key=lambda r: (-r["share"], r["char"]))
+    return out
+
+
+def hearthstones(con) -> list[dict]:
+    """Where every character's hearthstone is set and when it is ready again, on every realm, as the addon
+    last saw it: realm, char, loc, ready (unix time, 0 = ready), has (False: no stone in the bags).
+    Sorted by realm, then character."""
+    out = []
+    for realm in realms(con):
+        for cname, info in get_param(con, realm, "chars", {}).items():
+            e = (info or {}).get("hearth")
+            if isinstance(e, dict) and e.get("loc"):
+                out.append({"realm": realm, "char": cname, "loc": e["loc"], "ready": int(e.get("ready") or 0),
+                            "has": e.get("has") is not False})
+    out.sort(key=lambda r: (r["realm"], r["char"]))
     return out
 
 

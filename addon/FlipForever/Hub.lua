@@ -157,6 +157,8 @@ local function buildOverview(f)
   pg.rested = text(pg, "GameFontHighlightSmall", 20, -494, 360)
   -- the faction closest to its next reputation level (Settings: Features)
   pg.reputation = text(pg, "GameFontHighlightSmall", 20, -512, 360)
+  -- where each character's hearthstone is set and when it is ready (Settings: Features)
+  pg.hearth = text(pg, "GameFontHighlightSmall", 20, -530, 360)
   pg.bagsHover = CreateFrame("Button", nil, pg)
   pg.bagsHover:SetPoint("TOPLEFT", 16, -454)
   pg.bagsHover:SetSize(368, 18)
@@ -403,6 +405,7 @@ function H:RefreshOverview()
   pg.cooldowns:SetText(FF.Cooldowns and FF.Cooldowns:Line() or "")
   pg.rested:SetText(FF.Rested and FF.Rested:Line() or "")
   pg.reputation:SetText(FF.Reputation and FF.Reputation:Line() or "")
+  pg.hearth:SetText(FF.Hearth and FF.Hearth:Line() or "")
 end
 
 -- Language ---------------------------------------------------------------------------------------
@@ -788,6 +791,8 @@ local function build()
     "Grey taxi pins on the world map for zones around your level; click one and the arrow points there. /ff flights picks the nearest. Known flight paths are read when you open a flight master's map.")
   feature("leftoverQuestItems", "Leftover quest items: name quest items no quest of mine needs any more", true, nil,
     "After you hand in or drop a quest, its leftover items are named with their vendor value; merchants remind you of the ones they buy. /ff leftovers lists them. Items that start a quest are left out.")
+  feature("hearthTracker", "Hearthstone: track where each character's hearthstone is set and when it is ready", true, function() H:Refresh() end,
+    "Saved for each character on login, when the stone is bound or used, and on logout. The Overview names this realm's characters; /ff hearth lists them and the app's Dashboard shows all realms.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

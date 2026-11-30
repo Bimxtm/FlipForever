@@ -1185,6 +1185,11 @@ class App(tk.Tk):
         ttk.Label(self.space_frame, text="Most space for their value (ideas to sell or move)").pack(anchor="w", pady=(6, 2))
         frame, self.space_items = self._tree(self.space_frame, ("Item", "Character", "Slots", "Value"), (260, 200, 80, 140), height=3)
         frame.pack(fill="x")
+        # where each character's hearthstone is set and when it is ready (switch hearth_tracker)
+        self.hearth_frame = ttk.Frame(left)
+        ttk.Label(self.hearth_frame, text="Hearthstones", style="H.TLabel").pack(anchor="w", pady=(12, 4))
+        frame, self.hearth_tree = self._tree(self.hearth_frame, ("Character", "Set to", "Ready"), (300, 220, 160), height=3)
+        frame.pack(fill="x")
         # mail with items that runs out within 3 days (switch mail_expiry)
         self.mailx_frame = ttk.Frame(left)
         ttk.Label(self.mailx_frame, text="Mail running out", style="H.TLabel").pack(anchor="w", pady=(12, 4))
@@ -1367,6 +1372,31 @@ class App(tk.Tk):
         self._fill(self.rest_tree, [
             ((r["char"] + (f"  ({r['realm']})" if many else ""), r["level"], f"{round(r['share'] * 100)}% of a level", when(r["full"])),
              (r["char"].lower(), r["level"], r["share"], r["full"]), "deal" if r["full"] - now <= 60 else None)
+            for r in rows])
+
+    def _fill_hearth(self):
+        """Hearthstones on the Dashboard (switch hearth_tracker): where each one is set and when it is ready."""
+        self.hearth_frame.pack_forget()
+        rows = engine.hearthstones(self.con) if getattr(self.settings, "hearth_tracker", True) else []
+        if not rows:
+            return
+        self.hearth_frame.pack(fill="x")   # below the bag and bank space
+        many = len({r["realm"] for r in rows}) > 1
+        now = time.time()
+
+        def when(r):
+            if not r["has"]:
+                return "no stone in bags"
+            left = r["ready"] - now
+            if left <= 0:
+                return "ready"
+            if left < 3600:
+                return f"in {math.ceil(left / 60)} min"
+            return f"in {math.ceil(left / 3600)} h"
+
+        self._fill(self.hearth_tree, [
+            ((r["char"] + (f"  ({r['realm']})" if many else ""), r["loc"], when(r)),
+             (r["char"].lower(), r["loc"].lower(), r["ready"]), "deal" if r["has"] and r["ready"] <= now else None)
             for r in rows])
 
     def _fill_mail_expiry(self):
@@ -1919,6 +1949,8 @@ class App(tk.Tk):
             hint="Dashboard: each character's factions closest to their next reputation level")
         add("Bag and bank space", "space_overview", "bool",
             hint="Dashboard: free bag and bank slots per character and the items that take the most space for their value")
+        add("Hearthstones", "hearth_tracker", "bool",
+            hint="Dashboard: where each character's hearthstone is set and when it is ready again")
         add("Profession cooldowns", "prof_cooldowns", "bool",
             hint="Dashboard: when transmutes and other cooldown crafts are ready again on each character")
         add("Aging stock", "aging_stock", "bool",
@@ -2360,6 +2392,7 @@ class App(tk.Tk):
         self._fill_rested()
         self._fill_reputation()
         self._fill_space(realm)
+        self._fill_hearth()
         self._fill_mail_expiry()
         self._fill_steps(installed, s)
         self._fill_deals()
