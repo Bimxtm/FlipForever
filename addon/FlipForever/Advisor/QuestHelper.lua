@@ -230,6 +230,8 @@ function QH:MapSpots()
       out[#out + 1] = { m = a.m, x = a.x, y = a.y, kind = "advisor", label = a.label or "", quest = { title = a.title or FF:T("Advisor step") }, pin = a }
     end
   end
+  -- undiscovered flight masters (flight path finder, its own switch)
+  if FF.FlightPaths then for _, s in ipairs(FF.FlightPaths:MapSpots()) do out[#out + 1] = s end end
   return out
 end
 
@@ -240,6 +242,7 @@ end
 
 local function iconFor(s)
   if s.kind == "advisor" then return "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1" end
+  if s.kind == "flight" then return "Interface\\TaxiFrame\\UI-Taxi-Icon-Gray" end
   return s.kind == "turnin" and "Interface\\GossipFrame\\ActiveQuestIcon" or "Interface\\GossipFrame\\AvailableQuestIcon"
 end
 
@@ -307,6 +310,8 @@ local function pin(i, canvas)
     GameTooltip:AddLine(self.spot.label, 1, 1, 1, true)
     if self.spot.kind == "advisor" then
       GameTooltip:AddLine(FF:T("Pinned from the Advisor. Click: arrow points here. Right-click: remove."), 0.6, 0.6, 0.6, true)
+    elseif self.spot.kind == "flight" then
+      GameTooltip:AddLine(FF:T("Click: arrow points here. /ff flights picks the nearest."), 0.6, 0.6, 0.6, true)
     else
       GameTooltip:AddLine(FF:T("Learned from your play. /ff quest points the arrow here."), 0.6, 0.6, 0.6, true)
     end
@@ -330,7 +335,8 @@ end
 -- returns how many pins are shown
 function QH:RefreshMap()
   for _, p in ipairs(pins) do p:Hide() end
-  if not ((self:Enabled() or self:PinsEnabled()) and WorldMapFrame and WorldMapFrame:IsShown()) then return 0 end
+  local flights = FF.FlightPaths and FF.FlightPaths:Enabled()
+  if not ((self:Enabled() or self:PinsEnabled() or flights) and WorldMapFrame and WorldMapFrame:IsShown()) then return 0 end
   local canvas = mapCanvas()
   local shown = canvas and plain(WorldMapFrame:GetMapID())
   if not shown then return 0 end

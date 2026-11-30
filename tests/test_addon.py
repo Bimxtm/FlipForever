@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5630,4 +5630,54 @@ print("space app:", _schars, _sitems)
 assert [c["char"] for c in _schars] == ["A", "B"] and _schars[0]["bank_free"] is None and _schars[1]["bank_free"] == 20, _schars
 assert _sitems[0]["name"] == "Linen Cloth" and _sitems[0]["per_slot"] == 150 and _sitems[0]["slots"] == 4, _sitems
 assert [r["where"] for r in _sitems[:2]] == ["bags", "bank"] and _sitems[-1]["id"] == 14047 and _sitems[-1]["name"] == "item 14047", _sitems
+# --- flight path finder (switch flightFinder)
+lua.execute("""
+local FP = FlipForever.FlightPaths
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { NumTaxiNodes, TaxiNodeName, TaxiNodeGetType, UnitLevel, UnitFactionGroup, C_Map }
+UnitLevel = function() return 12 end
+UnitFactionGroup = function() return "Alliance" end
+local nodes = { { "Stormwind, Elwynn", "REACHABLE" }, { "Thelsamar, Loch Modan", "CURRENT" }, { "Lakeshire, Redridge", "DISTANT" } }
+NumTaxiNodes = function() return #nodes end
+TaxiNodeName = function(i) return nodes[i][1] end
+TaxiNodeGetType = function(i) return nodes[i][2] end
+FF.Advisor:CharStore().flights = nil
+FL_READ = FP:ReadTaxi()
+local names = {}
+for _, n in ipairs(FP:Missing()) do names[#names + 1] = n.name end
+FL_MISS = table.concat(names, ",")
+local n = FP:Nearest(1433, 0.3, 0.6)
+FL_NEAR = n.name
+FL_NEAR2 = FP:Nearest(nil).name
+local spots = FP:MapSpots()
+FL_SPOT = #spots .. ":" .. spots[1].kind
+local qs = 0
+for _, sp in ipairs(FF.QuestHelper:MapSpots()) do if sp.kind == "flight" then qs = qs + 1 end end
+FL_QH = qs
+C_Map = { GetBestMapForUnit = function() return 1436 end }
+local lines = {}
+local oldPrint = FF.Print
+FF.Print = function(_, t) lines[#lines + 1] = t end
+FL_ZONE = tostring(FP:OnZone()) .. "|" .. tostring(FP:OnZone())
+FF.Print = oldPrint
+UnitFactionGroup = function() return "Horde" end
+names = {}
+for _, n in ipairs(FP:Missing()) do names[#names + 1] = n.name end
+FL_HORDE = table.concat(names, ",")
+s.flightFinder = false
+FL_OFF = #FP:MapSpots() .. "," .. tostring(FP:OnZone())
+s.flightFinder = nil
+FP.told = {}
+FF.Advisor:CharStore().flights = nil
+NumTaxiNodes, TaxiNodeName, TaxiNodeGetType, UnitLevel, UnitFactionGroup, C_Map = old[1], old[2], old[3], old[4], old[5], old[6]
+""")
+print("flights:", L("FL_READ"), "|", L("FL_MISS"), "|", L("FL_NEAR"), L("FL_NEAR2"), "|", L("FL_ZONE"), "|", L("FL_HORDE"))
+assert L("FL_READ") == 2
+assert L("FL_MISS") == "Sentinel Hill,Auberdine,Lakeshire,Stonetalon Peak,Ratchet", L("FL_MISS")
+assert L("FL_NEAR") == "Lakeshire" and L("FL_NEAR2") == "Sentinel Hill"
+assert L("FL_SPOT") == "5:flight" and L("FL_QH") == 5
+assert "Sentinel Hill" in L("FL_ZONE") and L("FL_ZONE").endswith("|nil")
+assert "Crossroads" in L("FL_HORDE") and "Thelsamar" not in L("FL_HORDE") and "Ratchet" in L("FL_HORDE")
+assert L("FL_OFF") == "0,nil"
 print("ALL ADDON TESTS PASSED")

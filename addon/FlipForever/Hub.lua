@@ -784,6 +784,8 @@ local function build()
     "Saved for each character when reputation changes. /ff rep lists the progress to the next level with the known turn-ins, dungeons and quests; the Overview and the app's Dashboard show it too.")
   feature("petCare", "Hunter pet care: warn me when my pet gets hungry and show a Feed button", true, nil,
     "Hunters only. Names the food in your bags your pet eats; the Feed button shows after a fight while the pet is not happy. Merchants name the food they sell for its diet when you carry little.")
+  feature("flightFinder", "Flight paths: show flight masters I have not found yet on the map", true, function() if FF.QuestHelper then FF.QuestHelper:RefreshAll() end end,
+    "Grey taxi pins on the world map for zones around your level; click one and the arrow points there. /ff flights picks the nearest. Known flight paths are read when you open a flight master's map.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

@@ -80,5 +80,6 @@ Consumables.lua
 Reputation.lua
 PetCare.lua
 Space.lua
+FlightPaths.lua
 
 Hub.lua
