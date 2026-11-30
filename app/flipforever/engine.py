@@ -88,6 +88,16 @@ def import_savedvars(con, path: Path) -> dict:
                             except (KeyError, TypeError, ValueError):
                                 continue
                         known[str(cname)]["mail"] = rows
+                    rp = info.get("reps")
+                    if isinstance(rp, dict):
+                        rows = []
+                        for e in _as_list(rp.get("list")):
+                            try:
+                                rows.append({"f": str(e["f"]), "s": int(e["s"]), "v": int(e.get("v") or 0),
+                                             "m": int(e.get("m") or 0)})
+                            except (KeyError, TypeError, ValueError):
+                                continue
+                        known[str(cname)]["reps"] = rows
                     cds = info.get("cooldowns")
                     if isinstance(cds, (dict, list)):
                         vals = cds.values() if isinstance(cds, dict) else cds
@@ -1179,6 +1189,25 @@ def mail_expiry(con, now=None, days=3) -> list[dict]:
                     out.append({"realm": realm, "char": cname, "from": e["from"], "items": e["items"],
                                 "money": e["money"], "exp": e["exp"], "deleted": e["returned"]})
     out.sort(key=lambda r: (r["exp"], r["char"]))
+    return out
+
+
+REP_LABELS = ("Hated", "Hostile", "Unfriendly", "Neutral", "Friendly", "Honored", "Revered", "Exalted")
+
+
+def reputations(con, per_char=3) -> list[dict]:
+    """Factions worth working on (Neutral to Revered) of every character on every realm, the ones
+    closest to their next level first, at most `per_char` each: realm, char, faction, standing, next,
+    value, size, share."""
+    out = []
+    for realm in realms(con):
+        for cname, info in get_param(con, realm, "chars", {}).items():
+            rows = [e for e in (info or {}).get("reps") or [] if 4 <= e["s"] < 8 and e["m"] > 0]
+            rows.sort(key=lambda e: (-e["v"] / e["m"], e["f"]))
+            for e in rows[:per_char]:
+                out.append({"realm": realm, "char": cname, "faction": e["f"], "standing": REP_LABELS[e["s"] - 1],
+                            "next": REP_LABELS[e["s"]], "value": e["v"], "size": e["m"], "share": e["v"] / e["m"]})
+    out.sort(key=lambda r: (r["char"].lower(), -r["share"]))
     return out
 
 

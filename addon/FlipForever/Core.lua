@@ -618,6 +618,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.Fishing then FF.Fishing:Command() end
   elseif cmd == "consumables" or cmd == "cons" then
     if FF.Consumables then FF.Consumables:Command(rest) end
+  elseif cmd == "rep" or cmd == "reputation" then
+    if FF.Reputation then FF.Reputation:Command() end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then

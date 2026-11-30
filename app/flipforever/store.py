@@ -146,6 +146,7 @@ class Settings:
     weekly_report: bool = True    # Dashboard: best/worst flips of the week, fastest sellers, what to stop buying
     mail_expiry: bool = True      # Dashboard: mail with items that runs out within 3 days, every character
     rested_xp: bool = True        # Dashboard: rested XP of every character below the level cap
+    reputation: bool = True       # Dashboard: factions closest to their next reputation level per character
     prof_cooldowns: bool = True   # Dashboard: profession cooldowns (transmutes...) of every character
     share_combat: bool = True     # share the combat helper's anonymous learning (share.py)
     share_warned: bool = False    # the warning about it was shown once

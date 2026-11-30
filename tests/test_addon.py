@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5496,4 +5496,53 @@ assert L("CS_PLACE") == "Molten Core:60:true" and L("CS_LIST") == "13446x10,1344
 assert L("CS_SHOP") == "3:13446:3", L("CS_SHOP")          # flask, food and scroll have no price: listed, not bought
 assert L("CS_ADD") == "2:3", L("CS_ADD")                    # mana potion already on the list
 assert L("CS_ROGUE") == "13446,13452,20452,10309" and L("CS_NONE") == "nil" and L("CS_OFF") == "nil,0:1", L("CS_OFF")
+# --- reputation tracker (switch reputationTracker; app setting reputation)
+lua.execute("""
+local R = FlipForever.Reputation
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { GetNumFactions, GetFactionInfo }
+local facs = {
+  { "Alliance", nil, 0, 0, 0, 0, false, false, true, false, false, false, false, nil },
+  { "Argent Dawn", nil, 5, 3000, 9000, 7500, false, false, false, false, false, false, false, 529 },
+  { "Stormwind", nil, 8, 42000, 42999, 42999, false, false, false, false, false, false, false, 72 },
+  { "Timbermaw Hold", nil, 4, 0, 3000, 600, false, false, false, false, false, false, false, nil },
+}
+GetNumFactions = function() return #facs end
+GetFactionInfo = function(i) return table.unpack(facs[i], 1, 14) end
+local e = R:Save()
+RP_SAVE = #e.list .. ":" .. e.list[1].f .. ":" .. e.list[1].v .. "/" .. e.list[1].m
+local open = R:Open(e.list)
+RP_OPEN = #open .. ":" .. open[1].f .. ":" .. open[2].f
+RP_WAYS = tostring(R:Ways(open[2])) .. "|" .. tostring(R:Ways({ f = "Nobody" }))
+RP_LINE = R:Line()
+local lines = {}
+local oldPrint = FF.Print
+FF.Print = function(_, t) lines[#lines + 1] = t end
+R:Command()
+FF.Print = oldPrint
+RP_CMD = table.concat(lines, "\\n")
+s.reputationTracker = false
+RP_OFF = tostring(R:Save()) .. "," .. R:Line()
+s.reputationTracker = nil
+FF.Advisor:CharStore().reps = nil
+GetNumFactions, GetFactionInfo = old[1], old[2]
+""")
+print("reputation:", L("RP_SAVE"), "|", L("RP_OPEN"), "|", L("RP_LINE"))
+assert L("RP_SAVE") == "3:Argent Dawn:4500/6000", L("RP_SAVE")
+assert L("RP_OPEN") == "2:Argent Dawn:Timbermaw Hold", L("RP_OPEN")
+assert "furbolgs" in L("RP_WAYS") and L("RP_WAYS").endswith("|nil")
+assert L("RP_LINE") == "Reputation: Argent Dawn Friendly, 75% to Honored", L("RP_LINE")
+assert "Argent Dawn: Friendly 4500/6000 (1500 to Honored) - Scourgestones" in L("RP_CMD") and "Stormwind: Exalted" in L("RP_CMD"), L("RP_CMD")
+assert L("RP_OFF") == "nil,"
+_pc = _sqlite3.connect(":memory:")
+_pc.executescript(_store.SCHEMA)
+_engine.set_param(_pc, "R", "chars", {"A": {"reps": [{"f": "Argent Dawn", "s": 5, "v": 4500, "m": 6000},
+                                                     {"f": "Stormwind", "s": 8, "v": 999, "m": 999},
+                                                     {"f": "Timbermaw Hold", "s": 4, "v": 600, "m": 3000}]},
+                                      "B": {"level": 5}})
+_px = _engine.reputations(_pc)
+print("reputation app:", _px)
+assert [r["faction"] for r in _px] == ["Argent Dawn", "Timbermaw Hold"], _px
+assert _px[0]["standing"] == "Friendly" and _px[0]["next"] == "Honored" and _px[0]["share"] == 0.75, _px
 print("ALL ADDON TESTS PASSED")

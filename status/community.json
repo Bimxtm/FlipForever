@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29",
+ "updated": "2026-11-30",
  "developers": [
   "Alix"
  ],
@@ -550,6 +550,36 @@
    "r": "idea-20261129150053-5",
    "text": "Dungeon and raid consumables: the elixirs, potions, food and scrolls for your build with prices, added to your shopping list",
    "status": "in_progress",
+   "version": ""
+  },
+  {
+   "r": "idea-20261129193905",
+   "text": "Reputation tracker: each character's faction standings, progress to the next level and ways to raise it",
+   "status": "in_progress",
+   "version": ""
+  },
+  {
+   "r": "idea-20261129193906",
+   "text": "Hunter pet care: warns when your pet is unhappy or hungry and feeds it with one click",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261129193906-2",
+   "text": "Bag and bank space overview: free slots per character and the items that take the most space for their value",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261129193906-3",
+   "text": "Flight path finder: undiscovered flight masters near your level on the map, with an arrow to the nearest",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261129193906-4",
+   "text": "Leftover quest items: items from quests you no longer have, with their vendor value",
+   "status": "planned",
    "version": ""
   }
  ],

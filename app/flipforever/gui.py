@@ -1172,6 +1172,11 @@ class App(tk.Tk):
         ttk.Label(self.rest_frame, text="Rested XP", style="H.TLabel").pack(anchor="w", pady=(12, 4))
         frame, self.rest_tree = self._tree(self.rest_frame, ("Character", "Level", "Rested", "Full"), (300, 70, 150, 160), height=3)
         frame.pack(fill="x")
+        # factions closest to their next reputation level (switch reputation)
+        self.rep_frame = ttk.Frame(left)
+        ttk.Label(self.rep_frame, text="Reputation", style="H.TLabel").pack(anchor="w", pady=(12, 4))
+        frame, self.rep_tree = self._tree(self.rep_frame, ("Character", "Faction", "Standing", "To next"), (200, 200, 120, 160), height=3)
+        frame.pack(fill="x")
         # mail with items that runs out within 3 days (switch mail_expiry)
         self.mailx_frame = ttk.Frame(left)
         ttk.Label(self.mailx_frame, text="Mail running out", style="H.TLabel").pack(anchor="w", pady=(12, 4))
@@ -1377,6 +1382,20 @@ class App(tk.Tk):
         self._fill(self.mailx_tree, [
             ((r["char"] + (f"  ({r['realm']})" if many else ""), r["from"], contents(r), when(r)),
              (r["char"].lower(), r["from"].lower(), r["items"], r["exp"]), "deal" if r["deleted"] else None)
+            for r in rows])
+
+    def _fill_reputation(self):
+        """Reputation on the Dashboard (switch reputation): each character's factions closest to the next level."""
+        self.rep_frame.pack_forget()
+        rows = engine.reputations(self.con) if getattr(self.settings, "reputation", True) else []
+        if not rows:
+            return
+        self.rep_frame.pack(fill="x")   # below the rested XP
+        many = len({r["realm"] for r in rows}) > 1
+        self._fill(self.rep_tree, [
+            ((r["char"] + (f"  ({r['realm']})" if many else ""), r["faction"], r["standing"],
+              f"{round(r['share'] * 100)}% to {r['next']}"),
+             (r["char"].lower(), r["faction"].lower(), r["standing"], r["share"]), None)
             for r in rows])
 
     def _fill_cooldowns(self):
@@ -1863,6 +1882,8 @@ class App(tk.Tk):
             hint="Dashboard: mail with items or gold that will be returned or deleted within 3 days, on every character")
         add("Rested XP", "rested_xp", "bool",
             hint="Dashboard: each character's rested XP and when it is full, so you know which alt to play")
+        add("Reputation", "reputation", "bool",
+            hint="Dashboard: each character's factions closest to their next reputation level")
         add("Profession cooldowns", "prof_cooldowns", "bool",
             hint="Dashboard: when transmutes and other cooldown crafts are ready again on each character")
         add("Aging stock", "aging_stock", "bool",
@@ -2302,6 +2323,7 @@ class App(tk.Tk):
         self._fill_fees(realm, char)
         self._fill_cooldowns()
         self._fill_rested()
+        self._fill_reputation()
         self._fill_mail_expiry()
         self._fill_steps(installed, s)
         self._fill_deals()

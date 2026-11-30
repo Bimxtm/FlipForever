@@ -155,6 +155,8 @@ local function buildOverview(f)
   pg.cooldowns = text(pg, "GameFontHighlightSmall", 20, -476, 360)
   -- rested XP of every character on this realm below the level cap (Settings: Features)
   pg.rested = text(pg, "GameFontHighlightSmall", 20, -494, 360)
+  -- the faction closest to its next reputation level (Settings: Features)
+  pg.reputation = text(pg, "GameFontHighlightSmall", 20, -512, 360)
   pg.bagsHover = CreateFrame("Button", nil, pg)
   pg.bagsHover:SetPoint("TOPLEFT", 16, -454)
   pg.bagsHover:SetSize(368, 18)
@@ -400,6 +402,7 @@ function H:RefreshOverview()
   pg.bags:SetText(FF.BagValue and FF.BagValue:Line() or "")
   pg.cooldowns:SetText(FF.Cooldowns and FF.Cooldowns:Line() or "")
   pg.rested:SetText(FF.Rested and FF.Rested:Line() or "")
+  pg.reputation:SetText(FF.Reputation and FF.Reputation:Line() or "")
 end
 
 -- Language ---------------------------------------------------------------------------------------
@@ -777,6 +780,8 @@ local function build()
     "Covers all your characters on this realm, as of the last time each opened its mailbox. The app's Dashboard shows the same list.")
   feature("consumables", "Consumables: /ff consumables <dungeon or raid> lists what to bring", true, nil,
     "Potions, elixirs, food and scrolls for your build and level with your scanned prices. The missing ones join your shopping list at the auction house.")
+  feature("reputationTracker", "Reputation: track my faction standings and /ff rep shows how to raise them", true, function() H:Refresh() end,
+    "Saved for each character when reputation changes. /ff rep lists the progress to the next level with the known turn-ins, dungeons and quests; the Overview and the app's Dashboard show it too.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

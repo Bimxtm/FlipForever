@@ -77,5 +77,6 @@ Rested.lua
 WeaponSkill.lua
 MailExpiry.lua
 Consumables.lua
+Reputation.lua
 
 Hub.lua
