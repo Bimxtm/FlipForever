@@ -525,62 +525,62 @@
   {
    "r": "idea-20261129150053",
    "text": "Food and water helper: Eat and Drink buttons after a fight with the best food and water for your level, plus a low-supply warning",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.17"
   },
   {
    "r": "idea-20261129150053-2",
    "text": "Rested XP tracker: each character's rested XP and when it will be full, in the app and the addon",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.17"
   },
   {
    "r": "idea-20261129150053-3",
    "text": "Weapon skill tracker: warns when a weapon skill falls behind your level and names the trainer for new weapons",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.17"
   },
   {
    "r": "idea-20261129150053-4",
    "text": "Mail expiry warning: mail with items that will be returned or deleted within 3 days, across your characters",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.17"
   },
   {
    "r": "idea-20261129150053-5",
    "text": "Dungeon and raid consumables: the elixirs, potions, food and scrolls for your build with prices, added to your shopping list",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.17"
   },
   {
    "r": "idea-20261129193905",
    "text": "Reputation tracker: each character's faction standings, progress to the next level and ways to raise it",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.17"
   },
   {
    "r": "idea-20261129193906",
    "text": "Hunter pet care: warns when your pet is unhappy or hungry and feeds it with one click",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.17"
   },
   {
    "r": "idea-20261129193906-2",
    "text": "Bag and bank space overview: free slots per character and the items that take the most space for their value",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.17"
   },
   {
    "r": "idea-20261129193906-3",
    "text": "Flight path finder: undiscovered flight masters near your level on the map, with an arrow to the nearest",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.17"
   },
   {
    "r": "idea-20261129193906-4",
    "text": "Leftover quest items: items from quests you no longer have, with their vendor value",
-   "status": "planned",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.17"
   }
  ],
  "scores": []

@@ -1,3 +1,17 @@
+# FlipForever 2.7.1 Beta 17
+
+- **Food and water helper:** Eat and Drink buttons after a fight, and a warning when you run low.
+- **Rested XP tracker:** each character's rested XP and when it is full.
+- **Weapon skill tracker:** a warning when a weapon skill falls behind, and where to learn new weapons.
+- **Mail expiry warning:** mail with items or gold that runs out within 3 days.
+- **Dungeon and raid consumables:** what to bring for your build, with prices (/ff consumables).
+- **Reputation tracker:** standings, progress and how to raise them (/ff rep).
+- **Hunter pet care:** hunger warnings and a Feed button.
+- **Bag and bank space overview:** free slots per character and what takes the most room, in the app.
+- **Flight path finder:** undiscovered flight masters on the map and the arrow to the nearest (/ff flights).
+- **Leftover quest items:** quest items you no longer need, with their vendor value (/ff leftovers).
+
+Every new feature has its own switch.
 # FlipForever 2.7.1 Beta 16
 
 - **Healer helper:** who needs healing most and the heal that fits, click to heal, dispels and warnings.

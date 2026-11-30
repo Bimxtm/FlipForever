@@ -2,6 +2,18 @@
 
 All notable changes to FlipForever. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [Semantic Versioning](https://semver.org/).
 
+## [2.7.1-beta.17] - 2026-11-30 (beta)
+### Added
+- Food and water helper: after a fight with low health or mana, Eat and Drink buttons use the best food and water in your bags for your level. A warning when you run low, and merchants name the food and water for your level. Own switch.
+- Rested XP tracker: each character's rested XP and when it will be full, on the addon's Overview and the app's Dashboard, so you know which character to play. Own switches.
+- Weapon skill tracker: a warning when a weapon you wear falls behind your level, and once a day the weapons your class can still learn with the weapon masters of your faction. Own switch.
+- Mail expiry warning: mail with items or gold that will be returned or deleted within 3 days, across your characters on the realm, on login and on the app's Dashboard. Own switches.
+- Dungeon and raid consumables: /ff consumables <dungeon or raid> lists the potions, elixirs, food and scrolls for your build with your scanned prices; the missing ones join your shopping list. Own switch.
+- Reputation tracker: each character's faction standings with the progress to the next level; /ff rep names the known turn-ins, dungeons and quests to raise them. On the addon's Overview and the app's Dashboard. Own switches.
+- Hunter pet care: a warning when your pet gets hungry or unhappy with the food in your bags it eats, a Feed button after a fight, and merchants name the food for its diet. Own switch.
+- Bag and bank space overview: the app's Dashboard shows free bag and bank slots per character and the items that take the most space for their value, as ideas to sell or move. Own switch.
+- Flight path finder: flight masters you have not found yet in zones of your level on the world map; click one or use /ff flights and the arrow points the way. Own switch.
+- Leftover quest items: quest items no quest in your log needs any more, with their vendor value, named after a hand-in and at merchants; /ff leftovers lists them. Own switch.
 ## [2.7.1-beta.16] - 2026-11-29 (beta)
 ### Added
 - Healer helper in the combat helper: for healing builds, who needs healing most and the heal that fits; click to heal (Shift for a big heal, right-click for a small one), Ctrl- and Alt-click to remove debuffs, warnings when the tank is low, enemies are on you or your mana runs low, and overhealing and mana tips after a fight. You always choose who gets healed. Own switches in Settings, Features.
