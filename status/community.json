@@ -581,6 +581,36 @@
    "text": "Leftover quest items: items from quests you no longer have, with their vendor value",
    "status": "shipped",
    "version": "2.7.1-beta.17"
+  },
+  {
+   "r": "idea-20261130093748",
+   "text": "Hearthstone tracker: where each character's hearthstone is set and when it is ready again",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261130093748-2",
+   "text": "Rare enemy alert: a note when a rare enemy shows up, with what it dropped for you before",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261130093748-3",
+   "text": "First aid helper: a Bandage button after a fight and the cloth you need for the next skill-ups",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261130093749",
+   "text": "Dungeon loot list: the boss drops that are upgrades for your build, with their value",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261130093749-2",
+   "text": "Quest log cleanup: the quests worth dropping when your quest log is nearly full",
+   "status": "planned",
+   "version": ""
   }
  ],
  "scores": []
