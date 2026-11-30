@@ -628,6 +628,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.Hearth then FF.Hearth:Command() end
   elseif cmd == "firstaid" or cmd == "fa" or cmd == "bandage" then
     if FF.FirstAid then FF.FirstAid:Command() end
+  elseif cmd == "loot" then
+    if FF.LootList then FF.LootList:Command(rest) end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then

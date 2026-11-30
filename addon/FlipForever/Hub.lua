@@ -797,6 +797,8 @@ local function build()
     "Watches your target and nameplates for rare and rare-elite enemies, once per enemy. The note names what it dropped in your own kills before: its average value and the items.")
   feature("firstAidHelper", "First aid: a Bandage button after a fight and /ff firstaid for skill-ups", true, nil,
     "The button uses the best bandage in your bags for your First Aid skill when you end a fight low on health and are not eating. /ff firstaid names the bandage to make next and the cloth it takes.")
+  feature("dungeonLoot", "Dungeon loot: list the drops that are upgrades for me when I enter a dungeon", true, nil,
+    "Once per visit, the notable drops that fit your armor and level, upgrades for your build first, with their auction value. /ff loot <dungeon> shows the list anywhere.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

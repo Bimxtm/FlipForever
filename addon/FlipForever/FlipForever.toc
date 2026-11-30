@@ -85,5 +85,6 @@ Leftovers.lua
 Hearth.lua
 Rare.lua
 FirstAid.lua
+LootList.lua
 
 Hub.lua
