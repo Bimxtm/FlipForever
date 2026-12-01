@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30",
+ "updated": "2026-12-01",
  "developers": [
   "Alix"
  ],
@@ -610,6 +610,36 @@
    "r": "idea-20261130093749-2",
    "text": "Quest log cleanup: the quests worth dropping when your quest log is nearly full",
    "status": "in_progress",
+   "version": ""
+  },
+  {
+   "r": "idea-20261130190435",
+   "text": "Spell rank check: the spells on your action bars that still use a lower rank than you know",
+   "status": "in_progress",
+   "version": ""
+  },
+  {
+   "r": "idea-20261130190436",
+   "text": "Class quest tracker: the class quests open to you, where they start and your next step",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261130190436-2",
+   "text": "Gathering skill-up guide: what still gives skill-ups for your gathering profession and where it grows",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261130190436-3",
+   "text": "Mount savings goal: the gold still needed for riding and your first mount",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261130190436-4",
+   "text": "Group quest helper: the group quests in your log with a ready looking-for-group line",
+   "status": "planned",
    "version": ""
   }
  ],

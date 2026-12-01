@@ -632,6 +632,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.LootList then FF.LootList:Command(rest) end
   elseif cmd == "questclean" or cmd == "cleanup" then
     if FF.QuestClean then FF.QuestClean:Command() end
+  elseif cmd == "ranks" or cmd == "rank" then
+    if FF.SpellRank then FF.SpellRank:Command() end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then

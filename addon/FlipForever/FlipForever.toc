@@ -87,5 +87,6 @@ Rare.lua
 FirstAid.lua
 LootList.lua
 QuestClean.lua
+SpellRank.lua
 
 Hub.lua

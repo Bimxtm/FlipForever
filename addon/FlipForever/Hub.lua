@@ -801,6 +801,8 @@ local function build()
     "Once per visit, the notable drops that fit your armor and level, upgrades for your build first, with their auction value. /ff loot <dungeon> shows the list anywhere.")
   feature("questLogCleanup", "Quest log cleanup: name quests worth dropping when my quest log is nearly full", true, nil,
     "At 18 of 20 quests, names the ones grey for your level, then low ones in other zones. Quests ready to hand in are left out. /ff questclean lists them any time.")
+  feature("spellRankCheck", "Spell rank check: name action bar spells with a lower rank than I know after training", true, nil,
+    "After you learn a spell, names the spells on your action bars that still use an older rank, so you can drag the new rank from your spellbook. /ff ranks lists them any time.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

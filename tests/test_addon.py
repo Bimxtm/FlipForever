@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5925,4 +5925,44 @@ print("quest cleanup:", L("QC_GREY"), "|", L("QC_LIST"), "|", L("QC_FIRST"))
 assert L("QC_GREY") == "22,0,39", L("QC_GREY")
 assert L("QC_LIST") == "18|Vile Familiars:grey,Raptor Thieves:grey", L("QC_LIST")
 assert "Quest log 18/20" in L("QC_FIRST") and "Vile Familiars (level 4, grey)" in L("QC_FIRST") and L("QC_AGAIN") == "nil" and L("QC_OFF") == "nil"
+# --- spell rank check (switch spellRankCheck)
+lua.execute("""
+local SR = FlipForever.SpellRank
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { C_SpellBook, GetNumSpellTabs, GetSpellTabInfo, GetSpellBookItemName, GetActionInfo, C_Spell, GetSpellInfo, GetSpellSubtext, FF.Print }
+C_SpellBook = nil
+local book = { { "Fireball", "Rank 3" }, { "Fireball", "Rank 4" }, { "Frostbolt", "Rank 2" }, { "Blink", "" }, { "Arcane Intellect", "Rank 1" } }
+GetNumSpellTabs = function() return 1 end
+GetSpellTabInfo = function() return "General", nil, 0, #book end
+GetSpellBookItemName = function(i) return book[i][1], book[i][2] end
+local spells = { [133] = { "Fireball", "Rank 1" }, [143] = { "Fireball", "Rank 2" }, [116] = { "Frostbolt", "Rank 2" },
+                 [1953] = { "Blink", nil }, [1459] = { "Arcane Intellect", "Rank 1" } }
+local bar = { [1] = 143, [2] = 116, [3] = 1953, [5] = 133, [7] = 1459 }
+GetActionInfo = function(slot) if bar[slot] then return "spell", bar[slot] end if slot == 9 then return "macro", 4 end end
+C_Spell = nil
+GetSpellInfo = function(id) return spells[id] and spells[id][1] end
+GetSpellSubtext = function(id) return spells[id] and spells[id][2] end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+SR_RANK = tostring(SR:RankOf("Rank 12")) .. "," .. tostring(SR:RankOf("")) .. "," .. tostring(SR:RankOf(nil))
+local known = SR:Known()
+SR_KNOWN = known.Fireball .. "," .. known.Frostbolt .. "," .. tostring(known.Blink)
+local parts = {}
+for _, o in ipairs(SR:Outdated()) do parts[#parts + 1] = o.name .. ":" .. o.rank .. "/" .. o.best .. "@" .. o.slot end
+SR_OUT = table.concat(parts, ",")
+SR_TEXT = tostring(SR:Check())
+bar[1], bar[5] = nil, nil
+SR_NONE = tostring(SR:Check())
+bar[1] = 143
+s.spellRankCheck = false
+SR_OFF = tostring(SR:Check())
+s.spellRankCheck = nil
+C_SpellBook, GetNumSpellTabs, GetSpellTabInfo, GetSpellBookItemName, GetActionInfo, C_Spell, GetSpellInfo, GetSpellSubtext, FF.Print = unpack(old, 1, 9)
+""")
+print("spell ranks:", L("SR_RANK"), "|", L("SR_KNOWN"), "|", L("SR_OUT"), "|", L("SR_TEXT"))
+assert L("SR_RANK") == "12,nil,nil", L("SR_RANK")
+assert L("SR_KNOWN") == "4,2,nil", L("SR_KNOWN")
+assert L("SR_OUT") == "Fireball:2/4@1", L("SR_OUT")
+assert "Fireball (rank 2 of 4)" in L("SR_TEXT") and L("SR_NONE") == "nil" and L("SR_OFF") == "nil", L("SR_TEXT")
 print("ALL ADDON TESTS PASSED")
