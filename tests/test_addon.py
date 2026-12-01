@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6264,4 +6264,53 @@ print("bag upgrade:", L("BU_OPT"), "|", L("BU_NOTE"))
 assert L("BU_OPT") == "10|Mageweave Bag:2:6000,Runecloth Bag:4:10000,Traveler's Backpack:6:20000", L("BU_OPT")
 assert L("BU_NOTE").startswith("Bag upgrade for your 10-slot bag: Mageweave Bag (12 slots, +2)") and L("BU_EMPTY") == "Woolen Bag", L("BU_NOTE")
 assert L("BU_NONE") == 0 and L("BU_OFF") == "nil", (L("BU_NONE"), L("BU_OFF"))
+# --- cooking skill-up guide (switch cookingGuide)
+lua.execute("""
+local CK = FlipForever.Cooking
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { GetNumSkillLines, GetSkillLineInfo, FF.Professions.Store, C_Item.GetItemCount, FF.Print, FF.PriceOf, C_Item.GetItemNameByID }
+local rank = 130
+GetNumSkillLines = function() return 2 end
+GetSkillLineInfo = function(i) if i == 1 then return "Professions", true end return "Cooking", false, nil, rank, nil, nil, 150 end
+local store = { Cooking = { skill = 130, max = 150, recipes = {
+  { name = "Spice Bread", learned = true, diff = 3, mats = { { 30817, 1 }, { 2678, 1 } } },
+  { name = "Crab Cake", learned = true, diff = 2, mats = { { 2674, 1 }, { 2678, 1 } } },
+  { name = "Goblin Deviled Clams", learned = true, diff = 0, mats = { { 5504, 1 } } },
+  { name = "Roast Raptor", learned = false, diff = 0, mats = {} } } } }
+FF.Professions.Store = function() return store end
+local bag = { [2674] = 4, [2678] = 2, [5504] = 0 }
+C_Item.GetItemCount = function(id) return bag[id] or 0 end
+C_Item.GetItemNameByID = function(id) return ({ [5504] = "Tangy Clam Meat" })[id] end
+FF.PriceOf = function(_, id) return id == 5504 and 150 or nil end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local k = CK:Known()
+local parts = {}
+for _, r in ipairs(k) do parts[#parts + 1] = r.name .. ":" .. r.diff .. ":" .. r.make .. ":" .. #r.missing end
+CK_KNOWN = table.concat(parts, ",")
+local e, now = CK:Next(130, k)
+CK_NEXT = e[1] .. ":" .. tostring(now)
+e, now = CK:Next(171, k)
+CK_LATER = e[1] .. ":" .. tostring(now)
+bag[5504] = 3
+CK_NOTE = tostring(CK:Note())
+bag[5504] = 0
+CK:Command()
+CK_CMD = table.concat(lines, " / ")
+rank = 150
+CK_CAP = tostring(CK:Note())
+store.Cooking.recipes[3].diff = 3
+rank = 150
+s.cookingGuide = false
+CK_OFF = tostring(CK:Note())
+s.cookingGuide = nil
+GetNumSkillLines, GetSkillLineInfo, FF.Professions.Store, C_Item.GetItemCount, FF.Print, FF.PriceOf, C_Item.GetItemNameByID = unpack(old, 1, 7)
+""")
+print("cooking:", L("CK_KNOWN"), "|", L("CK_NEXT"), "|", L("CK_NOTE"))
+assert L("CK_KNOWN") == "Goblin Deviled Clams:0:0:1,Crab Cake:2:2:0", L("CK_KNOWN")
+assert L("CK_NEXT") == "Curiously Tasty Omelet:true" and L("CK_LATER") == "Roast Raptor:false", (L("CK_NEXT"), L("CK_LATER"))
+assert L("CK_NOTE") == "Cooking 130/150: Goblin Deviled Clams still gives skill-ups (orange), you can make 3.", L("CK_NOTE")
+assert "Goblin Deviled Clams (orange): missing 1x Tangy Clam Meat" in L("CK_CMD") and "Learn next: Curiously Tasty Omelet from a cooking supply vendor" in L("CK_CMD"), L("CK_CMD")
+assert L("CK_CAP").startswith("Cooking 150/150: Goblin") and L("CK_OFF") == "nil", (L("CK_CAP"), L("CK_OFF"))
 print("ALL ADDON TESTS PASSED")

@@ -820,6 +820,8 @@ local function build()
     "From level 50, a note when you get a new piece of your class's dungeon set. /ff dungeonset lists the pieces you have and where the missing ones come from, with auction prices for the bracers and belt.")
   feature("bagUpgrade", "Bag upgrade finder: name the cheapest bigger bag at the auction house", true, nil,
     "Compares your smallest bag (or an empty bag slot) with the bigger bags in your latest scan, cheapest per extra slot first. A note when you open the auction house; /ff bagupgrade lists them.")
+  feature("cookingGuide", "Cooking guide: the recipes that still give cooking skill-ups and the next one to learn", true, nil,
+    "Reads your Cooking window: the recipes you know that still give skill-ups, how many you can make from your bags and what the missing reagents cost, then the next recipe to learn and where. /ff cooking lists them.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
