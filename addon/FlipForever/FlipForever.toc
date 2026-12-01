@@ -93,5 +93,6 @@ GatherGuide.lua
 MountGoal.lua
 GroupQuests.lua
 Keys.lua
+DungeonSet.lua
 
 Hub.lua

@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6186,4 +6186,49 @@ _engine.set_param(_kc, "R", "chars", {"B": {"keys": {"have": ["Scarlet Key"], "m
 _kr = _engine.key_status(_kc)
 print("keys app:", _kr)
 assert [r["char"] for r in _kr] == ["A", "B"] and _kr[1]["have"] == ["Scarlet Key"], _kr
+# --- dungeon set tracker (switch dungeonSetTracker)
+lua.execute("""
+local DS = FlipForever.DungeonSet
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { C_Container, C_Item, GetItemInfo, GetInventoryItemID, UnitClass, UnitLevel, FF.IdFromName, FF.PriceOf, FF.Print }
+local items = { [16733] = { "Spaulders of Valor", 3, "INVTYPE_SHOULDER" }, [16731] = { "Helm of Valor", 3, "INVTYPE_HEAD" },
+                [16735] = { "Bracers of Valor", 3, "INVTYPE_WRIST" }, [999] = { "Valorous Sword", 3, "INVTYPE_WEAPON" },
+                [998] = { "Belt of Valor", 2, "INVTYPE_WAIST" } }
+local worn = { [1] = 16731 }
+local bags = { [0] = { 16733, 999, 998 } }
+GetInventoryItemID = function(_, slot) return worn[slot] end
+C_Container = { GetContainerNumSlots = function(b) return bags[b] and #bags[b] or 0 end,
+                GetContainerItemInfo = function(b, i) return bags[b] and bags[b][i] and { itemID = bags[b][i] } end }
+C_Item = nil
+GetItemInfo = function(id) local e = items[id]; if e then return e[1], nil, e[2], nil, nil, nil, nil, nil, e[3] end end
+UnitClass = function() return "Warrior", "WARRIOR" end
+UnitLevel = function() return 58 end
+FF.IdFromName = function(_, n) if n == "Belt of Valor" then return 16736 end end
+FF.PriceOf = function(_, id) if id == 16736 then return 2500000 end return 0 end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local st = DS:Status("WARRIOR")
+local parts = {}
+for _, p in ipairs(st.pieces) do parts[#parts + 1] = p.label .. "=" .. (p.name or ("-" .. tostring(p.price))) end
+DS_ST = st.set .. ":" .. st.have .. "|" .. table.concat(parts, ",")
+DS.lastHave = nil
+DS_FIRST = tostring(DS:Check())
+bags[0][4] = 16735
+DS_NEW = tostring(DS:Check())
+DS_SAME = tostring(DS:Check())
+lines = {}
+DS:Command()
+DS_CMD = table.concat(lines, "#")
+s.dungeonSetTracker = false
+DS.lastHave = 0
+DS_OFF = tostring(DS:Check())
+s.dungeonSetTracker = nil
+DS.lastHave = nil
+C_Container, C_Item, GetItemInfo, GetInventoryItemID, UnitClass, UnitLevel, FF.IdFromName, FF.PriceOf, FF.Print = unpack(old, 1, 9)
+""")
+print("dungeon set:", L("DS_ST"), "|", L("DS_NEW"))
+assert L("DS_ST") == "Valor:2|Head=Helm of Valor,Shoulders=Spaulders of Valor,Chest=-nil,Wrist=-nil,Waist=-2500000,Hands=-nil,Legs=-nil,Feet=-nil", L("DS_ST")
+assert L("DS_FIRST") == "nil" and L("DS_NEW") == "Dungeon set Valor: 3 of 8 pieces." and L("DS_SAME") == "nil" and L("DS_OFF") == "nil", L("DS_NEW")
+assert "Legs: Baron Rivendare, Stratholme" in L("DS_CMD") and "Belt of Valor - world drop (auction house) - 250g" in L("DS_CMD"), L("DS_CMD")
 print("ALL ADDON TESTS PASSED")

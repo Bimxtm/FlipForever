@@ -816,6 +816,8 @@ local function build()
     "Elite, group and dungeon quests in your log. /ff groupquests lists them; /ff lfg <number> puts a ready line into your chat box for the General channel. You send it yourself.")
   feature("keyTracker", "Keys and attunements: track each character's dungeon keys and attunements", true, nil,
     "Keys in your bags and key ring and the attunements you finished, plus the ones still missing near your level and where they start. /ff keys lists them; the app's Dashboard shows every character.")
+  feature("dungeonSetTracker", "Dungeon set: count my class's dungeon set pieces and name where the missing ones drop", true, nil,
+    "From level 50, a note when you get a new piece of your class's dungeon set. /ff dungeonset lists the pieces you have and where the missing ones come from, with auction prices for the bracers and belt.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
