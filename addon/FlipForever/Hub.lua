@@ -159,6 +159,8 @@ local function buildOverview(f)
   pg.reputation = text(pg, "GameFontHighlightSmall", 20, -512, 360)
   -- where each character's hearthstone is set and when it is ready (Settings: Features)
   pg.hearth = text(pg, "GameFontHighlightSmall", 20, -530, 360)
+  -- gold still needed for riding and the first mount (Settings: Features)
+  pg.mount = text(pg, "GameFontHighlightSmall", 20, -548, 360)
   pg.bagsHover = CreateFrame("Button", nil, pg)
   pg.bagsHover:SetPoint("TOPLEFT", 16, -454)
   pg.bagsHover:SetSize(368, 18)
@@ -406,6 +408,7 @@ function H:RefreshOverview()
   pg.rested:SetText(FF.Rested and FF.Rested:Line() or "")
   pg.reputation:SetText(FF.Reputation and FF.Reputation:Line() or "")
   pg.hearth:SetText(FF.Hearth and FF.Hearth:Line() or "")
+  pg.mount:SetText(FF.MountGoal and FF.MountGoal:Line() or "")
 end
 
 -- Language ---------------------------------------------------------------------------------------
@@ -807,6 +810,8 @@ local function build()
     "On level-up, names the class quest that opens at that level and where it starts. /ff classquests lists the open ones with your next step, then the ones coming later.")
   feature("gatherGuide", "Gathering skill-up guide: tell me when a new herb or ore gives skill-ups", true, nil,
     "For Herbalism, Mining and Skinning: what still gives skill-ups at your skill, the zones near your level where it is found, and its auction value. /ff gatherguide shows the list.")
+  feature("mountGoal", "Mount savings goal: show the gold I still need for riding at level 40", true, function() H:Refresh() end,
+    "From level 20: training and the cheapest mount, 10% less at Honored with your home city. The Overview shows your progress, /ff mount the details and the app's Dashboard every character. Paladins and warlocks get theirs from a class quest.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

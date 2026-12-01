@@ -123,6 +123,14 @@ def import_savedvars(con, path: Path) -> dict:
                                                            "has": hs.get("has") is not False, "t": int(hs.get("t") or 0)}
                         except (TypeError, ValueError):
                             pass
+                    mg = info.get("mount")
+                    known[str(cname)].pop("mount", None)   # gone once the character rides
+                    if isinstance(mg, dict) and mg.get("cost"):
+                        try:
+                            known[str(cname)]["mount"] = {"cost": int(mg["cost"]), "need": int(mg.get("need") or 0),
+                                                          "level": int(mg.get("level") or 0), "t": int(mg.get("t") or 0)}
+                        except (TypeError, ValueError):
+                            pass
                     cds = info.get("cooldowns")
                     if isinstance(cds, (dict, list)):
                         vals = cds.values() if isinstance(cds, dict) else cds
@@ -1198,6 +1206,21 @@ def rested_xp(con, now=None, max_level=60) -> list[dict]:
             out.append({"realm": realm, "char": cname, "level": int(e["level"]), "share": share,
                         "full": now + (REST_CAP - share) / rate})
     out.sort(key=lambda r: (-r["share"], r["char"]))
+    return out
+
+
+def mount_goals(con) -> list[dict]:
+    """Characters saving for riding and their first mount at level 40, on every realm, as the addon last
+    saw them: realm, char, level, cost, need (copper still missing), pct saved. Closest to the goal first."""
+    out = []
+    for realm in realms(con):
+        for cname, info in get_param(con, realm, "chars", {}).items():
+            e = (info or {}).get("mount")
+            if isinstance(e, dict) and int(e.get("cost") or 0) > 0:
+                cost, need = int(e["cost"]), max(0, int(e.get("need") or 0))
+                out.append({"realm": realm, "char": cname, "level": int(e.get("level") or 0), "cost": cost,
+                            "need": need, "pct": round(100 * (cost - min(need, cost)) / cost)})
+    out.sort(key=lambda r: (-r["pct"], r["realm"], r["char"]))
     return out
 
 

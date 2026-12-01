@@ -149,6 +149,7 @@ class Settings:
     reputation: bool = True       # Dashboard: factions closest to their next reputation level per character
     space_overview: bool = True   # Dashboard: free bag and bank slots per character, items taking the most room
     hearth_tracker: bool = True   # Dashboard: where each character's hearthstone is set and when it is ready
+    mount_goal: bool = True       # Dashboard: gold each character still needs for riding and the first mount
     prof_cooldowns: bool = True  # Dashboard: profession cooldowns (transmutes...) of every character
     share_combat: bool = True     # share the combat helper's anonymous learning (share.py)
     share_warned: bool = False    # the warning about it was shown once

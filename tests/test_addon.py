@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6042,4 +6042,59 @@ assert L("GG_TGT") == "Kingsblood:orange:Ashenvale:4500;Grave Moss:orange:Duskwo
 assert L("GG_SKIN") == "16-30:Medium Leather", L("GG_SKIN")
 assert "Herbalism 130:" in L("GG_LINES") and "Skinning 150: beasts level 16-30" in L("GG_LINES") and "Tailoring" not in L("GG_LINES"), L("GG_LINES")
 assert L("GG_FIRST") == "nil" and "Liferoot now gives skill-ups" in L("GG_NEW") and L("GG_SAME") == "nil" and L("GG_OFF") == "nil", L("GG_NEW")
+# --- mount savings goal (switch mountGoal)
+lua.execute("""
+local MG = FlipForever.MountGoal
+local FF = FlipForever
+local R = FF.Reputation
+local s = FlipForeverDB.settings
+local old = { UnitLevel, UnitClass, UnitRace, GetMoney, GetNumSkillLines, GetSkillLineInfo, R.Read }
+local lvl, cls, money, honored, rides = 32, "WARRIOR", 400000, false, false
+UnitLevel = function() return lvl end
+UnitClass = function() return "Warrior", cls end
+UnitRace = function() return "Orc", "Orc" end
+GetMoney = function() return money end
+GetNumSkillLines = function() return 1 end
+GetSkillLineInfo = function() if rides then return "Riding", nil end return "Swords", nil end
+R.Read = function() return { { f = "Orgrimmar", s = honored and 6 or 5 } } end
+local g = MG:Read()
+MG_GOAL = g.cost .. "," .. g.need .. "," .. tostring(g.disc)
+MG_LINE = MG:Line()
+honored = true
+g = MG:Read()
+MG_DISC = g.cost .. "," .. g.need .. "|" .. MG:Line()
+money = 1000000
+lvl = 40
+MG_DONE = MG:Line()
+local cs = FF.Advisor:CharStore()
+MG:Save()
+MG_SAVED = cs.mount and (cs.mount.cost .. "," .. cs.mount.need) or "nil"
+rides = true
+MG:Save()
+MG_RIDES = tostring(cs.mount) .. "," .. MG:Line()
+rides = false
+lvl = 15
+MG_LOW = MG:Line()
+lvl, cls = 30, "PALADIN"
+MG_FREE = MG:Line()
+cls = "WARRIOR"
+s.mountGoal = false
+MG_OFF = MG:Line()
+s.mountGoal = nil
+cs.mount = nil
+UnitLevel, UnitClass, UnitRace, GetMoney, GetNumSkillLines, GetSkillLineInfo, R.Read = unpack(old, 1, 7)
+""")
+print("mount goal:", L("MG_GOAL"), "|", L("MG_LINE"), "|", L("MG_DISC"), "|", L("MG_DONE"))
+assert L("MG_GOAL") == "1000000,600000,false", L("MG_GOAL")
+assert L("MG_LINE").startswith("Mount: 40% saved") and "for level 40" in L("MG_LINE"), L("MG_LINE")
+assert L("MG_DISC").startswith("900000,500000|Mount: 44% saved") and "Honored discount" in L("MG_DISC"), L("MG_DISC")
+assert "see your riding trainer" in L("MG_DONE") and L("MG_SAVED") == "900000,0", (L("MG_DONE"), L("MG_SAVED"))
+assert L("MG_RIDES") == "nil," and L("MG_LOW") == "" and L("MG_FREE") == "" and L("MG_OFF") == "", (L("MG_RIDES"), L("MG_LOW"), L("MG_FREE"))
+_mc = _sqlite3.connect(":memory:")
+_mc.executescript(_store.SCHEMA)
+_engine.set_param(_mc, "R", "chars", {"B": {"mount": {"cost": 1000000, "need": 600000, "level": 32}},
+                                      "A": {"mount": {"cost": 900000, "need": 0, "level": 40}}, "C": {"level": 3}})
+_mr = _engine.mount_goals(_mc)
+print("mount app:", _mr)
+assert [(r["char"], r["pct"]) for r in _mr] == [("A", 100), ("B", 40)], _mr
 print("ALL ADDON TESTS PASSED")

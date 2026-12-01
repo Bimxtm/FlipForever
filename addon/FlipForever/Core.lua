@@ -638,6 +638,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.ClassQuests then FF.ClassQuests:Command() end
   elseif cmd == "gatherguide" or cmd == "skillup" then
     if FF.GatherGuide then FF.GatherGuide:Command() end
+  elseif cmd == "mount" then
+    if FF.MountGoal then FF.MountGoal:Command() end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then

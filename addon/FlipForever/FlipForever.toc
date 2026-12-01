@@ -90,5 +90,6 @@ QuestClean.lua
 SpellRank.lua
 ClassQuests.lua
 GatherGuide.lua
+MountGoal.lua
 
 Hub.lua

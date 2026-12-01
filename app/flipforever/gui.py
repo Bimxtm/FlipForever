@@ -1190,6 +1190,11 @@ class App(tk.Tk):
         ttk.Label(self.hearth_frame, text="Hearthstones", style="H.TLabel").pack(anchor="w", pady=(12, 4))
         frame, self.hearth_tree = self._tree(self.hearth_frame, ("Character", "Set to", "Ready"), (300, 220, 160), height=3)
         frame.pack(fill="x")
+        # gold each character still needs for riding and the first mount at 40 (switch mount_goal)
+        self.mount_frame = ttk.Frame(left)
+        ttk.Label(self.mount_frame, text="Mount savings", style="H.TLabel").pack(anchor="w", pady=(12, 4))
+        frame, self.mount_tree = self._tree(self.mount_frame, ("Character", "Level", "Saved", "Still needed"), (300, 80, 100, 180), height=3)
+        frame.pack(fill="x")
         # mail with items that runs out within 3 days (switch mail_expiry)
         self.mailx_frame = ttk.Frame(left)
         ttk.Label(self.mailx_frame, text="Mail running out", style="H.TLabel").pack(anchor="w", pady=(12, 4))
@@ -1397,6 +1402,19 @@ class App(tk.Tk):
         self._fill(self.hearth_tree, [
             ((r["char"] + (f"  ({r['realm']})" if many else ""), r["loc"], when(r)),
              (r["char"].lower(), r["loc"].lower(), r["ready"]), "deal" if r["has"] and r["ready"] <= now else None)
+            for r in rows])
+
+    def _fill_mount(self):
+        """Mount savings on the Dashboard (switch mount_goal): gold still needed for riding at 40."""
+        self.mount_frame.pack_forget()
+        rows = engine.mount_goals(self.con) if getattr(self.settings, "mount_goal", True) else []
+        if not rows:
+            return
+        self.mount_frame.pack(fill="x")   # below the hearthstones
+        many = len({r["realm"] for r in rows}) > 1
+        self._fill(self.mount_tree, [
+            ((r["char"] + (f"  ({r['realm']})" if many else ""), r["level"], f"{r['pct']}%", money(r["need"], True) if r["need"] else "enough"),
+             (r["char"].lower(), r["level"], r["pct"], r["need"]), "deal" if not r["need"] else None)
             for r in rows])
 
     def _fill_mail_expiry(self):
@@ -1951,6 +1969,8 @@ class App(tk.Tk):
             hint="Dashboard: free bag and bank slots per character and the items that take the most space for their value")
         add("Hearthstones", "hearth_tracker", "bool",
             hint="Dashboard: where each character's hearthstone is set and when it is ready again")
+        add("Mount savings", "mount_goal", "bool",
+            hint="Dashboard: the gold each character still needs for riding and the first mount at level 40")
         add("Profession cooldowns", "prof_cooldowns", "bool",
             hint="Dashboard: when transmutes and other cooldown crafts are ready again on each character")
         add("Aging stock", "aging_stock", "bool",
@@ -2393,6 +2413,7 @@ class App(tk.Tk):
         self._fill_reputation()
         self._fill_space(realm)
         self._fill_hearth()
+        self._fill_mount()
         self._fill_mail_expiry()
         self._fill_steps(installed, s)
         self._fill_deals()
