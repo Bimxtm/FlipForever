@@ -805,6 +805,8 @@ local function build()
     "After you learn a spell, names the spells on your action bars that still use an older rank, so you can drag the new rank from your spellbook. /ff ranks lists them any time.")
   feature("classQuestTracker", "Class quest tracker: name a new class quest when a level opens it", true, nil,
     "On level-up, names the class quest that opens at that level and where it starts. /ff classquests lists the open ones with your next step, then the ones coming later.")
+  feature("gatherGuide", "Gathering skill-up guide: tell me when a new herb or ore gives skill-ups", true, nil,
+    "For Herbalism, Mining and Skinning: what still gives skill-ups at your skill, the zones near your level where it is found, and its auction value. /ff gatherguide shows the list.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

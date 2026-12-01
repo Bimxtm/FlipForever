@@ -636,6 +636,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.SpellRank then FF.SpellRank:Command() end
   elseif cmd == "classquests" or cmd == "classquest" or cmd == "cq" then
     if FF.ClassQuests then FF.ClassQuests:Command() end
+  elseif cmd == "gatherguide" or cmd == "skillup" then
+    if FF.GatherGuide then FF.GatherGuide:Command() end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then

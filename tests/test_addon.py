@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6002,4 +6002,44 @@ assert L("CQ_OPEN").startswith("1|4|20:starts with Gan'rul Bloodeye (Orgrimmar),
 assert L("CQ_LOG") == "in your quest log, next: Gakin's Summons: 0/1", L("CQ_LOG")
 assert L("CQ_UP").count("New class quest:") == 2 and L("CQ_NONE") == "nil" and L("CQ_OFF") == "nil", L("CQ_UP")
 assert "Class quests (1 done):" in L("CQ_CMD") and "At level 30: Felhunter class quest" in L("CQ_CMD") and "Dreadsteed" not in L("CQ_CMD"), L("CQ_CMD")
+# --- gathering skill-up guide (switch gatherGuide)
+lua.execute("""
+local GG = FlipForever.GatherGuide
+local FF = FlipForever
+local AD = FF.Advisor
+local s = FlipForeverDB.settings
+local old = { AD.Professions, FF.PriceOf, UnitLevel, FF.Print }
+local profs = { { name = "Herbalism", rank = 130 }, { name = "Skinning", rank = 150 }, { name = "Tailoring", rank = 80 } }
+AD.Professions = function() return profs end
+FF.PriceOf = function(_, id) if id == 3356 then return 4500 end return 0 end
+UnitLevel = function() return 24 end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+GG_COL = table.concat({ GG:Color(100, 99) or "nil", GG:Color(100, 110), GG:Color(100, 140), GG:Color(100, 160), GG:Color(100, 200) }, ",")
+GG_REQ = GG:SkinReq(8) .. "," .. GG:SkinReq(15) .. "," .. GG:SkinReq(30)
+local parts = {}
+for _, t in ipairs(GG:Targets("Herbalism", 130, 24)) do parts[#parts + 1] = t.name .. ":" .. t.color .. ":" .. t.zones[1] .. ":" .. tostring(t.value) end
+GG_TGT = table.concat(parts, ";")
+local sk = GG:Skinning(150, 24)
+GG_SKIN = sk.lo .. "-" .. sk.hi .. ":" .. sk.leather
+GG_LINES = table.concat(GG:Lines(24), "#")
+GG.best = {}
+GG_FIRST = tostring(GG:Check())
+profs[1].rank = 150
+GG_NEW = tostring(GG:Check())
+GG_SAME = tostring(GG:Check())
+s.gatherGuide = false
+profs[1].rank = 170
+GG_OFF = tostring(GG:Check())
+s.gatherGuide = nil
+GG.best = {}
+AD.Professions, FF.PriceOf, UnitLevel, FF.Print = unpack(old, 1, 4)
+""")
+print("gather guide:", L("GG_COL"), "|", L("GG_REQ"), "|", L("GG_TGT"), "|", L("GG_SKIN"), "|", L("GG_NEW"))
+assert L("GG_COL") == "nil,orange,yellow,green,grey", L("GG_COL")
+assert L("GG_REQ") == "1,50,150", L("GG_REQ")
+assert L("GG_TGT") == "Kingsblood:orange:Ashenvale:4500;Grave Moss:orange:Duskwood:nil;Wild Steelbloom:orange:Duskwood:nil", L("GG_TGT")
+assert L("GG_SKIN") == "16-30:Medium Leather", L("GG_SKIN")
+assert "Herbalism 130:" in L("GG_LINES") and "Skinning 150: beasts level 16-30" in L("GG_LINES") and "Tailoring" not in L("GG_LINES"), L("GG_LINES")
+assert L("GG_FIRST") == "nil" and "Liferoot now gives skill-ups" in L("GG_NEW") and L("GG_SAME") == "nil" and L("GG_OFF") == "nil", L("GG_NEW")
 print("ALL ADDON TESTS PASSED")

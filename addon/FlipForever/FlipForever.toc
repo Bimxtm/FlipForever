@@ -89,5 +89,6 @@ LootList.lua
 QuestClean.lua
 SpellRank.lua
 ClassQuests.lua
+GatherGuide.lua
 
 Hub.lua
