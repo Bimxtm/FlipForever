@@ -1,3 +1,17 @@
+# FlipForever 2.7.1 Beta 18
+
+- **Hearthstone tracker:** where each character's hearthstone is set and when it is ready (/ff hearth).
+- **Rare enemy alert:** a sound and a note when a rare enemy shows up.
+- **First aid helper:** a Bandage button after a fight and the next bandage to make (/ff firstaid).
+- **Dungeon loot list:** the boss drops that fit you, upgrades first (/ff loot).
+- **Quest log cleanup:** the quests worth dropping when your log is nearly full (/ff questclean).
+- **Spell rank check:** action bar spells still on an older rank (/ff ranks).
+- **Class quest tracker:** your class quests, where they start and your next step (/ff classquests).
+- **Gathering skill-up guide:** what still gives skill-ups and where it is found (/ff gatherguide).
+- **Mount savings goal:** the gold still needed for riding at level 40 (/ff mount).
+- **Group quest helper:** group quests in your log and a ready looking-for-group line (/ff lfg).
+
+Every new feature has its own switch.
 # FlipForever 2.7.1 Beta 17
 
 - **Food and water helper:** Eat and Drink buttons after a fight, and a warning when you run low.

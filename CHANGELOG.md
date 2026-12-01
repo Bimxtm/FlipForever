@@ -2,6 +2,18 @@
 
 All notable changes to FlipForever. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [Semantic Versioning](https://semver.org/).
 
+## [2.7.1-beta.18] - 2026-12-01 (beta)
+### Added
+- Hearthstone tracker: where each character's hearthstone is set and when it is ready again, on the addon's Overview, /ff hearth and the app's Dashboard. Own switches.
+- Rare enemy alert: a sound and a note when a rare or rare-elite enemy shows up on your target or nameplates, with what it dropped in your own kills. Own switch.
+- First aid helper: a Bandage button after a fight when you are low on health and not eating, and /ff firstaid names the bandage to make next and the cloth for the next skill-ups. Own switch.
+- Dungeon loot list: inside a dungeon or with /ff loot <dungeon>, the boss drops that fit your armor and level, upgrades for your build first, with their value. Own switch.
+- Quest log cleanup: when your quest log is nearly full, the quests grey for your level or low ones far from where you quest; /ff questclean lists them. Own switch.
+- Spell rank check: after training, the spells on your action bars that still use a lower rank than you know; /ff ranks lists them. Own switch.
+- Class quest tracker: a note when a level opens a class quest and where it starts; /ff classquests lists the open ones with your next step and the ones coming later. Own switch.
+- Gathering skill-up guide: for Herbalism, Mining and Skinning, what still gives skill-ups at your skill, the zones near your level and the auction value, with a note when a new herb or ore comes within reach (/ff gatherguide). Own switch.
+- Mount savings goal: from level 20, the gold still needed for riding and your first mount at level 40, Honored discount included, on the addon's Overview, /ff mount and the app's Dashboard. Own switches.
+- Group quest helper: the elite, group and dungeon quests in your log; /ff lfg puts a ready looking-for-group line into your chat box for the General channel, and you send it yourself. Own switch.
 ## [2.7.1-beta.17] - 2026-11-30 (beta)
 ### Added
 - Food and water helper: after a fight with low health or mana, Eat and Drink buttons use the best food and water in your bags for your level. A warning when you run low, and merchants name the food and water for your level. Own switch.

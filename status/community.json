@@ -585,62 +585,62 @@
   {
    "r": "idea-20261130093748",
    "text": "Hearthstone tracker: where each character's hearthstone is set and when it is ready again",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.18"
   },
   {
    "r": "idea-20261130093748-2",
    "text": "Rare enemy alert: a note when a rare enemy shows up, with what it dropped for you before",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.18"
   },
   {
    "r": "idea-20261130093748-3",
    "text": "First aid helper: a Bandage button after a fight and the cloth you need for the next skill-ups",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.18"
   },
   {
    "r": "idea-20261130093749",
    "text": "Dungeon loot list: the boss drops that are upgrades for your build, with their value",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.18"
   },
   {
    "r": "idea-20261130093749-2",
    "text": "Quest log cleanup: the quests worth dropping when your quest log is nearly full",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.18"
   },
   {
    "r": "idea-20261130190435",
    "text": "Spell rank check: the spells on your action bars that still use a lower rank than you know",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.18"
   },
   {
    "r": "idea-20261130190436",
    "text": "Class quest tracker: the class quests open to you, where they start and your next step",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.18"
   },
   {
    "r": "idea-20261130190436-2",
    "text": "Gathering skill-up guide: what still gives skill-ups for your gathering profession and where it grows",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.18"
   },
   {
    "r": "idea-20261130190436-3",
    "text": "Mount savings goal: the gold still needed for riding and your first mount",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.18"
   },
   {
    "r": "idea-20261130190436-4",
    "text": "Group quest helper: the group quests in your log with a ready looking-for-group line",
-   "status": "in_progress",
-   "version": ""
+   "status": "shipped",
+   "version": "2.7.1-beta.18"
   }
  ],
  "scores": []
