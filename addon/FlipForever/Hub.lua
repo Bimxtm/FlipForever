@@ -818,6 +818,8 @@ local function build()
     "Keys in your bags and key ring and the attunements you finished, plus the ones still missing near your level and where they start. /ff keys lists them; the app's Dashboard shows every character.")
   feature("dungeonSetTracker", "Dungeon set: count my class's dungeon set pieces and name where the missing ones drop", true, nil,
     "From level 50, a note when you get a new piece of your class's dungeon set. /ff dungeonset lists the pieces you have and where the missing ones come from, with auction prices for the bracers and belt.")
+  feature("bagUpgrade", "Bag upgrade finder: name the cheapest bigger bag at the auction house", true, nil,
+    "Compares your smallest bag (or an empty bag slot) with the bigger bags in your latest scan, cheapest per extra slot first. A note when you open the auction house; /ff bagupgrade lists them.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

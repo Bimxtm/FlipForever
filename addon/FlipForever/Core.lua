@@ -648,6 +648,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.Keys then FF.Keys:Command() end
   elseif cmd == "dungeonset" or cmd == "set" or cmd == "t0" then
     if FF.DungeonSet then FF.DungeonSet:Command() end
+  elseif cmd == "bagupgrade" then
+    if FF.BagUpgrade then FF.BagUpgrade:Command() end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then

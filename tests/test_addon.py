@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6231,4 +6231,37 @@ print("dungeon set:", L("DS_ST"), "|", L("DS_NEW"))
 assert L("DS_ST") == "Valor:2|Head=Helm of Valor,Shoulders=Spaulders of Valor,Chest=-nil,Wrist=-nil,Waist=-2500000,Hands=-nil,Legs=-nil,Feet=-nil", L("DS_ST")
 assert L("DS_FIRST") == "nil" and L("DS_NEW") == "Dungeon set Valor: 3 of 8 pieces." and L("DS_SAME") == "nil" and L("DS_OFF") == "nil", L("DS_NEW")
 assert "Legs: Baron Rivendare, Stratholme" in L("DS_CMD") and "Belt of Valor - world drop (auction house) - 250g" in L("DS_CMD"), L("DS_CMD")
+# --- bag upgrade finder (switch bagUpgrade)
+lua.execute("""
+local BU = FlipForever.BagUpgrade
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { C_Container, FF.IdFromName, FF.PriceOf, FF.Print }
+local sizes = { 16, 10, 14, 16 }
+C_Container = { GetContainerNumSlots = function(b) return sizes[b] or 16 end }
+local ids = { ["Woolen Bag"] = 1, ["Runecloth Bag"] = 2, ["Mageweave Bag"] = 3, ["Traveler's Backpack"] = 4 }
+local prices = { [1] = 5000, [2] = 40000, [3] = 12000, [4] = 120000 }
+FF.IdFromName = function(_, n) return ids[n] end
+FF.PriceOf = function(_, id) return prices[id] end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local list, small = BU:Options()
+local parts = {}
+for _, o in ipairs(list) do parts[#parts + 1] = o.name .. ":" .. o.gain .. ":" .. o.per end
+BU_OPT = small .. "|" .. table.concat(parts, ",")
+BU_NOTE = tostring(BU:Check())
+sizes[2] = 0
+BU_EMPTY = BU:Options()[1].name
+sizes[2], sizes[3] = 16, 16
+BU_NONE = #BU:Options()
+s.bagUpgrade = false
+sizes[2] = 10
+BU_OFF = tostring(BU:Check())
+s.bagUpgrade = nil
+C_Container, FF.IdFromName, FF.PriceOf, FF.Print = unpack(old, 1, 4)
+""")
+print("bag upgrade:", L("BU_OPT"), "|", L("BU_NOTE"))
+assert L("BU_OPT") == "10|Mageweave Bag:2:6000,Runecloth Bag:4:10000,Traveler's Backpack:6:20000", L("BU_OPT")
+assert L("BU_NOTE").startswith("Bag upgrade for your 10-slot bag: Mageweave Bag (12 slots, +2)") and L("BU_EMPTY") == "Woolen Bag", L("BU_NOTE")
+assert L("BU_NONE") == 0 and L("BU_OFF") == "nil", (L("BU_NONE"), L("BU_OFF"))
 print("ALL ADDON TESTS PASSED")

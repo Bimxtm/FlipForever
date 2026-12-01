@@ -94,5 +94,6 @@ MountGoal.lua
 GroupQuests.lua
 Keys.lua
 DungeonSet.lua
+BagUpgrade.lua
 
 Hub.lua
