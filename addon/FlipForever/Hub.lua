@@ -822,6 +822,8 @@ local function build()
     "Compares your smallest bag (or an empty bag slot) with the bigger bags in your latest scan, cheapest per extra slot first. A note when you open the auction house; /ff bagupgrade lists them.")
   feature("cookingGuide", "Cooking guide: the recipes that still give cooking skill-ups and the next one to learn", true, nil,
     "Reads your Cooking window: the recipes you know that still give skill-ups, how many you can make from your bags and what the missing reagents cost, then the next recipe to learn and where. /ff cooking lists them.")
+  feature("profCapReminder", "Profession cap: name the next rank and the nearest trainer when a profession is capped", true, nil,
+    "When a profession reaches 75, 150 or 225: the next rank, the level it needs and the nearest trainer for it you have met (or the book or quest for First Aid, Cooking and Fishing). /ff profcap lists them and points the arrow.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6313,4 +6313,59 @@ assert L("CK_NEXT") == "Curiously Tasty Omelet:true" and L("CK_LATER") == "Roast
 assert L("CK_NOTE") == "Cooking 130/150: Goblin Deviled Clams still gives skill-ups (orange), you can make 3.", L("CK_NOTE")
 assert "Goblin Deviled Clams (orange): missing 1x Tangy Clam Meat" in L("CK_CMD") and "Learn next: Curiously Tasty Omelet from a cooking supply vendor" in L("CK_CMD"), L("CK_CMD")
 assert L("CK_CAP").startswith("Cooking 150/150: Goblin") and L("CK_OFF") == "nil", (L("CK_CAP"), L("CK_OFF"))
+# --- profession cap reminder (switch profCapReminder)
+lua.execute("""
+local PC = FlipForever.ProfCap
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { GetNumSkillLines, GetSkillLineInfo, C_Map, GetNumTrainerServices, GetTrainerServiceSkillLine, UnitName, UnitLevel, FF.Arrow.SetTarget, FF.Print }
+local skills = { { "Professions", true }, { "Tailoring", false, nil, 150, nil, nil, 150 }, { "Mining", false, nil, 60, nil, nil, 75 }, { "Cooking", false, nil, 225, nil, nil, 225 } }
+GetNumSkillLines = function() return #skills end
+GetSkillLineInfo = function(i) return unpack(skills[i], 1, 7) end
+local px, py, pm = 0.5, 0.5, 1453
+C_Map = { GetBestMapForUnit = function() return pm end,
+  GetPlayerMapPosition = function() return { GetXY = function() return px, py end } end,
+  GetMapInfo = function(m) return { name = m == 1453 and "Stormwind City" or "Ironforge" } end }
+UnitName = function(u) return u == "npc" and NPCNAME or "Me" end
+UnitLevel = function() return 18 end
+GetNumTrainerServices = function() return 2 end
+GetTrainerServiceSkillLine = function() return "Tailoring" end
+FlipForeverDB.trainerSpots = nil
+NPCNAME = "Far Tailor"; px, py = 0.9, 0.9
+local rec = PC:Record()
+NPCNAME = "Near Tailor"; px, py = 0.4, 0.4
+PC:Record()
+NPCNAME = "IF Tailor"; pm = 1455
+PC:Record()
+pm, px, py = 1453, 0.45, 0.45
+PC_REC = tostring(rec and rec.Tailoring)
+local capped = PC:Capped()
+local parts = {}
+for _, p in ipairs(capped) do parts[#parts + 1] = p.name .. ":" .. p.nextRank .. ":" .. p.level end
+PC_CAPPED = table.concat(parts, ",")
+PC_NEAR = (PC:Nearest("Tailoring"))
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local store = FF.Advisor:CharStore()
+store.capNoted = nil
+PC_FIRST = #(PC:Check() or {})
+PC_AGAIN = tostring(PC:Check())
+PC_LINES = table.concat(lines, " / ")
+local arrow
+FF.Arrow.SetTarget = function(_, m, x, y, label) arrow = label .. "@" .. m end
+PC:Command()
+PC_ARROW = tostring(arrow)
+s.profCapReminder = false
+store.capNoted = nil
+PC_OFF = tostring(PC:Check())
+s.profCapReminder = nil
+store.capNoted = nil
+FlipForeverDB.trainerSpots = nil
+GetNumSkillLines, GetSkillLineInfo, C_Map, GetNumTrainerServices, GetTrainerServiceSkillLine, UnitName, UnitLevel, FF.Arrow.SetTarget, FF.Print = unpack(old, 1, 9)
+""")
+print("prof cap:", L("PC_CAPPED"), "|", L("PC_LINES"))
+assert L("PC_REC") == "true" and L("PC_CAPPED") == "Tailoring:Expert:20,Cooking:Artisan:35" and L("PC_NEAR") == "Near Tailor", (L("PC_REC"), L("PC_CAPPED"), L("PC_NEAR"))
+assert L("PC_FIRST") == 2 and L("PC_AGAIN") == "nil" and L("PC_OFF") == "nil", (L("PC_FIRST"), L("PC_AGAIN"))
+assert "Tailoring 150/150: train Expert (up to 225) from level 20 - nearest trainer you met: Near Tailor, Stormwind City (40, 40)." in L("PC_LINES"), L("PC_LINES")
+assert "Cooking 225/225: train Artisan (up to 300) from level 35 - from Dirge Quikcleave's quest in Gadgetzan." in L("PC_LINES") and "Gadgetzan. (/ff" not in L("PC_LINES") and L("PC_ARROW") == "Near Tailor@1453", (L("PC_LINES"), L("PC_ARROW"))
 print("ALL ADDON TESTS PASSED")

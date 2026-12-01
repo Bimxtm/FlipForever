@@ -96,5 +96,6 @@ Keys.lua
 DungeonSet.lua
 BagUpgrade.lua
 Cooking.lua
+ProfCap.lua
 
 Hub.lua
