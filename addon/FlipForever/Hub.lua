@@ -812,6 +812,8 @@ local function build()
     "For Herbalism, Mining and Skinning: what still gives skill-ups at your skill, the zones near your level where it is found, and its auction value. /ff gatherguide shows the list.")
   feature("mountGoal", "Mount savings goal: show the gold I still need for riding at level 40", true, function() H:Refresh() end,
     "From level 20: training and the cheapest mount, 10% less at Honored with your home city. The Overview shows your progress, /ff mount the details and the app's Dashboard every character. Paladins and warlocks get theirs from a class quest.")
+  feature("groupQuestHelper", "Group quest helper: name group quests I accept and write a looking-for-group line", true, nil,
+    "Elite, group and dungeon quests in your log. /ff groupquests lists them; /ff lfg <number> puts a ready line into your chat box for the General channel. You send it yourself.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

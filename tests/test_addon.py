@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6097,4 +6097,42 @@ _engine.set_param(_mc, "R", "chars", {"B": {"mount": {"cost": 1000000, "need": 6
 _mr = _engine.mount_goals(_mc)
 print("mount app:", _mr)
 assert [(r["char"], r["pct"]) for r in _mr] == [("A", 100), ("B", 40)], _mr
+# --- group quest helper (switch groupQuestHelper)
+lua.execute("""
+local GQ = FlipForever.GroupQuests
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { C_QuestLog, UnitLevel, UnitClass, ChatFrame_OpenChat, ChatEdit_GetActiveWindow, GetChannelName, FF.Print }
+local rows = { { isHeader = true, title = "The Barrens" }, { questID = 1, title = "Raptor Thieves", level = 15 },
+               { questID = 2, title = "The Angry Scytheclaws", level = 21, suggestedGroup = 3 },
+               { isHeader = true, title = "Wailing Caverns" }, { questID = 3, title = "Leaders of the Fang", level = 22 },
+               { questID = 4, title = "Done Elite", level = 20, suggestedGroup = 2, done = true } }
+C_QuestLog = { GetNumQuestLogEntries = function() return #rows end, GetInfo = function(i) return rows[i] end,
+               IsComplete = function(id) return id == 4 end,
+               GetQuestTagInfo = function(id) if id == 3 then return { tagName = "Dungeon" } end end }
+UnitLevel = function() return 20 end
+UnitClass = function() return "Shaman", "SHAMAN" end
+local opened, attrs = nil, {}
+ChatFrame_OpenChat = function(t) opened = t end
+ChatEdit_GetActiveWindow = function() return { SetAttribute = function(_, k, v) attrs[k] = v end } end
+GetChannelName = function(n) if n == "General" then return 1 end return 0 end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local parts = {}
+for _, q in ipairs(GQ:List()) do parts[#parts + 1] = q.title .. ":" .. q.size .. ":" .. tostring(q.tag) .. ":" .. tostring(q.zone) end
+GQ_LIST = table.concat(parts, ",")
+GQ_LINE = GQ:LfgLine(GQ:List()[1])
+GQ_OPEN = tostring(GQ:Lfg("2")) .. "|" .. tostring(opened) .. "|" .. tostring(attrs.chatType) .. "," .. tostring(attrs.channelTarget)
+GQ_ACC = tostring(GQ:Accepted(2))
+GQ_NOT = tostring(GQ:Accepted(1))
+s.groupQuestHelper = false
+GQ_OFF = tostring(GQ:Accepted(2))
+s.groupQuestHelper = nil
+C_QuestLog, UnitLevel, UnitClass, ChatFrame_OpenChat, ChatEdit_GetActiveWindow, GetChannelName, FF.Print = unpack(old, 1, 7)
+""")
+print("group quests:", L("GQ_LIST"), "|", L("GQ_LINE"), "|", L("GQ_OPEN"), "|", L("GQ_ACC"))
+assert L("GQ_LIST") == "The Angry Scytheclaws:3:nil:The Barrens,Leaders of the Fang:0:Dungeon:Wailing Caverns", L("GQ_LIST")
+assert L("GQ_LINE") == "LFG The Angry Scytheclaws (level 21, 3 players) - level 20 Shaman, happy to help others with it too", L("GQ_LINE")
+assert L("GQ_OPEN").startswith("LFG Leaders of the Fang (level 22) - level 20 Shaman") and L("GQ_OPEN").endswith("|CHANNEL,1"), L("GQ_OPEN")
+assert "Group quest: The Angry Scytheclaws (level 21, 3 players). /ff lfg 1" in L("GQ_ACC") and L("GQ_NOT") == "nil" and L("GQ_OFF") == "nil", L("GQ_ACC")
 print("ALL ADDON TESTS PASSED")

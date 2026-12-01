@@ -91,5 +91,6 @@ SpellRank.lua
 ClassQuests.lua
 GatherGuide.lua
 MountGoal.lua
+GroupQuests.lua
 
 Hub.lua
