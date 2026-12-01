@@ -641,6 +641,36 @@
    "text": "Group quest helper: the group quests in your log with a ready looking-for-group line",
    "status": "shipped",
    "version": "2.7.1-beta.18"
+  },
+  {
+   "r": "idea-20261201093648",
+   "text": "Key and attunement tracker: the dungeon keys and attunements each character has and still needs",
+   "status": "in_progress",
+   "version": ""
+  },
+  {
+   "r": "idea-20261201093649",
+   "text": "Dungeon set tracker: the dungeon set pieces you own and where the missing ones drop",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261201093649-2",
+   "text": "Bag upgrade finder: the cheapest bigger bags for your bag slots",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261201093649-3",
+   "text": "Cooking skill-up guide: the recipes that still give cooking skill-ups and what they need",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261201093649-4",
+   "text": "Profession cap reminder: the next rank to train when a profession reaches its cap",
+   "status": "planned",
+   "version": ""
   }
  ],
  "scores": []

@@ -92,5 +92,6 @@ ClassQuests.lua
 GatherGuide.lua
 MountGoal.lua
 GroupQuests.lua
+Keys.lua
 
 Hub.lua

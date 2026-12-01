@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6135,4 +6135,55 @@ assert L("GQ_LIST") == "The Angry Scytheclaws:3:nil:The Barrens,Leaders of the F
 assert L("GQ_LINE") == "LFG The Angry Scytheclaws (level 21, 3 players) - level 20 Shaman, happy to help others with it too", L("GQ_LINE")
 assert L("GQ_OPEN").startswith("LFG Leaders of the Fang (level 22) - level 20 Shaman") and L("GQ_OPEN").endswith("|CHANNEL,1"), L("GQ_OPEN")
 assert "Group quest: The Angry Scytheclaws (level 21, 3 players). /ff lfg 1" in L("GQ_ACC") and L("GQ_NOT") == "nil" and L("GQ_OFF") == "nil", L("GQ_ACC")
+# --- key and attunement tracker (switch keyTracker)
+lua.execute("""
+local KT = FlipForever.Keys
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { C_Container, C_Item, C_QuestLog, UnitLevel, UnitFactionGroup, FF.Print }
+local bags = { [-2] = { 7146 }, [0] = { 2589 }, [1] = { 11000 } }
+local names = { [7146] = "The Scarlet Key", [2589] = "Linen Cloth", [11000] = "Shadowforge Key" }
+C_Container = { GetContainerNumSlots = function(b) return bags[b] and #bags[b] or 0 end,
+                GetContainerItemInfo = function(b, i) return bags[b] and bags[b][i] and { itemID = bags[b][i] } end }
+C_Item = { GetItemNameByID = function(id) return names[id] end }
+local doneQ = {}
+C_QuestLog = { IsQuestFlaggedCompleted = function(id) return doneQ[id] end }
+local lvl = 52
+UnitLevel = function() return lvl end
+UnitFactionGroup = function() return "Horde" end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local r = KT:Read()
+local miss = {}
+for _, m in ipairs(r.missing) do miss[#miss + 1] = m.name end
+KT_A = table.concat(r.have, ",") .. "|" .. table.concat(miss, ",")
+doneQ[7848] = true
+lvl = 60
+r = KT:Read()
+miss = {}
+for _, m in ipairs(r.missing) do miss[#miss + 1] = m.name .. (m.how:find("Goretooth") and "(H)" or "") end
+KT_B = table.concat(r.have, ",") .. "|" .. table.concat(miss, ",")
+KT:Save()
+local k = FF.Advisor:CharStore().keys
+KT_SAVED = #k.have .. "," .. #k.miss
+lines = {}
+KT:Command()
+KT_CMD = table.concat(lines, "#")
+s.keyTracker = false
+KT_OFF = tostring(KT:Save())
+s.keyTracker = nil
+FF.Advisor:CharStore().keys = nil
+C_Container, C_Item, C_QuestLog, UnitLevel, UnitFactionGroup, FF.Print = unpack(old, 1, 6)
+""")
+print("keys:", L("KT_A"), "|", L("KT_B"), "|", L("KT_SAVED"))
+assert L("KT_A") == "Scarlet Key,Shadowforge Key|Molten Core attunement,Seal of Ascension,Key to the City,Skeleton Key,Crescent Key", L("KT_A")
+assert L("KT_B") == "Scarlet Key,Shadowforge Key,Molten Core attunement|Seal of Ascension,Key to the City,Skeleton Key,Crescent Key,Onyxia attunement(H)", L("KT_B")
+assert L("KT_SAVED") == "3,5" and "Keys and attunements: Scarlet Key" in L("KT_CMD") and L("KT_OFF") == "nil", L("KT_CMD")
+_kc = _sqlite3.connect(":memory:")
+_kc.executescript(_store.SCHEMA)
+_engine.set_param(_kc, "R", "chars", {"B": {"keys": {"have": ["Scarlet Key"], "miss": []}},
+                                      "A": {"keys": {"have": [], "miss": ["Workshop Key"]}}, "C": {"keys": {"have": [], "miss": []}}})
+_kr = _engine.key_status(_kc)
+print("keys app:", _kr)
+assert [r["char"] for r in _kr] == ["A", "B"] and _kr[1]["have"] == ["Scarlet Key"], _kr
 print("ALL ADDON TESTS PASSED")

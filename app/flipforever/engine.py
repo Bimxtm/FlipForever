@@ -123,6 +123,10 @@ def import_savedvars(con, path: Path) -> dict:
                                                            "has": hs.get("has") is not False, "t": int(hs.get("t") or 0)}
                         except (TypeError, ValueError):
                             pass
+                    ks = info.get("keys")
+                    if isinstance(ks, dict):
+                        known[str(cname)]["keys"] = {"have": [str(x) for x in _as_list(ks.get("have"))],
+                                                     "miss": [str(x) for x in _as_list(ks.get("miss"))]}
                     mg = info.get("mount")
                     known[str(cname)].pop("mount", None)   # gone once the character rides
                     if isinstance(mg, dict) and mg.get("cost"):
@@ -1206,6 +1210,21 @@ def rested_xp(con, now=None, max_level=60) -> list[dict]:
             out.append({"realm": realm, "char": cname, "level": int(e["level"]), "share": share,
                         "full": now + (REST_CAP - share) / rate})
     out.sort(key=lambda r: (-r["share"], r["char"]))
+    return out
+
+
+def key_status(con) -> list[dict]:
+    """Dungeon keys and attunements of every character on every realm, as the addon last saw them: realm,
+    char, have (names), miss (names still missing near the character's level). Characters with neither
+    are left out. Sorted by realm, then character."""
+    out = []
+    for realm in realms(con):
+        for cname, info in get_param(con, realm, "chars", {}).items():
+            e = (info or {}).get("keys")
+            if isinstance(e, dict) and (e.get("have") or e.get("miss")):
+                out.append({"realm": realm, "char": cname, "have": list(e.get("have") or []),
+                            "miss": list(e.get("miss") or [])})
+    out.sort(key=lambda r: (r["realm"], r["char"]))
     return out
 
 

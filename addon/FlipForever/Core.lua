@@ -644,6 +644,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.GroupQuests then FF.GroupQuests:Command() end
   elseif cmd == "lfg" then
     if FF.GroupQuests then FF.GroupQuests:Lfg(rest) end
+  elseif cmd == "keys" or cmd == "attune" then
+    if FF.Keys then FF.Keys:Command() end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then

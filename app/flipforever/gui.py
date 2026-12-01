@@ -1195,6 +1195,11 @@ class App(tk.Tk):
         ttk.Label(self.mount_frame, text="Mount savings", style="H.TLabel").pack(anchor="w", pady=(12, 4))
         frame, self.mount_tree = self._tree(self.mount_frame, ("Character", "Level", "Saved", "Still needed"), (300, 80, 100, 180), height=3)
         frame.pack(fill="x")
+        # dungeon keys and attunements per character (switch key_tracker)
+        self.keys_frame = ttk.Frame(left)
+        ttk.Label(self.keys_frame, text="Keys and attunements", style="H.TLabel").pack(anchor="w", pady=(12, 4))
+        frame, self.keys_tree = self._tree(self.keys_frame, ("Character", "Has", "Still missing"), (220, 300, 300), height=3)
+        frame.pack(fill="x")
         # mail with items that runs out within 3 days (switch mail_expiry)
         self.mailx_frame = ttk.Frame(left)
         ttk.Label(self.mailx_frame, text="Mail running out", style="H.TLabel").pack(anchor="w", pady=(12, 4))
@@ -1402,6 +1407,19 @@ class App(tk.Tk):
         self._fill(self.hearth_tree, [
             ((r["char"] + (f"  ({r['realm']})" if many else ""), r["loc"], when(r)),
              (r["char"].lower(), r["loc"].lower(), r["ready"]), "deal" if r["has"] and r["ready"] <= now else None)
+            for r in rows])
+
+    def _fill_keys(self):
+        """Keys and attunements on the Dashboard (switch key_tracker): what each character has and still needs."""
+        self.keys_frame.pack_forget()
+        rows = engine.key_status(self.con) if getattr(self.settings, "key_tracker", True) else []
+        if not rows:
+            return
+        self.keys_frame.pack(fill="x")   # below the mount savings
+        many = len({r["realm"] for r in rows}) > 1
+        self._fill(self.keys_tree, [
+            ((r["char"] + (f"  ({r['realm']})" if many else ""), ", ".join(r["have"]) or "-", ", ".join(r["miss"]) or "-"),
+             (r["char"].lower(), len(r["have"]), len(r["miss"])), None)
             for r in rows])
 
     def _fill_mount(self):
@@ -1971,6 +1989,8 @@ class App(tk.Tk):
             hint="Dashboard: where each character's hearthstone is set and when it is ready again")
         add("Mount savings", "mount_goal", "bool",
             hint="Dashboard: the gold each character still needs for riding and the first mount at level 40")
+        add("Keys and attunements", "key_tracker", "bool",
+            hint="Dashboard: the dungeon keys and attunements each character has and the ones still missing near its level")
         add("Profession cooldowns", "prof_cooldowns", "bool",
             hint="Dashboard: when transmutes and other cooldown crafts are ready again on each character")
         add("Aging stock", "aging_stock", "bool",
@@ -2414,6 +2434,7 @@ class App(tk.Tk):
         self._fill_space(realm)
         self._fill_hearth()
         self._fill_mount()
+        self._fill_keys()
         self._fill_mail_expiry()
         self._fill_steps(installed, s)
         self._fill_deals()

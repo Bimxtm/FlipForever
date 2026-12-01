@@ -814,6 +814,8 @@ local function build()
     "From level 20: training and the cheapest mount, 10% less at Honored with your home city. The Overview shows your progress, /ff mount the details and the app's Dashboard every character. Paladins and warlocks get theirs from a class quest.")
   feature("groupQuestHelper", "Group quest helper: name group quests I accept and write a looking-for-group line", true, nil,
     "Elite, group and dungeon quests in your log. /ff groupquests lists them; /ff lfg <number> puts a ready line into your chat box for the General channel. You send it yourself.")
+  feature("keyTracker", "Keys and attunements: track each character's dungeon keys and attunements", true, nil,
+    "Keys in your bags and key ring and the attunements you finished, plus the ones still missing near your level and where they start. /ff keys lists them; the app's Dashboard shows every character.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
