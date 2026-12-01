@@ -803,6 +803,8 @@ local function build()
     "At 18 of 20 quests, names the ones grey for your level, then low ones in other zones. Quests ready to hand in are left out. /ff questclean lists them any time.")
   feature("spellRankCheck", "Spell rank check: name action bar spells with a lower rank than I know after training", true, nil,
     "After you learn a spell, names the spells on your action bars that still use an older rank, so you can drag the new rank from your spellbook. /ff ranks lists them any time.")
+  feature("classQuestTracker", "Class quest tracker: name a new class quest when a level opens it", true, nil,
+    "On level-up, names the class quest that opens at that level and where it starts. /ff classquests lists the open ones with your next step, then the ones coming later.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -5965,4 +5965,41 @@ assert L("SR_RANK") == "12,nil,nil", L("SR_RANK")
 assert L("SR_KNOWN") == "4,2,nil", L("SR_KNOWN")
 assert L("SR_OUT") == "Fireball:2/4@1", L("SR_OUT")
 assert "Fireball (rank 2 of 4)" in L("SR_TEXT") and L("SR_NONE") == "nil" and L("SR_OFF") == "nil", L("SR_TEXT")
+# --- class quest tracker (switch classQuestTracker)
+lua.execute("""
+local CQ = FlipForever.ClassQuests
+local FF = FlipForever
+local AD, QH = FF.Advisor, FF.QuestHelper
+local s = FlipForeverDB.settings
+local old = { AD.Player, AD.KnownSpells, AD.Gear, QH.Log, FF.Print }
+local lvl = 20
+AD.Player = function() return { class = "WARLOCK", race = "Orc", faction = "Horde", level = lvl } end
+AD.KnownSpells = function() return { ["Summon Voidwalker"] = true } end
+AD.Gear = function() return {}, {} end
+local log = {}
+QH.Log = function() return log end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local l = CQ:List()
+local parts = {}
+for _, q in ipairs(l.open) do parts[#parts + 1] = q.level .. ":" .. q.step end
+CQ_OPEN = l.done .. "|" .. #l.later .. "|" .. table.concat(parts, ";")
+log = { { title = "Devourer of Souls", complete = false, objectives = { { text = "Gakin's Summons: 0/1", done = false } } } }
+CQ_LOG = CQ:NextStep({ text = "Devourer of Souls (Succubus)" }, AD.Player(), log[1])
+log = {}
+CQ_UP = tostring(CQ:LevelUp(20))
+CQ_NONE = tostring(CQ:LevelUp(21))
+lines = {}
+CQ:Command()
+CQ_CMD = table.concat(lines, "#")
+s.classQuestTracker = false
+CQ_OFF = tostring(CQ:LevelUp(20))
+s.classQuestTracker = nil
+AD.Player, AD.KnownSpells, AD.Gear, QH.Log, FF.Print = unpack(old, 1, 5)
+""")
+print("class quests:", L("CQ_OPEN"), "|", L("CQ_LOG"), "|", L("CQ_UP"))
+assert L("CQ_OPEN").startswith("1|4|20:starts with Gan'rul Bloodeye (Orgrimmar), then Cazul (Cleft of Shadow);20:starts with Doan Karhan (the Barrens)"), L("CQ_OPEN")
+assert L("CQ_LOG") == "in your quest log, next: Gakin's Summons: 0/1", L("CQ_LOG")
+assert L("CQ_UP").count("New class quest:") == 2 and L("CQ_NONE") == "nil" and L("CQ_OFF") == "nil", L("CQ_UP")
+assert "Class quests (1 done):" in L("CQ_CMD") and "At level 30: Felhunter class quest" in L("CQ_CMD") and "Dreadsteed" not in L("CQ_CMD"), L("CQ_CMD")
 print("ALL ADDON TESTS PASSED")

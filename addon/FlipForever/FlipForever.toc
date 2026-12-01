@@ -88,5 +88,6 @@ FirstAid.lua
 LootList.lua
 QuestClean.lua
 SpellRank.lua
+ClassQuests.lua
 
 Hub.lua
