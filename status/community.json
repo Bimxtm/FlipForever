@@ -761,6 +761,66 @@
    "text": "Elixir and flask timer: your active elixirs and flasks with a warning before they run out",
    "status": "shipped",
    "version": "2.7.1-beta.20"
+  },
+  {
+   "r": "idea-20261202142921",
+   "text": "Crafting skill-up planner: the cheapest way to level your crafting profession",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261202142921-2",
+   "text": "Talent reset cost tracker: what a talent reset costs each character",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261202142921-3",
+   "text": "Income and spending breakdown: where your gold comes from and goes",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261202142921-4",
+   "text": "Death tracker: where you die and what it costs in repairs",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261202142922",
+   "text": "Level-up gear check: upgrades in your bags you can wear after a level-up",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261202142922-2",
+   "text": "Guild dungeon partners: online guild members for the dungeons at your level",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261202142922-3",
+   "text": "Innkeeper finder: the arrow points to the nearest inn",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261202142922-4",
+   "text": "Group loot log: who received which item in your groups",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261202142922-5",
+   "text": "Profession specialization helper: which specialization pays more for you",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261202142923",
+   "text": "Fishing tournament helper: what the Stranglethorn fishing contest needs",
+   "status": "planned",
+   "version": ""
   }
  ],
  "scores": []
