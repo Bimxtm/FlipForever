@@ -1211,6 +1211,13 @@ class App(tk.Tk):
         frame, self.honor_tree = self._tree(self.honor_frame, ("Character", "Rank", "To next", "Kills", "Honor", "Reset"),
                                             (200, 170, 80, 80, 90, 190), height=3)
         frame.pack(fill="x")
+        # professions of every character and the gaps between them (switch alt_professions)
+        self.altprof_frame = ttk.Frame(left)
+        ttk.Label(self.altprof_frame, text="Professions of your characters", style="H.TLabel").pack(anchor="w", pady=(12, 4))
+        frame, self.altprof_tree = self._tree(self.altprof_frame, ("Character", "Level", "Professions"), (220, 60, 540), height=4)
+        frame.pack(fill="x")
+        frame, self.altgap_tree = self._tree(self.altprof_frame, ("Gap", "How to fill it"), (380, 440), height=3)
+        frame.pack(fill="x", pady=(6, 0))
         # mail with items that runs out within 3 days (switch mail_expiry)
         self.mailx_frame = ttk.Frame(left)
         ttk.Label(self.mailx_frame, text="Mail running out", style="H.TLabel").pack(anchor="w", pady=(12, 4))
@@ -1477,6 +1484,25 @@ class App(tk.Tk):
             ((r["char"] + (f"  ({r['realm']})" if many else ""), r["rank"] or "none", f"{r['pct']}%", r["hk"], r["honor"], reset(r)),
              (r["char"].lower(), r["rank_id"], r["pct"], r["hk"], r["honor"], r["reset"]), None)
             for r in rows])
+
+    def _fill_alt_profs(self):
+        """Professions of every character on the Dashboard (switch alt_professions), with the gaps between them."""
+        self.altprof_frame.pack_forget()
+        realms_ = engine.alt_professions(self.con) if getattr(self.settings, "alt_professions", True) else []
+        if not realms_:
+            return
+        self.altprof_frame.pack(fill="x")   # below the honor table
+        many = len(realms_) > 1
+        rows, gaps = [], []
+        for r in realms_:
+            tag = f"  ({r['realm']})" if many else ""
+            for c in r["chars"]:
+                profs = ", ".join(f"{p['name']} {p['rank']}/{p['max']}" for p in c["profs"]) or "none"
+                rows.append(((c["char"] + tag, c["level"], profs), (c["char"].lower(), c["level"], profs.lower()), None))
+            for g in r["gaps"]:
+                gaps.append(((g["gap"] + tag, g["fill"]), (g["gap"].lower(), g["fill"].lower()), None))
+        self._fill(self.altprof_tree, rows)
+        self._fill(self.altgap_tree, gaps or [(("No gaps: every crafter has a gatherer and an enchanter", ""), ("", ""), None)])
 
     def _fill_mount(self):
         """Mount savings on the Dashboard (switch mount_goal): gold still needed for riding at 40."""
@@ -2051,6 +2077,8 @@ class App(tk.Tk):
             hint="Dashboard: the raids and dungeons each character is saved to and when they reset")
         add("Honor this week", "honor_tracker", "bool",
             hint="Dashboard: each character's honorable kills and honor this week, PvP rank and progress to the next one")
+        add("Alt professions", "alt_professions", "bool",
+            hint="Dashboard: the professions of every character on a realm, which gatherer feeds which crafter, and the gaps")
         add("Profession cooldowns", "prof_cooldowns", "bool",
             hint="Dashboard: when transmutes and other cooldown crafts are ready again on each character")
         add("Aging stock", "aging_stock", "bool",
@@ -2497,6 +2525,7 @@ class App(tk.Tk):
         self._fill_keys()
         self._fill_lockouts()
         self._fill_honor()
+        self._fill_alt_profs()
         self._fill_mail_expiry()
         self._fill_steps(installed, s)
         self._fill_deals()

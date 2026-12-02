@@ -137,6 +137,15 @@ def import_savedvars(con, path: Path) -> dict:
                             except (KeyError, TypeError, ValueError):
                                 continue
                         known[str(cname)]["lockouts"] = rows
+                    sk = info.get("skills")
+                    if isinstance(sk, (dict, list)):
+                        rows = []
+                        for e in _as_list(sk):
+                            try:
+                                rows.append({"name": str(e["n"]), "rank": int(e.get("r") or 0), "max": int(e.get("m") or 0)})
+                            except (KeyError, TypeError, ValueError):
+                                continue
+                        known[str(cname)]["skills"] = rows
                     ho = info.get("honor")
                     if isinstance(ho, dict):
                         try:
@@ -1280,6 +1289,57 @@ def honor_status(con, now=None) -> list[dict]:
                         "hk": 0 if gone else int(e.get("hk") or 0), "honor": 0 if gone else int(e.get("honor") or 0),
                         "reset": 0 if gone else int(e.get("reset") or 0), "new_week": gone})
     out.sort(key=lambda r: (-r["rank_id"], -r["honor"], r["char"]))
+    return out
+
+
+PRIMARY_PROFS = ("Alchemy", "Blacksmithing", "Enchanting", "Engineering", "Herbalism", "Leatherworking",
+                 "Mining", "Skinning", "Tailoring")
+# crafter -> (gatherer that feeds it, what to buy instead); enchanting is checked separately
+PROF_FEEDS = {"Alchemy": ("Herbalism", "herbs"), "Blacksmithing": ("Mining", "ore and bars"),
+              "Engineering": ("Mining", "ore and bars"), "Leatherworking": ("Skinning", "leather")}
+GATHER_FOR = {"Herbalism": ("Alchemy",), "Mining": ("Blacksmithing", "Engineering"), "Skinning": ("Leatherworking",)}
+DISENCHANT_FOR = ("Tailoring", "Blacksmithing", "Leatherworking", "Engineering")
+
+
+def alt_professions(con) -> list[dict]:
+    """Professions of every character per realm, as the addon last saw them, with the gaps between them:
+    [{realm, chars: [{char, level, profs: [{name, rank, max}]}], gaps: [{gap, fill}]}]. A gap is a crafter
+    with no character gathering for it, a gatherer whose goods no character crafts, or crafters of gear with
+    no enchanter to disenchant it; fill names a character with a free primary profession slot (highest
+    level first) or what to buy at the auction house instead."""
+    out = []
+    for realm in realms(con):
+        chars = []
+        for cname, info in get_param(con, realm, "chars", {}).items():
+            skills = (info or {}).get("skills")
+            if isinstance(skills, list):
+                chars.append({"char": cname, "level": int((info or {}).get("level") or 0),
+                              "profs": sorted(skills, key=lambda p: (p["name"] not in PRIMARY_PROFS, p["name"]))})
+        if not chars:
+            continue
+        chars.sort(key=lambda c: (-c["level"], c["char"]))
+        has = {}
+        for c in chars:
+            for p in c["profs"]:
+                has.setdefault(p["name"], []).append(c["char"])
+        free = [c["char"] for c in chars if sum(p["name"] in PRIMARY_PROFS for p in c["profs"]) < 2]
+
+        def fill(prof, buy):
+            return (f"learn {prof} on {free[0]} (free slot)" if free else "no free profession slot") + \
+                   (f", or buy {buy} at the auction house" if buy else "")
+
+        gaps = []
+        for crafter, (gatherer, buy) in PROF_FEEDS.items():
+            if crafter in has and gatherer not in has:
+                gaps.append({"gap": f"{crafter} ({', '.join(has[crafter])}) has no {gatherer.lower()} character", "fill": fill(gatherer, buy)})
+        for gatherer, crafters in GATHER_FOR.items():
+            if gatherer in has and not any(c in has for c in crafters):
+                gaps.append({"gap": f"{gatherer} ({', '.join(has[gatherer])}) feeds no crafter",
+                             "fill": fill(" or ".join(crafters), None) + ", or sell the goods at the auction house"})
+        makers = [p for p in DISENCHANT_FOR if p in has]
+        if makers and "Enchanting" not in has:
+            gaps.append({"gap": f"{', '.join(makers)} with no enchanter to disenchant", "fill": fill("Enchanting", None)})
+        out.append({"realm": realm, "chars": chars, "gaps": gaps})
     return out
 
 

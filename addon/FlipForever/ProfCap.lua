@@ -164,5 +164,19 @@ function PC:Command()
   end
 end
 
+-- this character's professions for the app's alt profession overview: { { n = name, r = rank, m = max } }
+function PC:SaveSkills()
+  if not (FF.Advisor and FF.Advisor.CharStore) then return nil end
+  local lines = GetNumSkillLines and tonumber(plain(GetNumSkillLines())) or 0
+  if lines == 0 then return nil end   -- the skill list is not loaded yet
+  local list = {}
+  for _, p in ipairs(self:Professions()) do list[#list + 1] = { n = p.name, r = p.rank, m = p.max } end
+  FF.Advisor:CharStore().skills = list
+  return list
+end
+
 pcall(FF.On, FF, "TRAINER_SHOW", function() if FlipForeverDB then pcall(PC.Record, PC) end end)
-pcall(FF.On, FF, "SKILL_LINES_CHANGED", function() if FlipForeverDB then pcall(PC.Check, PC) end end)
+pcall(FF.On, FF, "SKILL_LINES_CHANGED", function()
+  if FlipForeverDB then pcall(PC.Check, PC); pcall(PC.SaveSkills, PC) end
+end)
+pcall(FF.On, FF, "PLAYER_ENTERING_WORLD", function() if FlipForeverDB then pcall(PC.SaveSkills, PC) end end)

@@ -6546,4 +6546,40 @@ assert L("DM_CARRIED") == "Mechanical Repair Kit:1:10,Small Furry Paw:2:2", L("D
 assert L("DM_CHEAP") == "Coarse Weightstone:100,Small Furry Paw:250,Mechanical Repair Kit:1200", L("DM_CHEAP")
 assert L("DM_NOTE") == "The Darkmoon Faire is up in Mulgore, near Thunder Bluff until 13 Dec (estimate). Your turn-ins are worth 12 ticket(s) (/ff faire)." and L("DM_AGAIN") == "nil" and L("DM_CLOSED") == "nil" and L("DM_OFF") == "nil", (L("DM_NOTE"), L("DM_AGAIN"))
 assert "Turn-ins worth 12 ticket(s); you hold 3 ticket(s) already." in L("DM_CMD") and "Cheapest tickets: Coarse Weightstone, 10 for 1 ticket(s) - " in L("DM_CMD"), L("DM_CMD")
+# --- alt profession overview (app setting alt_professions; the addon saves each character's skills)
+lua.execute("""
+local PC = FlipForever.ProfCap
+local FF = FlipForever
+local old = { GetNumSkillLines, GetSkillLineInfo }
+local skills = { { "Professions", true }, { "Tailoring", false, nil, 150, nil, nil, 225 }, { "Skinning", false, nil, 80, nil, nil, 150 }, { "Swords", false, nil, 50, nil, nil, 100 } }
+GetNumSkillLines = function() return #skills end
+GetSkillLineInfo = function(i) return unpack(skills[i], 1, 7) end
+local store = FF.Advisor:CharStore()
+store.skills = nil
+local list = PC:SaveSkills()
+local parts = {}
+for _, p in ipairs(store.skills or {}) do parts[#parts + 1] = p.n .. ":" .. p.r .. ":" .. p.m end
+AP_SAVED = table.concat(parts, ",")
+GetNumSkillLines = function() return 0 end
+AP_EMPTY = tostring(PC:SaveSkills()) .. ":" .. #store.skills
+store.skills = nil
+GetNumSkillLines, GetSkillLineInfo = unpack(old, 1, 2)
+""")
+assert L("AP_SAVED") == "Tailoring:150:225,Skinning:80:150" and L("AP_EMPTY") == "nil:2", (L("AP_SAVED"), L("AP_EMPTY"))
+_ac = _sqlite3.connect(":memory:")
+_ac.executescript(_store.SCHEMA)
+_engine.set_param(_ac, "R", "chars", {
+    "Main": {"level": 60, "skills": [{"name": "Tailoring", "rank": 300, "max": 300}, {"name": "Alchemy", "rank": 250, "max": 300}]},
+    "Alt": {"level": 30, "skills": [{"name": "Skinning", "rank": 150, "max": 150}, {"name": "First Aid", "rank": 100, "max": 150}]},
+    "Bank": {"level": 5}})
+_ap = _engine.alt_professions(_ac)
+print("alt professions:", _ap)
+assert len(_ap) == 1 and [c["char"] for c in _ap[0]["chars"]] == ["Main", "Alt"], _ap
+assert [p["name"] for p in _ap[0]["chars"][1]["profs"]] == ["Skinning", "First Aid"], _ap
+_g = {g["gap"]: g["fill"] for g in _ap[0]["gaps"]}
+assert _g == {"Alchemy (Main) has no herbalism character": "learn Herbalism on Alt (free slot), or buy herbs at the auction house",
+              "Skinning (Alt) feeds no crafter": "learn Leatherworking on Alt (free slot), or sell the goods at the auction house",
+              "Tailoring with no enchanter to disenchant": "learn Enchanting on Alt (free slot)"}, _g
+_engine.set_param(_ac, "R", "chars", {"Main": {"level": 60, "skills": [{"name": "Herbalism", "rank": 300, "max": 300}, {"name": "Alchemy", "rank": 300, "max": 300}]}})
+assert _engine.alt_professions(_ac)[0]["gaps"] == [], _engine.alt_professions(_ac)
 print("ALL ADDON TESTS PASSED")
