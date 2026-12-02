@@ -664,6 +664,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.Darkmoon then FF.Darkmoon:Command() end
   elseif cmd == "wbuffs" or cmd == "worldbuffs" then
     if FF.WorldBuffs then FF.WorldBuffs:Command() end
+  elseif cmd == "newrecipes" or cmd == "newrecipe" then
+    if FF.RecipeFinder then FF.RecipeFinder:Command() end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then

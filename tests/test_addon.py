@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6630,4 +6630,67 @@ _engine.set_param(_wc, "R", "chars", {"B": {"world_buffs": [{"name": "Songflower
                                       "A": {"world_buffs": [{"name": "Rallying Cry of the Dragonslayer", "ends": 1200}, {"name": "Gone", "ends": 900}]}})
 _wr = _engine.world_buffs(_wc, now=1000)
 assert [(r["char"], r["name"]) for r in _wr] == [("A", "Rallying Cry of the Dragonslayer"), ("B", "Songflower Serenade")], _wr
+# --- unknown recipe finder (switch recipeFinder)
+lua.execute("""
+local RF = FlipForever.RecipeFinder
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { C_Item, GetItemInfo, FF.ScannedPrices, FF.ProfCap.Professions, FF.Professions.Store, RF.Requirement, FF.PriceOf, FF.Print, FF.HasPrices }
+local items = { [5771] = { "Pattern: Red Linen Bag", 2 }, [5772] = { "Pattern: Red Woolen Bag", 2 }, [4355] = { "Pattern: Icy Cloak", 2 },
+                [7092] = { "Pattern: Hands of Darkness", 2 }, [2406] = { "Pattern: Fine Leather Gloves", 1 }, [2589] = { "Linen Cloth" } }
+C_Item = {}
+GetItemInfo = function(id)
+  local e = items[id]
+  if e then return e[1], nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, e[2] and 9 or 7, e[2] end
+end
+FF.ScannedPrices = function() return { [5771] = 300, [5772] = 1200, [4355] = 9000, [7092] = 500, [2406] = 100, [2589] = 10 } end
+FF.ProfCap.Professions = function() return { { name = "Tailoring", rank = 120, max = 150 } } end
+FF.Professions.Store = function() return { Tailoring = { recipes = { { name = "Red Linen Bag", learned = true } } } } end
+local req = { [5772] = { 70 }, [4355] = { 200 }, [7092] = { 145 }, [5771] = { 70 } }
+RF.Requirement = function(_, id) local r = req[id]; if r then return r[1], r[2] end end
+local names = FF:DB().names
+local oldName = names[5764]
+names[5764] = "Red Woolen Bag"
+FF.PriceOf = function(_, id) return id == 5764 and 2500 or nil end
+FF.HasPrices = function() return true end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local parts = {}
+for _, e in ipairs(RF:Find()) do parts[#parts + 1] = e.name .. ":" .. tostring(e.skill) .. ":" .. tostring(e.makesPrice) end
+RF_FIND = table.concat(parts, ",")
+RF.noted = nil
+RF_NOTE = tostring(RF:Note())
+RF_AGAIN = tostring(RF:Note())
+lines = {}
+RF:Command()
+RF_CMD = table.concat(lines, " / ")
+RF_TEACH = tostring(RF:Teaches("Recipe: Elixir of Wisdom")) .. ":" .. tostring(RF:Teaches("Linen Cloth"))
+s.recipeFinder = false
+RF.noted = nil
+RF_OFF = tostring(RF:Note())
+s.recipeFinder = nil
+RF.noted = nil
+names[5764] = oldName
+C_Item, GetItemInfo, FF.ScannedPrices, FF.ProfCap.Professions, FF.Professions.Store, RF.Requirement, FF.PriceOf, FF.Print, FF.HasPrices = unpack(old, 1, 9)
+""")
+print("recipe finder:", L("RF_FIND"), "|", L("RF_CMD"))
+assert L("RF_FIND") == "Pattern: Red Woolen Bag:70:2500", L("RF_FIND")
+assert L("RF_NOTE").startswith("1 recipe(s) you can learn are in your latest scan, from ") and L("RF_AGAIN") == "nil" and L("RF_OFF") == "nil", (L("RF_NOTE"), L("RF_AGAIN"))
+assert L("RF_CMD").startswith("Pattern: Red Woolen Bag for ") and "(Tailoring 70) - Red Woolen Bag sells for " in L("RF_CMD"), L("RF_CMD")
+assert L("RF_TEACH") == "Elixir of Wisdom:nil", L("RF_TEACH")
+lua.execute("""
+local RF = FlipForever.RecipeFinder
+local old = C_TooltipInfo
+C_TooltipInfo = { GetItemByID = function(id)
+  if id == 1 then return { lines = { { leftText = "Pattern: Red Woolen Bag" }, { leftText = "Requires Tailoring (70)" } } } end
+  return { lines = { { leftText = "Recipe: Elixir" }, { leftText = "Requires First Aid (150)" }, { leftText = "Already known" } } }
+end }
+RF.cache = {}
+local a, ak = RF:Requirement(1, "Tailoring")
+local b, bk = RF:Requirement(2, "First Aid")
+RF_REQ = tostring(a) .. ":" .. tostring(ak) .. "," .. tostring(b) .. ":" .. tostring(bk)
+RF.cache = {}
+C_TooltipInfo = old
+""")
+assert L("RF_REQ") == "70:nil,150:true", L("RF_REQ")
 print("ALL ADDON TESTS PASSED")

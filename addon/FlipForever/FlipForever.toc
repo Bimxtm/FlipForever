@@ -102,5 +102,6 @@ Honor.lua
 RepTurnIn.lua
 Darkmoon.lua
 WorldBuffs.lua
+RecipeFinder.lua
 
 Hub.lua
