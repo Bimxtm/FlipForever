@@ -2,6 +2,18 @@
 
 All notable changes to FlipForever. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [Semantic Versioning](https://semver.org/).
 
+## [2.7.1-beta.20] - 2026-12-02 (beta)
+### Added
+- World buff tracker: the world buffs each character has and when they end, with a warning 5 minutes before, on /ff wbuffs and the app's Dashboard. Own switches.
+- Unknown recipe finder: the recipes for your professions in your latest scan that you do not know yet and can learn at your skill, cheapest first, with what the crafted item sells for, a note at the auction house and /ff newrecipes. Own switch.
+- Pre-raid gear list: your class's dungeon set plus well-known neck, cloak, trinket and crafted pieces for your role, where each comes from and its auction price, the ones you own ticked off (/ff preraid [physical | caster | healer]). Own switch.
+- Dungeon run profit tracker: each dungeon run's time, gold looted and the value of the items looted, with a note at the end of the run, on /ff runs by gold per hour and the app's Dashboard. Own switches.
+- Experience per hour: this session's experience from quests and from kills, the experience per hour and how long, how many kills or how many quests the next level takes, on /ff xp and the Overview. Own switch.
+- Training cost planner: the gold your next levels' class spells (read from your class trainer, an estimate until you open one) and profession ranks will cost, with a note at a level-up when your gold falls short (/ff training [levels]). Own switch.
+- Dungeon entrance finder: /ff entrance <dungeon> points the arrow at a dungeon's entrance and says how to get there, with a short path for the hard-to-find ones; /ff entrance alone lists the dungeons for your level. Own switch.
+- Enchant planner: the well-known enchants that fit your equipped gear at your level, what their materials cost at your scanned prices and the most stat per gold first, with the slots that have no enchant yet (/ff enchants). Own switch.
+- Battleground marks tracker: the Warsong Gulch, Arathi Basin and Alterac Valley marks each character holds, the battlegrounds open at your level with their bracket and the turn-ins the marks pay for (/ff marks). Own switch.
+- Elixir and flask timer: the elixirs, flasks and food buffs on you with the time each has left, and a warning when one has 2 minutes left inside a dungeon or raid (/ff elixirs). Own switch.
 ## [2.7.1-beta.19] - 2026-12-02 (beta)
 ### Added
 - Key and attunement tracker: the dungeon keys and attunements each character has and the ones still missing near its level with where they start, on /ff keys and the app's Dashboard. Own switches.

@@ -1,3 +1,17 @@
+# FlipForever 2.7.1 Beta 20
+
+- **World buff tracker:** the world buffs on each character and the time they have left, with a warning (/ff wbuffs).
+- **Unknown recipe finder:** recipes on the auction house you can still learn (/ff newrecipes).
+- **Pre-raid gear list:** the gear to collect before raiding for your class and role, and where it comes from (/ff preraid).
+- **Dungeon run profit tracker:** gold and loot value per dungeon run, and which dungeon pays best per hour (/ff runs).
+- **Experience per hour:** your leveling pace, the share from quests and kills, and what the next level takes (/ff xp).
+- **Training cost planner:** the gold you need for upcoming spells and profession ranks (/ff training).
+- **Dungeon entrance finder:** the arrow points to a dungeon's entrance, with the way in (/ff entrance).
+- **Enchant planner:** enchants for your gear and what their materials cost (/ff enchants).
+- **Battleground marks tracker:** the marks each character holds and what they pay for (/ff marks).
+- **Elixir and flask timer:** your active elixirs, flasks and food buffs, with a warning in dungeons and raids (/ff elixirs).
+
+Every new feature has its own switch.
 # FlipForever 2.7.1 Beta 19
 
 - **Key and attunement tracker:** the keys and attunements each character has and still needs (/ff keys).
