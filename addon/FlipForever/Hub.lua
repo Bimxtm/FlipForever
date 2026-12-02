@@ -826,6 +826,8 @@ local function build()
     "When a profession reaches 75, 150 or 225: the next rank, the level it needs and the nearest trainer for it you have met (or the book or quest for First Aid, Cooking and Fishing). /ff profcap lists them and points the arrow.")
   feature("lockoutTracker", "Lockout tracker: the instances each character is saved to and when they reset", true, nil,
     "Remembers the raids and dungeons each character is saved to and when they reset, with a note when you get saved. /ff lockouts lists every character on this realm; the app shows them on its Dashboard.")
+  feature("honorTracker", "Honor tracker: weekly honor, kills and rank progress per character", true, nil,
+    "Remembers each character's honorable kills and honor this week, its PvP rank, the progress toward the next one and when the weekly reset comes, with a note on a new rank. /ff honor lists them; the app shows them on its Dashboard.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

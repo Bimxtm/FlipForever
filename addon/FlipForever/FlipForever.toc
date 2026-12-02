@@ -98,5 +98,6 @@ BagUpgrade.lua
 Cooking.lua
 ProfCap.lua
 Lockouts.lua
+Honor.lua
 
 Hub.lua

@@ -656,6 +656,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.ProfCap then FF.ProfCap:Command() end
   elseif cmd == "lockouts" or cmd == "lockout" or cmd == "saved" then
     if FF.Lockouts then FF.Lockouts:Command() end
+  elseif cmd == "honor" or cmd == "pvp" then
+    if FF.Honor then FF.Honor:Command() end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then

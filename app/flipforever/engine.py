@@ -137,6 +137,16 @@ def import_savedvars(con, path: Path) -> dict:
                             except (KeyError, TypeError, ValueError):
                                 continue
                         known[str(cname)]["lockouts"] = rows
+                    ho = info.get("honor")
+                    if isinstance(ho, dict):
+                        try:
+                            known[str(cname)]["honor"] = {
+                                "hk": int(ho.get("hk") or 0), "honor": int(ho.get("honor") or 0),
+                                "rank": int(ho.get("rank") or 0), "rank_name": str(ho.get("rankName") or ""),
+                                "progress": float(ho.get("progress") or 0), "reset": int(ho.get("reset") or 0),
+                                "last_hk": int(ho.get("lastHK") or 0), "t": int(ho.get("t") or 0)}
+                        except (TypeError, ValueError):
+                            pass
                     mg = info.get("mount")
                     known[str(cname)].pop("mount", None)   # gone once the character rides
                     if isinstance(mg, dict) and mg.get("cost"):
@@ -1250,6 +1260,26 @@ def lockouts(con, now=None) -> list[dict]:
                     out.append({"realm": realm, "char": cname, "name": e.get("name") or "?", "reset": int(e["reset"]),
                                 "done": int(e.get("done") or 0), "total": int(e.get("total") or 0)})
     out.sort(key=lambda r: (r["reset"], r["char"]))
+    return out
+
+
+def honor_status(con, now=None) -> list[dict]:
+    """PvP standing of every character with a rank or kills on every realm, as the addon last saw it: realm,
+    char, rank (name or ""), pct (to the next rank), hk and honor this week (0 once the weekly reset has
+    passed), reset (unix time, 0 unknown). Highest rank first, then most honor."""
+    now = now or time.time()
+    out = []
+    for realm in realms(con):
+        for cname, info in get_param(con, realm, "chars", {}).items():
+            e = (info or {}).get("honor")
+            if not isinstance(e, dict) or not (e.get("rank", 0) >= 5 or e.get("hk") or e.get("last_hk")):
+                continue
+            gone = bool(e.get("reset")) and e["reset"] <= now
+            out.append({"realm": realm, "char": cname, "rank": e.get("rank_name") or "", "rank_id": int(e.get("rank") or 0),
+                        "pct": int(float(e.get("progress") or 0) * 100),
+                        "hk": 0 if gone else int(e.get("hk") or 0), "honor": 0 if gone else int(e.get("honor") or 0),
+                        "reset": 0 if gone else int(e.get("reset") or 0), "new_week": gone})
+    out.sort(key=lambda r: (-r["rank_id"], -r["honor"], r["char"]))
     return out
 
 

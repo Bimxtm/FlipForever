@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6416,4 +6416,53 @@ _engine.set_param(_lc, "R", "chars", {"B": {"lockouts": [{"name": "Molten Core",
 _lr = _engine.lockouts(_lc, now=1000)
 print("lockouts app:", _lr)
 assert [(r["char"], r["name"]) for r in _lr] == [("A", "Zul'Gurub"), ("B", "Molten Core")] and _lr[1]["done"] == 4, _lr
+# --- honor tracker (switch honorTracker)
+lua.execute("""
+local HO = FlipForever.Honor
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { GetPVPThisWeekStats, GetPVPSessionStats, GetPVPLastWeekStats, UnitPVPRank, GetPVPRankInfo, GetPVPRankProgress, C_DateAndTime, FF.Print }
+local rank = 6
+GetPVPThisWeekStats = function() return 42, 1830 end
+GetPVPSessionStats = function() return 7, 0 end
+GetPVPLastWeekStats = function() return 30, 1, 900, 6 end
+UnitPVPRank = function() return rank end
+GetPVPRankInfo = function(id) return ({ [6] = "Corporal", [7] = "Sergeant" })[id], id - 4 end
+GetPVPRankProgress = function() return 0.375 end
+C_DateAndTime = { GetSecondsUntilWeeklyReset = function() return 2 * 86400 + 3 * 3600 end }
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local store = FF.Advisor:CharStore()
+store.honor = nil
+HO_FIRST = tostring(HO:Save())
+rank = 7
+HO_UP = tostring(HO:Save())
+HO_NOTE = table.concat(lines, " / ")
+local chars = FF:DB().chars
+chars["Aalt"] = { honor = { hk = 3, honor = 50, rank = 0, progress = 0, reset = time() - 60 } }
+chars["Bnone"] = { honor = { hk = 0, honor = 0, rank = 0, progress = 0 } }
+local all = HO:All()
+HO_ALL = #all .. ":" .. (all[1].char == UnitName("player") and "me" or all[1].char) .. ":" .. all[2].char
+lines = {}
+HO:Command()
+HO_CMD = table.concat(lines, " / ")
+s.honorTracker = false
+HO_OFF = tostring(HO:Save())
+s.honorTracker = nil
+chars["Aalt"], chars["Bnone"] = nil, nil
+store.honor = nil
+GetPVPThisWeekStats, GetPVPSessionStats, GetPVPLastWeekStats, UnitPVPRank, GetPVPRankInfo, GetPVPRankProgress, C_DateAndTime, FF.Print = unpack(old, 1, 8)
+""")
+print("honor:", L("HO_CMD"))
+assert L("HO_FIRST") == "nil" and L("HO_UP") == "Sergeant" and L("HO_NOTE") == "New PvP rank: Sergeant (/ff honor).", (L("HO_FIRST"), L("HO_UP"), L("HO_NOTE"))
+assert L("HO_ALL") == "2:me:Aalt" and L("HO_OFF") == "nil", L("HO_ALL")
+assert ": Sergeant, 37% to the next rank; this week 42 honorable kills, 1830 honor; reset in 2 d " in L("HO_CMD") and "Aalt: no rank yet; new week since " in L("HO_CMD"), L("HO_CMD")
+_hc = _sqlite3.connect(":memory:")
+_hc.executescript(_store.SCHEMA)
+_engine.set_param(_hc, "R", "chars", {"B": {"honor": {"hk": 5, "honor": 100, "rank": 0, "rank_name": "", "progress": 0.1, "reset": 500, "last_hk": 0}},
+                                      "A": {"honor": {"hk": 40, "honor": 1800, "rank": 7, "rank_name": "Sergeant", "progress": 0.5, "reset": 5000, "last_hk": 9}},
+                                      "C": {"honor": {"hk": 0, "honor": 0, "rank": 0, "progress": 0, "last_hk": 0}}})
+_hr = _engine.honor_status(_hc, now=1000)
+print("honor app:", _hr)
+assert [(r["char"], r["rank"], r["pct"], r["honor"]) for r in _hr] == [("A", "Sergeant", 50, 1800), ("B", "", 10, 0)] and _hr[1]["new_week"] and not _hr[0]["new_week"], _hr
 print("ALL ADDON TESTS PASSED")

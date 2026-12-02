@@ -1205,6 +1205,12 @@ class App(tk.Tk):
         ttk.Label(self.lockout_frame, text="Instance lockouts", style="H.TLabel").pack(anchor="w", pady=(12, 4))
         frame, self.lockout_tree = self._tree(self.lockout_frame, ("Character", "Instance", "Bosses", "Resets"), (220, 260, 90, 250), height=3)
         frame.pack(fill="x")
+        # weekly honor and PvP rank per character (switch honor_tracker)
+        self.honor_frame = ttk.Frame(left)
+        ttk.Label(self.honor_frame, text="Honor this week", style="H.TLabel").pack(anchor="w", pady=(12, 4))
+        frame, self.honor_tree = self._tree(self.honor_frame, ("Character", "Rank", "To next", "Kills", "Honor", "Reset"),
+                                            (200, 170, 80, 80, 90, 190), height=3)
+        frame.pack(fill="x")
         # mail with items that runs out within 3 days (switch mail_expiry)
         self.mailx_frame = ttk.Frame(left)
         ttk.Label(self.mailx_frame, text="Mail running out", style="H.TLabel").pack(anchor="w", pady=(12, 4))
@@ -1447,6 +1453,29 @@ class App(tk.Tk):
             ((r["char"] + (f"  ({r['realm']})" if many else ""), r["name"],
               f"{r['done']}/{r['total']}" if r["total"] else "-", left(r["reset"])),
              (r["char"].lower(), r["name"].lower(), r["done"], r["reset"]), None)
+            for r in rows])
+
+    def _fill_honor(self):
+        """Honor on the Dashboard (switch honor_tracker): weekly kills, honor and rank progress per character."""
+        self.honor_frame.pack_forget()
+        rows = engine.honor_status(self.con) if getattr(self.settings, "honor_tracker", True) else []
+        if not rows:
+            return
+        self.honor_frame.pack(fill="x")   # below the lockouts
+        many = len({r["realm"] for r in rows}) > 1
+        now = time.time()
+
+        def reset(r):
+            if r["new_week"]:
+                return "new week"
+            if not r["reset"]:
+                return "-"
+            s = max(0, int(r["reset"] - now))
+            return f"in {s // 86400} d {s % 86400 // 3600} h" if s >= 86400 else f"in {s // 3600} h {s % 3600 // 60} min"
+
+        self._fill(self.honor_tree, [
+            ((r["char"] + (f"  ({r['realm']})" if many else ""), r["rank"] or "none", f"{r['pct']}%", r["hk"], r["honor"], reset(r)),
+             (r["char"].lower(), r["rank_id"], r["pct"], r["hk"], r["honor"], r["reset"]), None)
             for r in rows])
 
     def _fill_mount(self):
@@ -2020,6 +2049,8 @@ class App(tk.Tk):
             hint="Dashboard: the dungeon keys and attunements each character has and the ones still missing near its level")
         add("Instance lockouts", "lockout_tracker", "bool",
             hint="Dashboard: the raids and dungeons each character is saved to and when they reset")
+        add("Honor this week", "honor_tracker", "bool",
+            hint="Dashboard: each character's honorable kills and honor this week, PvP rank and progress to the next one")
         add("Profession cooldowns", "prof_cooldowns", "bool",
             hint="Dashboard: when transmutes and other cooldown crafts are ready again on each character")
         add("Aging stock", "aging_stock", "bool",
@@ -2465,6 +2496,7 @@ class App(tk.Tk):
         self._fill_mount()
         self._fill_keys()
         self._fill_lockouts()
+        self._fill_honor()
         self._fill_mail_expiry()
         self._fill_steps(installed, s)
         self._fill_deals()
