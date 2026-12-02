@@ -844,6 +844,8 @@ local function build()
     "Counts this session's experience from turned-in quests and from kills: /ff xp shows the experience per hour, the share from each, and how long, how many kills or how many quests the next level takes at that pace. The Overview's leveling line adds the quest share.")
   feature("trainingPlanner", "Training cost planner: the gold your next levels' spells and profession ranks will cost", true, nil,
     "Reads the cost and level of every spell your class trainer still has for you (an estimate until you open one) and adds the Journeyman, Expert and Artisan ranks of your professions. A note at a level-up when your gold falls short; /ff training [levels] lists the next levels.")
+  feature("entranceFinder", "Dungeon entrances: the arrow points to a dungeon's entrance, with the way in", true, nil,
+    "/ff entrance <dungeon> (a name like Deadmines or a short one like wc, sm, brd) points the arrow at the entrance and says how to get there, with a short path for the hard-to-find ones. /ff entrance alone lists the dungeons for your level.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

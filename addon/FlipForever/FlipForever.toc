@@ -107,5 +107,6 @@ PreRaid.lua
 DungeonRuns.lua
 XpRate.lua
 Training.lua
+Entrance.lua
 
 Hub.lua

@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true,dungeonRuns=true,xpPerHour=true,trainingPlanner=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true,dungeonRuns=true,xpPerHour=true,trainingPlanner=true,entranceFinder=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6905,4 +6905,41 @@ assert L("TR_NOTE").startswith("Training at level 20 costs ") and " short (/ff t
 assert L("TR_CMD").startswith("Training up to level 30: ") and "Level 20: " in L("TR_CMD") and " - ready now" in L("TR_CMD"), L("TR_CMD")
 assert "Level 26: " in L("TR_CMD") and "Alchemy Expert (level 20): " in L("TR_CMD") and "Flamestrike" not in L("TR_CMD"), L("TR_CMD")
 assert L("TR_PROF") == "nil" and "is off" in L("TR_OFF"), (L("TR_PROF"), L("TR_OFF"))
+
+# --- dungeon entrance finder (switch entranceFinder)
+lua.execute("""
+local EN, FF = FlipForever.Entrance, FlipForever
+local old = { UnitLevel, FF.Print, FF.Arrow and FF.Arrow.SetTarget }
+local lines, target = {}, nil
+FF.Print = function(_, t) lines[#lines + 1] = t end
+if FF.Arrow then FF.Arrow.SetTarget = function(_, m, x, y, label) target = m .. ":" .. x .. ":" .. y .. ":" .. label end end
+UnitLevel = function() return 20 end
+EN_FIND = table.concat({ EN:Find("wc")[1], EN:Find("Deadmines")[1], EN:Find("  BRD ")[1], EN:Find("scarlet")[1],
+  EN:Find("spire")[1], EN:Find("maul")[1], tostring(EN:Find("zzz")), tostring(EN:Find("")) }, ",")
+EN:Command("wc")
+EN_CMD, EN_TARGET = lines[1], tostring(target)
+lines = {}
+EN:Command("")
+EN_LIST = lines[1]
+lines = {}
+EN:Command("nowhere")
+EN_NONE = lines[1]
+local bad = {}
+for _, d in ipairs(EN.LIST) do
+  if not EN.MAPS[d[5]] or d[6] <= 0 or d[6] >= 100 or d[7] <= 0 or d[7] >= 100 or d[3] > d[4] then bad[#bad + 1] = d[1] end
+end
+EN_BAD = table.concat(bad, ",")
+FlipForeverDB.settings.entranceFinder = false
+lines = {}
+EN:Command("wc")
+EN_OFF = lines[1]
+FlipForeverDB.settings.entranceFinder = nil
+UnitLevel, FF.Print = old[1], old[2]
+if FF.Arrow then FF.Arrow.SetTarget = old[3] end
+""")
+print("entrance:", L("EN_CMD"), "|", L("EN_LIST"))
+assert L("EN_FIND") == "Wailing Caverns,The Deadmines,Blackrock Depths,Scarlet Monastery,Blackrock Spire,Dire Maul,nil,nil", L("EN_FIND")
+assert L("EN_CMD").startswith("Wailing Caverns (levels 17-24): The Barrens, 46, 36. ") and L("EN_TARGET") == "1413:0.46:0.36:Wailing Caverns", (L("EN_CMD"), L("EN_TARGET"))
+assert "Wailing Caverns (17-24)" in L("EN_LIST") and "Shadowfang Keep (20-26)" in L("EN_LIST") and "Ragefire" not in L("EN_LIST"), L("EN_LIST")
+assert "No dungeon found for 'nowhere'" in L("EN_NONE") and L("EN_BAD") == "" and "is off" in L("EN_OFF"), (L("EN_NONE"), L("EN_BAD"), L("EN_OFF"))
 print("ALL ADDON TESTS PASSED")

@@ -674,6 +674,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.XpRate then FF.XpRate:Command() end
   elseif cmd == "training" or cmd == "train" then
     if FF.Training then FF.Training:Command(rest) end
+  elseif cmd == "entrance" or cmd == "dungeon" then
+    if FF.Entrance then FF.Entrance:Command(rest) end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then
