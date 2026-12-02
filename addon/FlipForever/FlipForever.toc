@@ -103,5 +103,6 @@ RepTurnIn.lua
 Darkmoon.lua
 WorldBuffs.lua
 RecipeFinder.lua
+PreRaid.lua
 
 Hub.lua

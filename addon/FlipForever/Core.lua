@@ -666,6 +666,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.WorldBuffs then FF.WorldBuffs:Command() end
   elseif cmd == "newrecipes" or cmd == "newrecipe" then
     if FF.RecipeFinder then FF.RecipeFinder:Command() end
+  elseif cmd == "preraid" then
+    if FF.PreRaid then FF.PreRaid:Command(rest) end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then

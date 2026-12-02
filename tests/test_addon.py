@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6693,4 +6693,47 @@ RF.cache = {}
 C_TooltipInfo = old
 """)
 assert L("RF_REQ") == "70:nil,150:true", L("RF_REQ")
+# --- pre-raid gear list (switch preRaidList)
+lua.execute("""
+local PR = FlipForever.PreRaid
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { UnitClass, FF.DungeonSet.Status, FF.DungeonSet.Items, C_Item, GetItemInfo, FF.IdFromName, FF.PriceOf, FF.Print }
+UnitClass = function() return "Warrior", "WARRIOR" end
+FF.DungeonSet.Status = function() return { set = "Valor", have = 1, pieces = {
+  { label = "Head", name = "Helm of Valor", from = "Darkmaster Gandling, Scholomance" },
+  { label = "Wrist", want = "Bracers of Valor", price = 5000, from = "world drop (auction house)" } } } end
+FF.DungeonSet.Items = function() return { 1, 2 } end
+C_Item = {}
+GetItemInfo = function(id) return ({ [1] = "Hand of Justice", [2] = "Linen Cloth" })[id] end
+FF.IdFromName = function(_, n) return n == "Lionheart Helm" and 99 or nil end
+FF.PriceOf = function(_, id) return id == 99 and 3000000 or nil end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local store = FF.Advisor:CharStore()
+store.preRaidRole = nil
+local l = PR:List()
+PR_LIST = l.role .. ":" .. l.set .. ":" .. l.have .. "/" .. l.total
+PR:Command("")
+PR_CMD = table.concat(lines, " / ")
+lines = {}
+PR:Command("healer")
+PR_HEAL = PR:Role() .. ":" .. table.concat(lines, " / ")
+lines = {}
+PR:Command("tank")
+PR_BAD = table.concat(lines, " / ") .. ":" .. PR:Role()
+s.preRaidList = false
+lines = {}
+PR:Command("")
+PR_OFF = table.concat(lines, " / ")
+s.preRaidList = nil
+store.preRaidRole = nil
+UnitClass, FF.DungeonSet.Status, FF.DungeonSet.Items, C_Item, GetItemInfo, FF.IdFromName, FF.PriceOf, FF.Print = unpack(old, 1, 8)
+""")
+print("pre-raid:", L("PR_LIST"), "|", L("PR_CMD"))
+assert L("PR_LIST") == "physical:Valor:2/9", L("PR_LIST")
+assert L("PR_CMD").startswith("Pre-raid gear (physical, Valor set): you have 2 of 9.") and "  Wrist: Bracers of Valor - world drop (auction house) (" in L("PR_CMD"), L("PR_CMD")
+assert "  Head: Lionheart Helm - crafted by blacksmiths (instead of the set helm) (300g" in L("PR_CMD") and "You have: Helm of Valor, Hand of Justice." in L("PR_CMD"), L("PR_CMD")
+assert L("PR_HEAL").startswith("healer:Pre-raid gear (healer, Valor set): you have 1 of 5.") and "Truefaith Vestments" in L("PR_HEAL"), L("PR_HEAL")
+assert L("PR_BAD") == "Roles: physical, caster, healer.:healer" and L("PR_OFF") == "The pre-raid gear list is off (Settings, Features).", (L("PR_BAD"), L("PR_OFF"))
 print("ALL ADDON TESTS PASSED")
