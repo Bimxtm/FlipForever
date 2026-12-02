@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true,dungeonRuns=true,xpPerHour=true,trainingPlanner=true,entranceFinder=true,enchantPlanner=true,bgMarks=true,elixirTimer=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true,dungeonRuns=true,xpPerHour=true,trainingPlanner=true,entranceFinder=true,enchantPlanner=true,bgMarks=true,elixirTimer=true,skillUpPlanner=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -7057,4 +7057,46 @@ assert L("EL_OUTSIDE") == "nil" and L("EL_IN") == "Elixir of the Mongoose" and L
 assert L("EL_NOTE") == "Elixir of the Mongoose runs out in 1 min - time to drink or eat again.", L("EL_NOTE")
 assert L("EL_CMD").startswith("Active: Elixir of the Mongoose (elixir, 1 min left), Well Fed (food, 15 min left)") and "Flask of the Titans (flask, 1 h 56 min left)" in L("EL_CMD"), L("EL_CMD")
 assert L("EL_NONE") == "No elixir, flask or food buff on you.", L("EL_NONE")
+
+# --- crafting skill-up planner (switch skillUpPlanner)
+lua.execute("""
+local SU, FF, P = FlipForever.SkillUp, FlipForever, FlipForever.Professions
+local old = { P.Store, P.Plan, FF.Print }
+local store = { Tailoring = { skill = 130, max = 150, recipes = {} }, Alchemy = { skill = 75, max = 75, recipes = {} },
+                Cooking = { skill = 10, max = 75, recipes = {} } }
+P.Store = function() return store end
+P.Plan = function(_, name)
+  local d = store[name]
+  if name ~= "Tailoring" then return {}, d end
+  return {
+    { recipe = { name = "Azure Silk Hood" }, chance = 0.5, perPoint = 1500, unknown = false, learnable = false },
+    { recipe = { name = "Bolt of Silk Cloth" }, chance = 1, perPoint = 500, unknown = false, learnable = false },
+    { recipe = { name = "Silk Headband" }, chance = 1, perPoint = 1000, unknown = false, learnable = true },
+    { recipe = { name = "Mystery" }, chance = 1, perPoint = 1, unknown = true, learnable = false },
+  }, d
+end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local r = SU:Route("Tailoring")
+SU_ROUTE = r.points .. ":" .. r.low .. ":" .. r.high .. ":" .. r.top[1].name .. ":" .. r.top[3].crafts .. ":" .. tostring(r.top[2].learn)
+local n = 0
+for _ in pairs(SU:Saved()) do n = n + 1 end
+SU_SAVED = n
+SU:Command("")
+SU_ALL = table.concat(lines, " / ")
+lines = {}
+SU:Command("tail")
+SU_TAIL = table.concat(lines, " / ")
+store = {}
+lines = {}
+SU:Command("")
+SU_NONE = lines[1]
+P.Store, P.Plan, FF.Print = old[1], old[2], old[3]
+""")
+print("skill-up:", L("SU_ALL"))
+assert L("SU_ROUTE") == "20:10000:20000:Bolt of Silk Cloth:20:true" and L("SU_SAVED") == 2, (L("SU_ROUTE"), L("SU_SAVED"))
+assert L("SU_ALL").startswith("Alchemy 75/75: at the cap of this rank") and "Tailoring 130/150: 20 points to 150, about " in L("SU_ALL"), L("SU_ALL")
+assert "Silk Headband (learn at the trainer): " in L("SU_ALL") and "Mystery" not in L("SU_ALL") and "Cooking" not in L("SU_ALL"), L("SU_ALL")
+assert L("SU_TAIL").startswith("Tailoring 130/150") and "Alchemy" not in L("SU_TAIL"), L("SU_TAIL")
+assert "Open your crafting profession's window once" in L("SU_NONE"), L("SU_NONE")
 print("ALL ADDON TESTS PASSED")

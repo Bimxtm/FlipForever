@@ -111,5 +111,6 @@ Entrance.lua
 EnchantPlanner.lua
 BgMarks.lua
 Elixirs.lua
+SkillUp.lua
 
 Hub.lua

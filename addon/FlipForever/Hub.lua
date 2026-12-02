@@ -852,6 +852,8 @@ local function build()
     "Remembers the Warsong Gulch, Arathi Basin and Alterac Valley marks each character holds in bags and bank, the battlegrounds open at your level with their bracket, and the turn-ins of 3 marks or one of each. /ff marks lists every character on this realm.")
   feature("elixirTimer", "Elixir and flask timer: your active elixirs, flasks and food buffs, with a warning", true, nil,
     "The elixirs, flasks and food buffs on you with the time each has left, and a warning when one has 2 minutes left inside a dungeon or raid. /ff elixirs lists them.")
+  feature("skillUpPlanner", "Crafting skill-up planner: what reaching your profession's next cap costs", true, nil,
+    "For each crafting profession you have opened: the points left to the rank's cap, an estimate of what reaching it costs at your scanned prices (materials minus what the crafts sell back for), and the cheapest recipes with the crafts for the next 10 points. /ff skillup [profession].")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
