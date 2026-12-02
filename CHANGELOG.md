@@ -2,6 +2,18 @@
 
 All notable changes to FlipForever. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [Semantic Versioning](https://semver.org/).
 
+## [2.7.1-beta.19] - 2026-12-02 (beta)
+### Added
+- Key and attunement tracker: the dungeon keys and attunements each character has and the ones still missing near its level with where they start, on /ff keys and the app's Dashboard. Own switches.
+- Dungeon set tracker: the pieces of your class's dungeon set you own and where the missing ones drop, with auction prices, a note on each new piece and /ff dungeonset. Own switch.
+- Bag upgrade finder: the bigger bags in your latest scan that beat your smallest bag, cheapest per extra slot, with a note at the auction house and /ff bagupgrade. Own switch.
+- Cooking skill-up guide: the cooking recipes you know that still give skill-ups, how many you can make from your bags and what missing reagents cost, and the next recipe to learn and where (/ff cooking). Own switch.
+- Profession cap reminder: when a profession reaches 75, 150 or 225, the next rank, the level it needs and the nearest trainer you have met (or the book or quest for First Aid, Cooking and Fishing); /ff profcap points the arrow. Own switch.
+- Lockout tracker: the raids and dungeons each character is saved to and when they reset, with a note when you get saved, on /ff lockouts and the app's Dashboard. Own switches.
+- Honor tracker: each character's honorable kills and honor this week, PvP rank and progress to the next one, and the time until the weekly reset, with a note on a new rank, on /ff honor and the app's Dashboard. Own switches.
+- Reputation turn-in finder: Scourgestones, Insignias, Timbermaw feathers and beads, Twilight texts and donation cloth in your bags and bank, the reputation they give, where to hand them in and what they would sell for (/ff turnins). Own switch.
+- Darkmoon Faire helper: where the Faire is or when it comes next, the turn-ins you carry and the tickets they give, and the cheapest tickets from auction buys (/ff faire). Own switch.
+- Alt profession overview: the professions of every character on a realm on the app's Dashboard, with the gaps between them (a crafter with no gatherer, a gatherer with no crafter, no enchanter to disenchant) and how to fill each. Own setting.
 ## [2.7.1-beta.18] - 2026-12-01 (beta)
 ### Added
 - Hearthstone tracker: where each character's hearthstone is set and when it is ready again, on the addon's Overview, /ff hearth and the app's Dashboard. Own switches.

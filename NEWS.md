@@ -1,3 +1,17 @@
+# FlipForever 2.7.1 Beta 19
+
+- **Key and attunement tracker:** the keys and attunements each character has and still needs (/ff keys).
+- **Dungeon set tracker:** your class's dungeon set pieces and where the missing ones drop (/ff dungeonset).
+- **Bag upgrade finder:** the cheapest bigger bags for your bag slots (/ff bagupgrade).
+- **Cooking skill-up guide:** recipes that still give skill-ups and the next one to learn (/ff cooking).
+- **Profession cap reminder:** the next rank and nearest trainer when a profession is capped (/ff profcap).
+- **Lockout tracker:** the instances each character is saved to and when they reset (/ff lockouts).
+- **Honor tracker:** weekly honor, kills and rank progress per character (/ff honor).
+- **Reputation turn-in finder:** items you carry that can be turned in for reputation, and where (/ff turnins).
+- **Darkmoon Faire helper:** where and when the Faire is, and the tickets your turn-ins give (/ff faire).
+- **Alt profession overview:** every character's professions and the gaps between them, in the app.
+
+Every new feature has its own switch.
 # FlipForever 2.7.1 Beta 18
 
 - **Hearthstone tracker:** where each character's hearthstone is set and when it is ready (/ff hearth).
