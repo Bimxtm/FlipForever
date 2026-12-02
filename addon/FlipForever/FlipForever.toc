@@ -104,5 +104,6 @@ Darkmoon.lua
 WorldBuffs.lua
 RecipeFinder.lua
 PreRaid.lua
+DungeonRuns.lua
 
 Hub.lua

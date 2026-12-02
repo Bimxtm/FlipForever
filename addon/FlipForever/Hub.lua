@@ -838,6 +838,8 @@ local function build()
     "The recipes for your professions in your latest auction scan that you do not know yet and can learn at your skill, cheapest first, with what the crafted item sells for. A note when you open the auction house; /ff newrecipes lists them.")
   feature("preRaidList", "Pre-raid gear list: the gear to collect before raiding for your class and role", true, nil,
     "Your class's dungeon set plus well-known neck, cloak, trinket and crafted pieces for your role, each with where it comes from and its auction price, the ones you own ticked off. /ff preraid [physical | caster | healer].")
+  feature("dungeonRuns", "Dungeon runs: gold and loot value per run, and which dungeon pays best per hour", true, nil,
+    "Records each dungeon run's time, the gold you looted and the value of the items you looted, with a note at the end of the run. /ff runs lists the dungeons by gold per hour; the app shows them on its Dashboard.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

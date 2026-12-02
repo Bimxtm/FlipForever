@@ -668,6 +668,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.RecipeFinder then FF.RecipeFinder:Command() end
   elseif cmd == "preraid" then
     if FF.PreRaid then FF.PreRaid:Command(rest) end
+  elseif cmd == "runs" then
+    if FF.DungeonRuns then FF.DungeonRuns:Command() end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then

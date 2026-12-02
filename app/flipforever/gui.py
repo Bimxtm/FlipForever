@@ -1223,6 +1223,12 @@ class App(tk.Tk):
         ttk.Label(self.wbuff_frame, text="World buffs", style="H.TLabel").pack(anchor="w", pady=(12, 4))
         frame, self.wbuff_tree = self._tree(self.wbuff_frame, ("Character", "Buff", "Time left"), (220, 320, 200), height=3)
         frame.pack(fill="x")
+        # dungeon runs by gold per hour (switch dungeon_runs)
+        self.runs_frame = ttk.Frame(left)
+        ttk.Label(self.runs_frame, text="Dungeon runs", style="H.TLabel").pack(anchor="w", pady=(12, 4))
+        frame, self.runs_tree = self._tree(self.runs_frame, ("Dungeon", "Runs", "Average time", "Per run", "Per hour"),
+                                           (260, 60, 110, 140, 140), height=3)
+        frame.pack(fill="x")
         # mail with items that runs out within 3 days (switch mail_expiry)
         self.mailx_frame = ttk.Frame(left)
         ttk.Label(self.mailx_frame, text="Mail running out", style="H.TLabel").pack(anchor="w", pady=(12, 4))
@@ -1526,6 +1532,20 @@ class App(tk.Tk):
         self._fill(self.wbuff_tree, [
             ((r["char"] + (f"  ({r['realm']})" if many else ""), r["name"], left(r["ends"])),
              (r["char"].lower(), r["name"].lower(), r["ends"]), "deal" if r["ends"] - now <= 600 else None)
+            for r in rows])
+
+    def _fill_runs(self):
+        """Dungeon runs on the Dashboard (switch dungeon_runs): gold looted plus item value, per run and per hour."""
+        self.runs_frame.pack_forget()
+        rows = engine.dungeon_runs(self.con) if getattr(self.settings, "dungeon_runs", True) else []
+        if not rows:
+            return
+        self.runs_frame.pack(fill="x")   # below the world buffs
+        many = len({r["realm"] for r in rows}) > 1
+        self._fill(self.runs_tree, [
+            ((r["dungeon"] + (f"  ({r['realm']})" if many else ""), r["runs"], f"{r['secs'] // 60} min",
+              money(r["total"], True), money(r["per_hour"], True)),
+             (r["dungeon"].lower(), r["runs"], r["secs"], r["total"], r["per_hour"]), None)
             for r in rows])
 
     def _fill_mount(self):
@@ -2105,6 +2125,8 @@ class App(tk.Tk):
             hint="Dashboard: the professions of every character on a realm, which gatherer feeds which crafter, and the gaps")
         add("World buffs", "world_buffs", "bool",
             hint="Dashboard: the world buffs each character has and the time they have left")
+        add("Dungeon runs", "dungeon_runs", "bool",
+            hint="Dashboard: each dungeon's runs with the gold and item value looted, per run and per hour")
         add("Profession cooldowns", "prof_cooldowns", "bool",
             hint="Dashboard: when transmutes and other cooldown crafts are ready again on each character")
         add("Aging stock", "aging_stock", "bool",
@@ -2553,6 +2575,7 @@ class App(tk.Tk):
         self._fill_honor()
         self._fill_alt_profs()
         self._fill_world_buffs()
+        self._fill_runs()
         self._fill_mail_expiry()
         self._fill_steps(installed, s)
         self._fill_deals()

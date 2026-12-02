@@ -62,6 +62,15 @@ def import_savedvars(con, path: Path) -> dict:
         con.executemany("INSERT OR REPLACE INTO items VALUES (?,?,?)",
                         [(realm, int(k), str(v)) for k, v in names.items()])
         by_name = {str(v): int(k) for k, v in names.items()}
+        runs = []
+        for e in _as_list(r.get("runs")):
+            try:
+                runs.append({"d": str(e["d"]), "c": str(e.get("c") or ""), "t": int(e.get("t") or 0), "secs": int(e["secs"]),
+                             "gold": int(e.get("gold") or 0), "loot": int(e.get("loot") or 0)})
+            except (KeyError, TypeError, ValueError):
+                continue
+        if runs:
+            set_param(con, realm, "dungeon_runs", runs)
         chars = r.get("chars")
         if isinstance(chars, dict) and chars:
             known = get_param(con, realm, "chars", {})
@@ -1312,6 +1321,25 @@ def world_buffs(con, now=None) -> list[dict]:
                 if isinstance(e, dict) and int(e.get("ends") or 0) > now:
                     out.append({"realm": realm, "char": cname, "name": e.get("name") or "?", "ends": int(e["ends"])})
     out.sort(key=lambda r: (r["ends"], r["char"]))
+    return out
+
+
+def dungeon_runs(con) -> list[dict]:
+    """Dungeon runs per realm and dungeon, as the addon recorded them: realm, dungeon, runs, secs (average),
+    total (average gold looted + item value, copper), per_hour. Best gold per hour first."""
+    out = []
+    for realm in realms(con):
+        by = {}
+        for r in get_param(con, realm, "dungeon_runs", []) or []:
+            e = by.setdefault(r["d"], {"realm": realm, "dungeon": r["d"], "runs": 0, "secs": 0, "total": 0})
+            e["runs"] += 1
+            e["secs"] += int(r.get("secs") or 0)
+            e["total"] += int(r.get("gold") or 0) + int(r.get("loot") or 0)
+        for e in by.values():
+            e["per_hour"] = int(e["total"] * 3600 / e["secs"]) if e["secs"] else 0
+            e["secs"], e["total"] = e["secs"] // e["runs"], e["total"] // e["runs"]
+            out.append(e)
+    out.sort(key=lambda e: (-e["per_hour"], e["dungeon"]))
     return out
 
 

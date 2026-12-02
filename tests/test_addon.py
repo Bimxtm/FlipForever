@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true,dungeonRuns=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6736,4 +6736,75 @@ assert L("PR_CMD").startswith("Pre-raid gear (physical, Valor set): you have 2 o
 assert "  Head: Lionheart Helm - crafted by blacksmiths (instead of the set helm) (300g" in L("PR_CMD") and "You have: Helm of Valor, Hand of Justice." in L("PR_CMD"), L("PR_CMD")
 assert L("PR_HEAL").startswith("healer:Pre-raid gear (healer, Valor set): you have 1 of 5.") and "Truefaith Vestments" in L("PR_HEAL"), L("PR_HEAL")
 assert L("PR_BAD") == "Roles: physical, caster, healer.:healer" and L("PR_OFF") == "The pre-raid gear list is off (Settings, Features).", (L("PR_BAD"), L("PR_OFF"))
+# --- dungeon run profit tracker (switch dungeonRuns)
+lua.execute("""
+local DR = FlipForever.DungeonRuns
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { GetInstanceInfo, GetNumLootItems, GetLootSlotLink, GetLootSlotInfo, GetMoney, FF.PriceOf, FF.VendorPrice, FF.Print }
+local where, kind = "Stratholme", "party"
+GetInstanceInfo = function() return where, kind end
+local money = 10000
+GetMoney = function() return money end
+local slots = { { "|Hitem:12811:0|h[Righteous Orb]|h", 1 }, { "|Hitem:14047:0|h[Runecloth]|h", 3 } }
+GetNumLootItems = function() return #slots end
+GetLootSlotLink = function(i) return slots[i][1] end
+GetLootSlotInfo = function(i) return nil, nil, slots[i][2] end
+FF.PriceOf = function(_, id) return id == 12811 and 50000 or nil end
+FF.VendorPrice = function(_, id) return id == 14047 and 100 or nil end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local runs = FF:DB().runs
+FF:DB().runs = {}
+DR.cur = nil
+DR:Update(1000)
+DR:LootOpened()
+money = 13000
+DR:SlotCleared(1)
+DR:SlotCleared(2)
+DR:SlotCleared(2)
+DR:LootClosed()
+where, kind = "Eastern Plaguelands", "none"
+DR:Update(1000 + 1500)
+DR_LEFT = tostring(DR.cur and DR.cur.left)
+where, kind = "Stratholme", "party"
+DR:Update(1000 + 1700)
+DR_RESUMED = tostring(DR.cur and DR.cur.left)
+where, kind = "Eastern Plaguelands", "none"
+DR:Update(1000 + 2400)
+DR:Update(1000 + 2400 + 901)
+DR_NOTE = table.concat(lines, " / ")
+local r = FF:DB().runs[1]
+DR_RUN = r.d .. ":" .. r.secs .. ":" .. r.gold .. ":" .. r.loot .. ":" .. r.items
+FF:DB().runs[2] = { d = "Scholomance", c = "Me", t = 1, secs = 3600, gold = 100000, loot = 0, items = 0 }
+local parts = {}
+for _, e in ipairs(DR:Summary()) do parts[#parts + 1] = e.d .. ":" .. e.runs .. ":" .. e.perHour end
+DR_SUM = table.concat(parts, ",")
+lines = {}
+DR:Command()
+DR_CMD = table.concat(lines, " / ")
+DR.cur = nil
+where, kind = "Scholomance", "party"
+DR:Update(5000)
+where, kind = "Stratholme", "party"
+DR:Update(5030)
+DR_SHORT = #FF:DB().runs .. ":" .. DR.cur.d
+DR.cur = nil
+FF:DB().runs = runs
+GetInstanceInfo, GetNumLootItems, GetLootSlotLink, GetLootSlotInfo, GetMoney, FF.PriceOf, FF.VendorPrice, FF.Print = unpack(old, 1, 8)
+""")
+print("dungeon runs:", L("DR_RUN"), "|", L("DR_SUM"), "|", L("DR_NOTE"))
+assert L("DR_LEFT") == "2500" and L("DR_RESUMED") == "nil", (L("DR_LEFT"), L("DR_RESUMED"))
+assert L("DR_RUN") == "Stratholme:2400:3000:50300:4", L("DR_RUN")
+assert L("DR_NOTE").startswith("Stratholme run: 40 min, ") and " per hour (/ff runs)." in L("DR_NOTE"), L("DR_NOTE")
+assert L("DR_SUM") == "Scholomance:1:100000,Stratholme:1:79950", L("DR_SUM")
+assert "Stratholme: 1 run(s), 40 min on average, " in L("DR_CMD") and L("DR_SHORT") == "2:Stratholme", (L("DR_CMD"), L("DR_SHORT"))
+_dc = _sqlite3.connect(":memory:")
+_dc.executescript(_store.SCHEMA)
+_engine.set_param(_dc, "R", "chars", {"Me": {}})
+_engine.set_param(_dc, "R", "dungeon_runs", [{"d": "Stratholme", "secs": 1800, "gold": 10000, "loot": 20000},
+                                             {"d": "Stratholme", "secs": 3600, "gold": 0, "loot": 30000},
+                                             {"d": "Scholomance", "secs": 3600, "gold": 100000, "loot": 0}])
+_dr = _engine.dungeon_runs(_dc)
+assert [(r["dungeon"], r["runs"], r["per_hour"], r["secs"]) for r in _dr] == [("Scholomance", 1, 100000, 3600), ("Stratholme", 2, 40000, 2700)], _dr
 print("ALL ADDON TESTS PASSED")
