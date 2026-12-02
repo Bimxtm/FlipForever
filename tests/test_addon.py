@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6465,4 +6465,41 @@ _engine.set_param(_hc, "R", "chars", {"B": {"honor": {"hk": 5, "honor": 100, "ra
 _hr = _engine.honor_status(_hc, now=1000)
 print("honor app:", _hr)
 assert [(r["char"], r["rank"], r["pct"], r["honor"]) for r in _hr] == [("A", "Sergeant", 50, 1800), ("B", "", 10, 0)] and _hr[1]["new_week"] and not _hr[0]["new_week"], _hr
+# --- reputation turn-in finder (switch repTurnIn)
+lua.execute("""
+local RT = FlipForever.RepTurnIn
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { GetItemCount, UnitFactionGroup, FF.Reputation.Read, FF.PriceOf, FF.Print }
+local have = { [14047] = 45, [12840] = 25, [21377] = 7, [2592] = 3 }
+GetItemCount = function(id, bank) return bank and have[id] or 0 end
+UnitFactionGroup = function() return "Alliance", "Alliance" end
+FF.Reputation.Read = function() return { { f = "Stormwind", s = 8 }, { f = "Timbermaw Hold", s = 8 }, { f = "Argent Dawn", s = 5 } } end
+FF.PriceOf = function(_, id) return id == 14047 and 100 or nil end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local list = RT:Find()
+local parts = {}
+for _, e in ipairs(list) do parts[#parts + 1] = e.name .. ":" .. e.turns .. ":" .. e.rep .. ":" .. tostring(e.exalted) end
+RT_FIND = table.concat(parts, ",")
+RT_CLOTH = list[1].faction
+RT.noted = nil
+RT_NOTE = tostring(RT:BankNote())
+RT_AGAIN = tostring(RT:BankNote())
+lines = {}
+RT:Command()
+RT_CMD = table.concat(lines, " / ")
+s.repTurnIn = false
+RT.noted = nil
+RT_OFF = tostring(RT:BankNote())
+s.repTurnIn = nil
+RT.noted = nil
+GetItemCount, UnitFactionGroup, FF.Reputation.Read, FF.PriceOf, FF.Print = unpack(old, 1, 5)
+""")
+print("rep turn-ins:", L("RT_FIND"), "|", L("RT_CMD"))
+assert L("RT_FIND") == "Runecloth:2:700:false,Minion's Scourgestone:1:25:false,Deadwood Headdress Feather:1:150:true", L("RT_FIND")
+assert L("RT_CLOTH") == "Ironforge, Darnassus, Gnomeregan Exiles", L("RT_CLOTH")
+assert L("RT_NOTE") == "Reputation turn-ins you carry: Runecloth, Minion's Scourgestone (/ff turnins)." and L("RT_AGAIN") == "nil" and L("RT_OFF") == "nil", (L("RT_NOTE"), L("RT_AGAIN"))
+assert "Runecloth x45: 2 turn-in(s), 700 reputation with Ironforge, Darnassus, Gnomeregan Exiles at the cloth quartermaster in each capital (repeatable) - they would sell for " in L("RT_CMD"), L("RT_CMD")
+assert "Deadwood Headdress Feather x7: 1 turn-in(s), 150 reputation with Timbermaw Hold at Nafien at Timbermaw Hold's Felwood entrance - you are already Exalted, sell them instead." in L("RT_CMD"), L("RT_CMD")
 print("ALL ADDON TESTS PASSED")

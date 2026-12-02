@@ -828,6 +828,8 @@ local function build()
     "Remembers the raids and dungeons each character is saved to and when they reset, with a note when you get saved. /ff lockouts lists every character on this realm; the app shows them on its Dashboard.")
   feature("honorTracker", "Honor tracker: weekly honor, kills and rank progress per character", true, nil,
     "Remembers each character's honorable kills and honor this week, its PvP rank, the progress toward the next one and when the weekly reset comes, with a note on a new rank. /ff honor lists them; the app shows them on its Dashboard.")
+  feature("repTurnIn", "Reputation turn-ins: items you carry that can be turned in for reputation, and where", true, nil,
+    "Finds Scourgestones, Insignias, Timbermaw feathers and beads, Twilight texts and donation cloth in your bags and bank: the reputation they give, where to hand them in and what they would sell for. A note when you open your bank; /ff turnins lists them.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

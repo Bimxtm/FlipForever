@@ -99,5 +99,6 @@ Cooking.lua
 ProfCap.lua
 Lockouts.lua
 Honor.lua
+RepTurnIn.lua
 
 Hub.lua

@@ -658,6 +658,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.Lockouts then FF.Lockouts:Command() end
   elseif cmd == "honor" or cmd == "pvp" then
     if FF.Honor then FF.Honor:Command() end
+  elseif cmd == "turnins" or cmd == "turnin" then
+    if FF.RepTurnIn then FF.RepTurnIn:Command() end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then
