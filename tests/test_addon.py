@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6502,4 +6502,48 @@ assert L("RT_CLOTH") == "Ironforge, Darnassus, Gnomeregan Exiles", L("RT_CLOTH")
 assert L("RT_NOTE") == "Reputation turn-ins you carry: Runecloth, Minion's Scourgestone (/ff turnins)." and L("RT_AGAIN") == "nil" and L("RT_OFF") == "nil", (L("RT_NOTE"), L("RT_AGAIN"))
 assert "Runecloth x45: 2 turn-in(s), 700 reputation with Ironforge, Darnassus, Gnomeregan Exiles at the cloth quartermaster in each capital (repeatable) - they would sell for " in L("RT_CMD"), L("RT_CMD")
 assert "Deadwood Headdress Feather x7: 1 turn-in(s), 150 reputation with Timbermaw Hold at Nafien at Timbermaw Hold's Felwood entrance - you are already Exalted, sell them instead." in L("RT_CMD"), L("RT_CMD")
+# --- Darkmoon Faire helper (switch darkmoonHelper)
+lua.execute("""
+local DM = FlipForever.Darkmoon
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { GetItemCount, FF.PriceOf, FF.Print }
+local function at(m, d) return time({ year = 2026, month = m, day = d, hour = 10 }) end
+local a = DM:Schedule(at(12, 2))
+local b = DM:Schedule(at(12, 8))
+local c = DM:Schedule(at(12, 20))
+DM_A = tostring(a.up) .. ":" .. date("%d %b", a.start) .. ":" .. a.place
+DM_B = tostring(b.up) .. ":" .. date("%d %b", b.finish)
+DM_C = tostring(c.up) .. ":" .. date("%d %b %Y", c.start) .. ":" .. c.place
+local have = { [5134] = 12, [11590] = 6, [4363] = 4, [19182] = 3 }
+GetItemCount = function(id, bank) return bank and have[id] or 0 end
+FF.PriceOf = function(_, id) return ({ [5134] = 50, [11590] = 2000, [4363] = 300, [3240] = 10 })[id] end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local parts = {}
+for _, e in ipairs(DM:Carried()) do parts[#parts + 1] = e.name .. ":" .. e.turns .. ":" .. e.tickets end
+DM_CARRIED = table.concat(parts, ",")
+parts = {}
+for _, e in ipairs(DM:Cheapest(3)) do parts[#parts + 1] = e.name .. ":" .. e.per end
+DM_CHEAP = table.concat(parts, ",")
+local store = FF.Advisor:CharStore()
+store.faireNoted = nil
+DM_NOTE = tostring(DM:Note(at(12, 8)))
+DM_AGAIN = tostring(DM:Note(at(12, 8)))
+store.faireNoted = nil
+DM_CLOSED = tostring(DM:Note(at(12, 20)))
+DM:Command()
+DM_CMD = table.concat(lines, " / ")
+s.darkmoonHelper = false
+DM_OFF = tostring(DM:Note(at(12, 9)))
+s.darkmoonHelper = nil
+store.faireNoted = nil
+GetItemCount, FF.PriceOf, FF.Print = unpack(old, 1, 3)
+""")
+print("darkmoon:", L("DM_A"), "|", L("DM_C"), "|", L("DM_CHEAP"))
+assert L("DM_A") == "false:06 Dec:Mulgore, near Thunder Bluff" and L("DM_B") == "true:13 Dec" and L("DM_C") == "false:03 Jan 2027:Elwynn Forest, south of Goldshire", (L("DM_A"), L("DM_B"), L("DM_C"))
+assert L("DM_CARRIED") == "Mechanical Repair Kit:1:10,Small Furry Paw:2:2", L("DM_CARRIED")
+assert L("DM_CHEAP") == "Coarse Weightstone:100,Small Furry Paw:250,Mechanical Repair Kit:1200", L("DM_CHEAP")
+assert L("DM_NOTE") == "The Darkmoon Faire is up in Mulgore, near Thunder Bluff until 13 Dec (estimate). Your turn-ins are worth 12 ticket(s) (/ff faire)." and L("DM_AGAIN") == "nil" and L("DM_CLOSED") == "nil" and L("DM_OFF") == "nil", (L("DM_NOTE"), L("DM_AGAIN"))
+assert "Turn-ins worth 12 ticket(s); you hold 3 ticket(s) already." in L("DM_CMD") and "Cheapest tickets: Coarse Weightstone, 10 for 1 ticket(s) - " in L("DM_CMD"), L("DM_CMD")
 print("ALL ADDON TESTS PASSED")

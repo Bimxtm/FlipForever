@@ -830,6 +830,8 @@ local function build()
     "Remembers each character's honorable kills and honor this week, its PvP rank, the progress toward the next one and when the weekly reset comes, with a note on a new rank. /ff honor lists them; the app shows them on its Dashboard.")
   feature("repTurnIn", "Reputation turn-ins: items you carry that can be turned in for reputation, and where", true, nil,
     "Finds Scourgestones, Insignias, Timbermaw feathers and beads, Twilight texts and donation cloth in your bags and bank: the reputation they give, where to hand them in and what they would sell for. A note when you open your bank; /ff turnins lists them.")
+  feature("darkmoonHelper", "Darkmoon Faire: where and when the Faire is, and the tickets your turn-ins give", true, nil,
+    "Whether the Darkmoon Faire is up and where, or when it comes next (an estimate), the turn-in items you carry and the tickets they give, and the cheapest tickets from auction buys in your latest scan. A note once a day while it is up; /ff faire lists it all.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

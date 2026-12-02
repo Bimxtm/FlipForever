@@ -100,5 +100,6 @@ ProfCap.lua
 Lockouts.lua
 Honor.lua
 RepTurnIn.lua
+Darkmoon.lua
 
 Hub.lua
