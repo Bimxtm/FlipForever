@@ -101,5 +101,6 @@ Lockouts.lua
 Honor.lua
 RepTurnIn.lua
 Darkmoon.lua
+WorldBuffs.lua
 
 Hub.lua

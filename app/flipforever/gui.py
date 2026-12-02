@@ -1218,6 +1218,11 @@ class App(tk.Tk):
         frame.pack(fill="x")
         frame, self.altgap_tree = self._tree(self.altprof_frame, ("Gap", "How to fill it"), (380, 440), height=3)
         frame.pack(fill="x", pady=(6, 0))
+        # world buffs per character (switch world_buffs)
+        self.wbuff_frame = ttk.Frame(left)
+        ttk.Label(self.wbuff_frame, text="World buffs", style="H.TLabel").pack(anchor="w", pady=(12, 4))
+        frame, self.wbuff_tree = self._tree(self.wbuff_frame, ("Character", "Buff", "Time left"), (220, 320, 200), height=3)
+        frame.pack(fill="x")
         # mail with items that runs out within 3 days (switch mail_expiry)
         self.mailx_frame = ttk.Frame(left)
         ttk.Label(self.mailx_frame, text="Mail running out", style="H.TLabel").pack(anchor="w", pady=(12, 4))
@@ -1503,6 +1508,25 @@ class App(tk.Tk):
                 gaps.append(((g["gap"] + tag, g["fill"]), (g["gap"].lower(), g["fill"].lower()), None))
         self._fill(self.altprof_tree, rows)
         self._fill(self.altgap_tree, gaps or [(("No gaps: every crafter has a gatherer and an enchanter", ""), ("", ""), None)])
+
+    def _fill_world_buffs(self):
+        """World buffs on the Dashboard (switch world_buffs): what each character has and how long it lasts."""
+        self.wbuff_frame.pack_forget()
+        rows = engine.world_buffs(self.con) if getattr(self.settings, "world_buffs", True) else []
+        if not rows:
+            return
+        self.wbuff_frame.pack(fill="x")   # below the professions
+        many = len({r["realm"] for r in rows}) > 1
+        now = time.time()
+
+        def left(t):
+            s = max(0, int(t - now))
+            return f"{s // 3600} h {s % 3600 // 60} min" if s >= 3600 else f"{max(1, s // 60)} min"
+
+        self._fill(self.wbuff_tree, [
+            ((r["char"] + (f"  ({r['realm']})" if many else ""), r["name"], left(r["ends"])),
+             (r["char"].lower(), r["name"].lower(), r["ends"]), "deal" if r["ends"] - now <= 600 else None)
+            for r in rows])
 
     def _fill_mount(self):
         """Mount savings on the Dashboard (switch mount_goal): gold still needed for riding at 40."""
@@ -2079,6 +2103,8 @@ class App(tk.Tk):
             hint="Dashboard: each character's honorable kills and honor this week, PvP rank and progress to the next one")
         add("Alt professions", "alt_professions", "bool",
             hint="Dashboard: the professions of every character on a realm, which gatherer feeds which crafter, and the gaps")
+        add("World buffs", "world_buffs", "bool",
+            hint="Dashboard: the world buffs each character has and the time they have left")
         add("Profession cooldowns", "prof_cooldowns", "bool",
             hint="Dashboard: when transmutes and other cooldown crafts are ready again on each character")
         add("Aging stock", "aging_stock", "bool",
@@ -2526,6 +2552,7 @@ class App(tk.Tk):
         self._fill_lockouts()
         self._fill_honor()
         self._fill_alt_profs()
+        self._fill_world_buffs()
         self._fill_mail_expiry()
         self._fill_steps(installed, s)
         self._fill_deals()

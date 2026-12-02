@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6582,4 +6582,52 @@ assert _g == {"Alchemy (Main) has no herbalism character": "learn Herbalism on A
               "Tailoring with no enchanter to disenchant": "learn Enchanting on Alt (free slot)"}, _g
 _engine.set_param(_ac, "R", "chars", {"Main": {"level": 60, "skills": [{"name": "Herbalism", "rank": 300, "max": 300}, {"name": "Alchemy", "rank": 300, "max": 300}]}})
 assert _engine.alt_professions(_ac)[0]["gaps"] == [], _engine.alt_professions(_ac)
+# --- world buff tracker (switch worldBuffs)
+lua.execute("""
+local WB = FlipForever.WorldBuffs
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { UnitAura, GetTime, FF.Print }
+local auras = { { "Power Word: Fortitude", nil, 0, nil, 1800, 1500, nil, nil, nil, 10938 },
+                { "Rallying Cry of the Dragonslayer", nil, 0, nil, 7200, 1000 + 7000, nil, nil, nil, 22888 },
+                { "Songflower Serenade", nil, 0, nil, 3600, 1000 + 200, nil, nil, nil, nil },
+                { "Spirit of Zandalar", nil, 0, nil, 0, 0, nil, nil, nil, 24425 } }
+UnitAura = function(_, i) if auras[i] then return unpack(auras[i], 1, 10) end end
+GetTime = function() return 1000 end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local store = FF.Advisor:CharStore()
+local list = WB:Read()
+local parts = {}
+for _, e in ipairs(list) do parts[#parts + 1] = e.name .. ":" .. (e.ends - time()) end
+WB_READ = table.concat(parts, ",")
+WB.warned = nil
+WB_WARN = table.concat(WB:Check(time()) or {}, ",")
+WB_AGAIN = tostring(WB:Check(time()))
+WB_NOTE = table.concat(lines, " / ")
+FF:DB().chars["Aalt"] = { worldBuffs = { list = { { name = "Warchief's Blessing", ends = time() + 3000 }, { name = "Gone", ends = time() - 5 } } } }
+local all = WB:All()
+WB_ALL = #all .. ":" .. (all[1].char == UnitName("player") and "me" or all[1].char) .. ":" .. all[2].char .. ":" .. #all[2].list
+lines = {}
+WB:Command()
+WB_CMD = table.concat(lines, " / ")
+s.worldBuffs = false
+WB_OFF = tostring(WB:Save())
+s.worldBuffs = nil
+FF:DB().chars["Aalt"] = nil
+store.worldBuffs = nil
+WB.warned = nil
+UnitAura, GetTime, FF.Print = unpack(old, 1, 3)
+""")
+print("world buffs:", L("WB_READ"), "|", L("WB_CMD"))
+assert L("WB_READ") == "Songflower Serenade:200,Rallying Cry of the Dragonslayer:7000", L("WB_READ")
+assert L("WB_WARN") == "Songflower Serenade" and L("WB_AGAIN") == "nil" and L("WB_NOTE") == "Songflower Serenade runs out in 3 min.", (L("WB_WARN"), L("WB_NOTE"))
+assert L("WB_ALL") == "2:me:Aalt:1" and L("WB_OFF") == "nil", L("WB_ALL")
+assert "Songflower Serenade (3 min left), Rallying Cry of the Dragonslayer (1 h 56 min left)" in L("WB_CMD") and "Aalt: Warchief's Blessing (50 min left)" in L("WB_CMD"), L("WB_CMD")
+_wc = _sqlite3.connect(":memory:")
+_wc.executescript(_store.SCHEMA)
+_engine.set_param(_wc, "R", "chars", {"B": {"world_buffs": [{"name": "Songflower Serenade", "ends": 1500}]},
+                                      "A": {"world_buffs": [{"name": "Rallying Cry of the Dragonslayer", "ends": 1200}, {"name": "Gone", "ends": 900}]}})
+_wr = _engine.world_buffs(_wc, now=1000)
+assert [(r["char"], r["name"]) for r in _wr] == [("A", "Rallying Cry of the Dragonslayer"), ("B", "Songflower Serenade")], _wr
 print("ALL ADDON TESTS PASSED")

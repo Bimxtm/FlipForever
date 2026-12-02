@@ -154,6 +154,7 @@ class Settings:
     lockout_tracker: bool = True  # Dashboard: raid and dungeon lockouts per character and when they reset
     honor_tracker: bool = True    # Dashboard: weekly honor, kills and PvP rank progress per character
     alt_professions: bool = True  # Dashboard: professions of every character on a realm and the gaps between them
+    world_buffs: bool = True      # Dashboard: world buffs per character and when they end
     prof_cooldowns: bool = True  # Dashboard: profession cooldowns (transmutes...) of every character
     share_combat: bool = True     # share the combat helper's anonymous learning (share.py)
     share_warned: bool = False    # the warning about it was shown once

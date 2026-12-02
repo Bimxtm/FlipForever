@@ -137,6 +137,15 @@ def import_savedvars(con, path: Path) -> dict:
                             except (KeyError, TypeError, ValueError):
                                 continue
                         known[str(cname)]["lockouts"] = rows
+                    wb = info.get("worldBuffs")
+                    if isinstance(wb, dict):
+                        rows = []
+                        for e in _as_list(wb.get("list")):
+                            try:
+                                rows.append({"name": str(e["name"]), "ends": int(e["ends"])})
+                            except (KeyError, TypeError, ValueError):
+                                continue
+                        known[str(cname)]["world_buffs"] = rows
                     sk = info.get("skills")
                     if isinstance(sk, (dict, list)):
                         rows = []
@@ -1289,6 +1298,20 @@ def honor_status(con, now=None) -> list[dict]:
                         "hk": 0 if gone else int(e.get("hk") or 0), "honor": 0 if gone else int(e.get("honor") or 0),
                         "reset": 0 if gone else int(e.get("reset") or 0), "new_week": gone})
     out.sort(key=lambda r: (-r["rank_id"], -r["honor"], r["char"]))
+    return out
+
+
+def world_buffs(con, now=None) -> list[dict]:
+    """World buffs of every character on every realm that have not ended, as the addon last saw them:
+    realm, char, name, ends (unix time). Soonest end first."""
+    now = now or time.time()
+    out = []
+    for realm in realms(con):
+        for cname, info in get_param(con, realm, "chars", {}).items():
+            for e in (info or {}).get("world_buffs") or []:
+                if isinstance(e, dict) and int(e.get("ends") or 0) > now:
+                    out.append({"realm": realm, "char": cname, "name": e.get("name") or "?", "ends": int(e["ends"])})
+    out.sort(key=lambda r: (r["ends"], r["char"]))
     return out
 
 

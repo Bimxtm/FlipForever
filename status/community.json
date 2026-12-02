@@ -701,6 +701,66 @@
    "text": "Alt profession overview: every character's professions and the gaps between them",
    "status": "shipped",
    "version": "2.7.1-beta.19"
+  },
+  {
+   "r": "idea-20261202103720",
+   "text": "World buff tracker: the world buffs on each character and the time they have left",
+   "status": "in_progress",
+   "version": ""
+  },
+  {
+   "r": "idea-20261202103721",
+   "text": "Unknown recipe finder: recipes on the auction house you can still learn",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261202103721-2",
+   "text": "Pre-raid gear list: the best gear before raiding for your class and where it comes from",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261202103721-3",
+   "text": "Dungeon run profit tracker: gold and loot value per dungeon run",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261202103721-4",
+   "text": "Experience per hour: your leveling pace and the time to your next level",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261202103721-5",
+   "text": "Training cost planner: the gold you need for upcoming spells and profession ranks",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261202103721-6",
+   "text": "Dungeon entrance finder: the arrow points to a dungeon's entrance and meeting stone",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261202103722",
+   "text": "Enchant planner: enchants for your gear and what they cost",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261202103722-2",
+   "text": "Battleground marks tracker: marks per character and what they buy",
+   "status": "planned",
+   "version": ""
+  },
+  {
+   "r": "idea-20261202103722-3",
+   "text": "Elixir and flask timer: your active elixirs and flasks with a warning before they run out",
+   "status": "planned",
+   "version": ""
   }
  ],
  "scores": []

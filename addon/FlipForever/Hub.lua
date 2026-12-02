@@ -832,6 +832,8 @@ local function build()
     "Finds Scourgestones, Insignias, Timbermaw feathers and beads, Twilight texts and donation cloth in your bags and bank: the reputation they give, where to hand them in and what they would sell for. A note when you open your bank; /ff turnins lists them.")
   feature("darkmoonHelper", "Darkmoon Faire: where and when the Faire is, and the tickets your turn-ins give", true, nil,
     "Whether the Darkmoon Faire is up and where, or when it comes next (an estimate), the turn-in items you carry and the tickets they give, and the cheapest tickets from auction buys in your latest scan. A note once a day while it is up; /ff faire lists it all.")
+  feature("worldBuffs", "World buffs: the world buffs on each character and the time they have left", true, nil,
+    "Remembers the world buffs each character has (Rallying Cry, Warchief's Blessing, Spirit of Zandalar, Songflower, the Dire Maul tributes, Darkmoon fortunes) and when they end, with a warning 5 minutes before. /ff wbuffs lists them; the app shows them on its Dashboard.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
