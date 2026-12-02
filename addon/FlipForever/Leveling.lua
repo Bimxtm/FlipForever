@@ -67,6 +67,8 @@ function LV:Line()
   end
   local rested = tonumber(GetXPExhaustion and GetXPExhaustion()) or 0
   if rested > 0 then parts[#parts + 1] = FF:T("rested %s XP"):format(thousands(rested)) end
+  local share = FF.XpRate and FF.XpRate:Part() or ""
+  if share ~= "" then parts[#parts + 1] = share end
   return FF:T("Leveling: ") .. table.concat(parts, "  ·  ")
 end
 

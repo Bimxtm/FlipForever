@@ -105,5 +105,6 @@ WorldBuffs.lua
 RecipeFinder.lua
 PreRaid.lua
 DungeonRuns.lua
+XpRate.lua
 
 Hub.lua

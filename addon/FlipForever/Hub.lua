@@ -840,6 +840,8 @@ local function build()
     "Your class's dungeon set plus well-known neck, cloak, trinket and crafted pieces for your role, each with where it comes from and its auction price, the ones you own ticked off. /ff preraid [physical | caster | healer].")
   feature("dungeonRuns", "Dungeon runs: gold and loot value per run, and which dungeon pays best per hour", true, nil,
     "Records each dungeon run's time, the gold you looted and the value of the items you looted, with a note at the end of the run. /ff runs lists the dungeons by gold per hour; the app shows them on its Dashboard.")
+  feature("xpPerHour", "Experience per hour: your leveling pace, from quests and from kills, and what the next level takes", true, function() H:Refresh() end,
+    "Counts this session's experience from turned-in quests and from kills: /ff xp shows the experience per hour, the share from each, and how long, how many kills or how many quests the next level takes at that pace. The Overview's leveling line adds the quest share.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

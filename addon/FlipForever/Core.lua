@@ -670,6 +670,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.PreRaid then FF.PreRaid:Command(rest) end
   elseif cmd == "runs" then
     if FF.DungeonRuns then FF.DungeonRuns:Command() end
+  elseif cmd == "xp" or cmd == "exp" then
+    if FF.XpRate then FF.XpRate:Command() end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then

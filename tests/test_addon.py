@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true,dungeonRuns=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true,dungeonRuns=true,xpPerHour=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6807,4 +6807,46 @@ _engine.set_param(_dc, "R", "dungeon_runs", [{"d": "Stratholme", "secs": 1800, "
                                              {"d": "Scholomance", "secs": 3600, "gold": 100000, "loot": 0}])
 _dr = _engine.dungeon_runs(_dc)
 assert [(r["dungeon"], r["runs"], r["per_hour"], r["secs"]) for r in _dr] == [("Scholomance", 1, 100000, 3600), ("Stratholme", 2, 40000, 2700)], _dr
+
+# --- experience per hour (switch xpPerHour)
+lua.execute("""
+local XR, LV, FF = FlipForever.XpRate, FlipForever.Leveling, FlipForever
+local old = { UnitLevel, NOW, FF.Print }
+local XP, XPMAX, LVL = 1000, 10000, 20
+UnitXP = function() return XP end
+UnitXPMax = function() return XPMAX end
+UnitLevel = function() return LVL end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+NOW = 1000
+LV:Start()
+XR:Reset()
+XR_EMPTY = XR:Part()
+-- 30 minutes: two quests (1,000 XP each) and ten kills (100 each)
+NOW = 2800
+Fire("QUEST_TURNED_IN", 101, 1000, 0)
+Fire("QUEST_TURNED_IN", 102, 1000, 0)
+for i = 1, 10 do Fire("CHAT_MSG_COMBAT_XP_GAIN", "x") end
+XP = 4000
+Fire("PLAYER_XP_UPDATE")
+XR_PART = XR:Part()
+XR_LINE = LV:Line()
+XR:Command()
+XR_CMD = table.concat(lines, " / ")
+FlipForeverDB.settings.xpPerHour = false
+XR_OFF = XR:Part()
+lines = {}
+XR:Command()
+XR_OFFCMD = lines[1]
+FlipForeverDB.settings.xpPerHour = nil
+UnitLevel, NOW, FF.Print = old[1], old[2], old[3]
+UnitXP, UnitXPMax = nil, nil
+XR:Reset()
+""")
+print("xp per hour:", L("XR_CMD"))
+assert L("XR_EMPTY") == "" and L("XR_PART") == "67% from quests" and "67% from quests" in L("XR_LINE"), (L("XR_PART"), L("XR_LINE"))
+assert "Experience this session: 3,000 in 30 min - 6,000 per hour." in L("XR_CMD"), L("XR_CMD")
+assert "From quests: 2,000 (2 quest(s)); from kills and the rest: 1,000 (10 kill(s))." in L("XR_CMD"), L("XR_CMD")
+assert "Level 21: 6,000 XP to go - in 1 h 0 min at this pace, about 60 kills, about 6 quests." in L("XR_CMD"), L("XR_CMD")
+assert L("XR_OFF") == "" and "is off" in L("XR_OFFCMD"), L("XR_OFFCMD")
 print("ALL ADDON TESTS PASSED")
