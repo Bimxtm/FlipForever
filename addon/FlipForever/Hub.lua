@@ -850,6 +850,8 @@ local function build()
     "The well-known enchants that fit your equipped gear at your level, what their materials cost at your scanned prices and the most stat per gold first, with the slots that have no enchant yet. An enchanter's own reagent lists are used when known. /ff enchants lists them.")
   feature("bgMarks", "Battleground marks: the marks each character holds and what they pay for", true, nil,
     "Remembers the Warsong Gulch, Arathi Basin and Alterac Valley marks each character holds in bags and bank, the battlegrounds open at your level with their bracket, and the turn-ins of 3 marks or one of each. /ff marks lists every character on this realm.")
+  feature("elixirTimer", "Elixir and flask timer: your active elixirs, flasks and food buffs, with a warning", true, nil,
+    "The elixirs, flasks and food buffs on you with the time each has left, and a warning when one has 2 minutes left inside a dungeon or raid. /ff elixirs lists them.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

@@ -110,5 +110,6 @@ Training.lua
 Entrance.lua
 EnchantPlanner.lua
 BgMarks.lua
+Elixirs.lua
 
 Hub.lua

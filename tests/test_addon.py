@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true,dungeonRuns=true,xpPerHour=true,trainingPlanner=true,entranceFinder=true,enchantPlanner=true,bgMarks=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true,dungeonRuns=true,xpPerHour=true,trainingPlanner=true,entranceFinder=true,enchantPlanner=true,bgMarks=true,elixirTimer=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -7019,4 +7019,42 @@ assert L("BM_BR") == "|Warsong Gulch 40-49,Arathi Basin 40-49|Warsong Gulch 50-5
 assert L("BM_CMD").startswith("Your battlegrounds: Warsong Gulch 40-49, Arathi Basin 40-49. /   Marker (45): Warsong 7, Arathi 3, Alterac 0 - turn-ins of 3: 2 Warsong Gulch, 1 Arathi Basin / "), L("BM_CMD")
 assert "Alt (60): Warsong 1, Arathi 2, Alterac 4 - turn-ins of 3: 1 Alterac Valley; 1 set(s) of one of each" in L("BM_CMD") and "Empty" not in L("BM_CMD"), L("BM_CMD")
 assert "is off" in L("BM_OFF"), L("BM_OFF")
+
+# --- elixir and flask timer (switch elixirTimer)
+lua.execute("""
+local EL, FF = FlipForever.Elixirs, FlipForever
+local old = { UnitAura, GetTime, IsInInstance, FF.Print }
+local T = 1000
+GetTime = function() return T end
+local auras = { { "Power Word: Fortitude", 1800 }, { "Flask of the Titans", 7000 }, { "Elixir of the Mongoose", 100 },
+                { "Well Fed", 900 }, { "Health II", 3000 }, { "Shadowform", 0 } }
+UnitAura = function(_, i) local a = auras[i]; if not a then return nil end; return a[1], nil, nil, nil, 0, a[2] > 0 and (T + a[2]) or 0 end
+local inst = false
+IsInInstance = function() return inst, inst and "raid" or "none" end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local parts = {}
+for _, e in ipairs(EL:Read()) do parts[#parts + 1] = e.name .. ":" .. e.kind .. ":" .. e.left end
+EL_READ = table.concat(parts, ",")
+EL.warned = nil
+EL_OUTSIDE = tostring(EL:Check())
+inst = true
+EL_IN = table.concat(EL:Check() or {}, ",")
+EL_AGAIN = tostring(EL:Check())
+EL_NOTE = lines[1]
+lines = {}
+EL:Command()
+EL_CMD = lines[1]
+auras = {}
+lines = {}
+EL:Command()
+EL_NONE = lines[1]
+UnitAura, GetTime, IsInInstance, FF.Print = unpack(old, 1, 4)
+""")
+print("elixirs:", L("EL_CMD"))
+assert L("EL_READ") == "Elixir of the Mongoose:elixir:100,Well Fed:food:900,Health II:elixir:3000,Flask of the Titans:flask:7000", L("EL_READ")
+assert L("EL_OUTSIDE") == "nil" and L("EL_IN") == "Elixir of the Mongoose" and L("EL_AGAIN") == "nil", (L("EL_OUTSIDE"), L("EL_IN"), L("EL_AGAIN"))
+assert L("EL_NOTE") == "Elixir of the Mongoose runs out in 1 min - time to drink or eat again.", L("EL_NOTE")
+assert L("EL_CMD").startswith("Active: Elixir of the Mongoose (elixir, 1 min left), Well Fed (food, 15 min left)") and "Flask of the Titans (flask, 1 h 56 min left)" in L("EL_CMD"), L("EL_CMD")
+assert L("EL_NONE") == "No elixir, flask or food buff on you.", L("EL_NONE")
 print("ALL ADDON TESTS PASSED")

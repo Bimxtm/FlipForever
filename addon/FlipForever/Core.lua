@@ -680,6 +680,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.EnchantPlanner then FF.EnchantPlanner:Command() end
   elseif cmd == "marks" or cmd == "bgmarks" then
     if FF.BgMarks then FF.BgMarks:Command() end
+  elseif cmd == "elixirs" or cmd == "flasks" or cmd == "elixir" then
+    if FF.Elixirs then FF.Elixirs:Command() end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then
