@@ -151,6 +151,7 @@ class Settings:
     hearth_tracker: bool = True   # Dashboard: where each character's hearthstone is set and when it is ready
     mount_goal: bool = True       # Dashboard: gold each character still needs for riding and the first mount
     key_tracker: bool = True      # Dashboard: dungeon keys and attunements per character, and the missing ones
+    lockout_tracker: bool = True  # Dashboard: raid and dungeon lockouts per character and when they reset
     prof_cooldowns: bool = True  # Dashboard: profession cooldowns (transmutes...) of every character
     share_combat: bool = True     # share the combat helper's anonymous learning (share.py)
     share_warned: bool = False    # the warning about it was shown once

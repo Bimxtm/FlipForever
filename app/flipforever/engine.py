@@ -127,6 +127,16 @@ def import_savedvars(con, path: Path) -> dict:
                     if isinstance(ks, dict):
                         known[str(cname)]["keys"] = {"have": [str(x) for x in _as_list(ks.get("have"))],
                                                      "miss": [str(x) for x in _as_list(ks.get("miss"))]}
+                    lo = info.get("lockouts")
+                    if isinstance(lo, dict):
+                        rows = []
+                        for e in _as_list(lo.get("list")):
+                            try:
+                                rows.append({"name": str(e["name"]), "reset": int(e["reset"]),
+                                             "done": int(e.get("done") or 0), "total": int(e.get("total") or 0)})
+                            except (KeyError, TypeError, ValueError):
+                                continue
+                        known[str(cname)]["lockouts"] = rows
                     mg = info.get("mount")
                     known[str(cname)].pop("mount", None)   # gone once the character rides
                     if isinstance(mg, dict) and mg.get("cost"):
@@ -1225,6 +1235,21 @@ def key_status(con) -> list[dict]:
                 out.append({"realm": realm, "char": cname, "have": list(e.get("have") or []),
                             "miss": list(e.get("miss") or [])})
     out.sort(key=lambda r: (r["realm"], r["char"]))
+    return out
+
+
+def lockouts(con, now=None) -> list[dict]:
+    """Raid and dungeon lockouts of every character on every realm that have not reset yet, as the addon
+    last saw them: realm, char, name, reset (unix time), done, total (bosses). Soonest reset first."""
+    now = now or time.time()
+    out = []
+    for realm in realms(con):
+        for cname, info in get_param(con, realm, "chars", {}).items():
+            for e in (info or {}).get("lockouts") or []:
+                if isinstance(e, dict) and int(e.get("reset") or 0) > now:
+                    out.append({"realm": realm, "char": cname, "name": e.get("name") or "?", "reset": int(e["reset"]),
+                                "done": int(e.get("done") or 0), "total": int(e.get("total") or 0)})
+    out.sort(key=lambda r: (r["reset"], r["char"]))
     return out
 
 

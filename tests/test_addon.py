@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6368,4 +6368,52 @@ assert L("PC_REC") == "true" and L("PC_CAPPED") == "Tailoring:Expert:20,Cooking:
 assert L("PC_FIRST") == 2 and L("PC_AGAIN") == "nil" and L("PC_OFF") == "nil", (L("PC_FIRST"), L("PC_AGAIN"))
 assert "Tailoring 150/150: train Expert (up to 225) from level 20 - nearest trainer you met: Near Tailor, Stormwind City (40, 40)." in L("PC_LINES"), L("PC_LINES")
 assert "Cooking 225/225: train Artisan (up to 300) from level 35 - from Dirge Quikcleave's quest in Gadgetzan." in L("PC_LINES") and "Gadgetzan. (/ff" not in L("PC_LINES") and L("PC_ARROW") == "Near Tailor@1453", (L("PC_LINES"), L("PC_ARROW"))
+# --- lockout tracker (switch lockoutTracker)
+lua.execute("""
+local LO = FlipForever.Lockouts
+local FF = FlipForever
+local s = FlipForeverDB.settings
+local old = { GetNumSavedInstances, GetSavedInstanceInfo, RequestRaidInfo, FF.Print }
+local inst = { { "Molten Core", 111, 3 * 86400 + 5 * 3600, 1, true, false, 0, true, 40, "Normal", 10, 4 } }
+GetNumSavedInstances = function() return #inst end
+GetSavedInstanceInfo = function(i) return unpack(inst[i], 1, 12) end
+RequestRaidInfo = function() end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local store = FF.Advisor:CharStore()
+store.lockouts = nil
+LO_FIRST = tostring(LO:Save())
+inst[2] = { "Zul'Gurub", 222, 2 * 3600 + 600, 1, true, false, 0, true, 20, "Normal", 10, 1 }
+inst[3] = { "Old Raid", 333, 100, 1, false, false, 0, true, 20, "Normal", 0, 0 }
+LO_NEW = table.concat(LO:Save() or {}, ",")
+LO_NOTE = table.concat(lines, " / ")
+LO_ORDER = store.lockouts.list[1].name .. "," .. store.lockouts.list[2].name .. "," .. #store.lockouts.list
+local chars = FF:DB().chars
+chars["Aalt"] = { lockouts = { list = { { name = "Onyxia's Lair", reset = time() + 4 * 86400, done = 1, total = 1 },
+                                        { name = "Gone", reset = time() - 10 } } } }
+local all = LO:All()
+LO_ALL = #all .. ":" .. (all[1].char == UnitName("player") and "me" or all[1].char) .. ":" .. all[2].char .. ":" .. #all[2].list
+lines = {}
+LO:Command()
+LO_CMD = table.concat(lines, " / ")
+s.lockoutTracker = false
+LO_OFF = tostring(LO:Save())
+s.lockoutTracker = nil
+chars["Aalt"] = nil
+store.lockouts = nil
+GetNumSavedInstances, GetSavedInstanceInfo, RequestRaidInfo, FF.Print = unpack(old, 1, 4)
+""")
+print("lockouts:", L("LO_NEW"), "|", L("LO_CMD"))
+assert L("LO_FIRST") == "nil" and L("LO_NEW") == "Zul'Gurub" and L("LO_ORDER") == "Zul'Gurub,Molten Core,2", (L("LO_FIRST"), L("LO_NEW"), L("LO_ORDER"))
+assert L("LO_NOTE").startswith("Saved to Zul'Gurub - it resets in 2 h ") and L("LO_NOTE").endswith(" min (/ff lockouts)."), L("LO_NOTE")
+assert L("LO_ALL") == "2:me:Aalt:1" and L("LO_OFF") == "nil", L("LO_ALL")
+assert "Zul'Gurub (1/10 bosses): resets in 2 h" in L("LO_CMD") and "Molten Core (4/10 bosses): resets in 3 d 5 h" in L("LO_CMD") and "Aalt: Onyxia's Lair (1/1 bosses): resets in " in L("LO_CMD"), L("LO_CMD")
+_lc = _sqlite3.connect(":memory:")
+_lc.executescript(_store.SCHEMA)
+_engine.set_param(_lc, "R", "chars", {"B": {"lockouts": [{"name": "Molten Core", "reset": 2000, "done": 4, "total": 10}]},
+                                      "A": {"lockouts": [{"name": "Zul'Gurub", "reset": 1500, "done": 0, "total": 10},
+                                                         {"name": "Gone", "reset": 900}]}, "C": {}})
+_lr = _engine.lockouts(_lc, now=1000)
+print("lockouts app:", _lr)
+assert [(r["char"], r["name"]) for r in _lr] == [("A", "Zul'Gurub"), ("B", "Molten Core")] and _lr[1]["done"] == 4, _lr
 print("ALL ADDON TESTS PASSED")

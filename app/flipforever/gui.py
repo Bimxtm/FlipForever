@@ -1200,6 +1200,11 @@ class App(tk.Tk):
         ttk.Label(self.keys_frame, text="Keys and attunements", style="H.TLabel").pack(anchor="w", pady=(12, 4))
         frame, self.keys_tree = self._tree(self.keys_frame, ("Character", "Has", "Still missing"), (220, 300, 300), height=3)
         frame.pack(fill="x")
+        # raid and dungeon lockouts per character (switch lockout_tracker)
+        self.lockout_frame = ttk.Frame(left)
+        ttk.Label(self.lockout_frame, text="Instance lockouts", style="H.TLabel").pack(anchor="w", pady=(12, 4))
+        frame, self.lockout_tree = self._tree(self.lockout_frame, ("Character", "Instance", "Bosses", "Resets"), (220, 260, 90, 250), height=3)
+        frame.pack(fill="x")
         # mail with items that runs out within 3 days (switch mail_expiry)
         self.mailx_frame = ttk.Frame(left)
         ttk.Label(self.mailx_frame, text="Mail running out", style="H.TLabel").pack(anchor="w", pady=(12, 4))
@@ -1420,6 +1425,28 @@ class App(tk.Tk):
         self._fill(self.keys_tree, [
             ((r["char"] + (f"  ({r['realm']})" if many else ""), ", ".join(r["have"]) or "-", ", ".join(r["miss"]) or "-"),
              (r["char"].lower(), len(r["have"]), len(r["miss"])), None)
+            for r in rows])
+
+    def _fill_lockouts(self):
+        """Instance lockouts on the Dashboard (switch lockout_tracker): what each character is saved to and when it resets."""
+        self.lockout_frame.pack_forget()
+        rows = engine.lockouts(self.con) if getattr(self.settings, "lockout_tracker", True) else []
+        if not rows:
+            return
+        self.lockout_frame.pack(fill="x")   # below the keys
+        many = len({r["realm"] for r in rows}) > 1
+        now = time.time()
+
+        def left(t):
+            s = max(0, int(t - now))
+            if s >= 86400:
+                return f"in {s // 86400} d {s % 86400 // 3600} h"
+            return f"in {s // 3600} h {s % 3600 // 60} min"
+
+        self._fill(self.lockout_tree, [
+            ((r["char"] + (f"  ({r['realm']})" if many else ""), r["name"],
+              f"{r['done']}/{r['total']}" if r["total"] else "-", left(r["reset"])),
+             (r["char"].lower(), r["name"].lower(), r["done"], r["reset"]), None)
             for r in rows])
 
     def _fill_mount(self):
@@ -1991,6 +2018,8 @@ class App(tk.Tk):
             hint="Dashboard: the gold each character still needs for riding and the first mount at level 40")
         add("Keys and attunements", "key_tracker", "bool",
             hint="Dashboard: the dungeon keys and attunements each character has and the ones still missing near its level")
+        add("Instance lockouts", "lockout_tracker", "bool",
+            hint="Dashboard: the raids and dungeons each character is saved to and when they reset")
         add("Profession cooldowns", "prof_cooldowns", "bool",
             hint="Dashboard: when transmutes and other cooldown crafts are ready again on each character")
         add("Aging stock", "aging_stock", "bool",
@@ -2435,6 +2464,7 @@ class App(tk.Tk):
         self._fill_hearth()
         self._fill_mount()
         self._fill_keys()
+        self._fill_lockouts()
         self._fill_mail_expiry()
         self._fill_steps(installed, s)
         self._fill_deals()
