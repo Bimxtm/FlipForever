@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true,dungeonRuns=true,xpPerHour=true,trainingPlanner=true,entranceFinder=true,enchantPlanner=true,bgMarks=true,elixirTimer=true,skillUpPlanner=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true,dungeonRuns=true,xpPerHour=true,trainingPlanner=true,entranceFinder=true,enchantPlanner=true,bgMarks=true,elixirTimer=true,skillUpPlanner=true,talentResetCost=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -7099,4 +7099,46 @@ assert L("SU_ALL").startswith("Alchemy 75/75: at the cap of this rank") and "Tai
 assert "Silk Headband (learn at the trainer): " in L("SU_ALL") and "Mystery" not in L("SU_ALL") and "Cooking" not in L("SU_ALL"), L("SU_ALL")
 assert L("SU_TAIL").startswith("Tailoring 130/150") and "Alchemy" not in L("SU_TAIL"), L("SU_TAIL")
 assert "Open your crafting profession's window once" in L("SU_NONE"), L("SU_NONE")
+
+# --- talent reset cost tracker (switch talentResetCost)
+lua.execute("""
+local RS, FF = FlipForever.Respec, FlipForever
+local old = { UnitName, UnitCharacterPoints, FF.Print }
+local pts = 0
+UnitName = function() return "Resetter" end
+UnitCharacterPoints = function() return pts end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local db = FF:DB()
+db.chars = db.chars or {}
+local keep = { db.chars.Resetter, db.chars.OldAlt }
+db.chars.Resetter = nil
+db.chars.OldAlt = { respec = { price = 300000, t = time() - 65 * 86400 } }
+RS_AFTER = RS:After(10000) .. ":" .. RS:After(50000) .. ":" .. RS:After(500000)
+RS_DECAY = RS:Decay(200000, 0, 65 * 86400) .. ":" .. RS:Decay(150000, 0, 100 * 86400) .. ":" .. RS:Decay(50000, 0, 400 * 86400)
+RS:Dialog(150000)
+RS_NOTE = lines[1]
+RS_SEEN = db.chars.Resetter.respec.price
+pts = 1
+RS_SMALL = tostring((RS:PointsChanged()))
+pts = 40
+RS_DONE = tostring((RS:PointsChanged()))
+RS_REC = db.chars.Resetter.respec.price .. ":" .. db.chars.Resetter.respec.paid
+lines = {}
+RS:Command()
+RS_CMD = table.concat(lines, " / ")
+FlipForeverDB.settings.talentResetCost = false
+lines = {}
+RS:Command()
+RS_OFF = lines[1]
+FlipForeverDB.settings.talentResetCost = nil
+db.chars.Resetter, db.chars.OldAlt = keep[1], keep[2]
+UnitName, UnitCharacterPoints, FF.Print = old[1], old[2], old[3]
+""")
+print("respec:", L("RS_CMD"))
+assert L("RS_AFTER") == "50000:100000:500000" and L("RS_DECAY") == "100000:100000:50000", (L("RS_AFTER"), L("RS_DECAY"))
+assert L("RS_NOTE").startswith("This talent reset costs ") and L("RS_SEEN") == 150000, (L("RS_NOTE"), L("RS_SEEN"))
+assert L("RS_SMALL") == "nil" and L("RS_DONE") == "true" and L("RS_REC") == "200000:150000", (L("RS_SMALL"), L("RS_DONE"), L("RS_REC"))
+assert L("RS_CMD").startswith("  Resetter: about ") and "(last reset today)" in L("RS_CMD") and "OldAlt: about " in L("RS_CMD"), L("RS_CMD")
+assert "is off" in L("RS_OFF"), L("RS_OFF")
 print("ALL ADDON TESTS PASSED")

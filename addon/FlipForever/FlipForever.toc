@@ -112,5 +112,6 @@ EnchantPlanner.lua
 BgMarks.lua
 Elixirs.lua
 SkillUp.lua
+Respec.lua
 
 Hub.lua

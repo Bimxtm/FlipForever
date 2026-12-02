@@ -684,6 +684,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.Elixirs then FF.Elixirs:Command() end
   elseif cmd == "skillup" or cmd == "skillups" then
     if FF.SkillUp then FF.SkillUp:Command(rest) end
+  elseif cmd == "respec" then
+    if FF.Respec then FF.Respec:Command() end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then
