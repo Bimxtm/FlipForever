@@ -1229,6 +1229,12 @@ class App(tk.Tk):
         frame, self.runs_tree = self._tree(self.runs_frame, ("Dungeon", "Runs", "Average time", "Per run", "Per hour"),
                                            (260, 60, 110, 140, 140), height=3)
         frame.pack(fill="x")
+        # gold in and out this week per character (switch money_breakdown)
+        self.money_frame = ttk.Frame(left)
+        ttk.Label(self.money_frame, text="Gold this week", style="H.TLabel").pack(anchor="w", pady=(12, 4))
+        frame, self.money_tree = self._tree(self.money_frame, ("Character", "In", "Out", "Net", "Most from", "Most to"),
+                                            (200, 110, 110, 110, 140, 140), height=3)
+        frame.pack(fill="x")
         # mail with items that runs out within 3 days (switch mail_expiry)
         self.mailx_frame = ttk.Frame(left)
         ttk.Label(self.mailx_frame, text="Mail running out", style="H.TLabel").pack(anchor="w", pady=(12, 4))
@@ -1546,6 +1552,21 @@ class App(tk.Tk):
             ((r["dungeon"] + (f"  ({r['realm']})" if many else ""), r["runs"], f"{r['secs'] // 60} min",
               money(r["total"], True), money(r["per_hour"], True)),
              (r["dungeon"].lower(), r["runs"], r["secs"], r["total"], r["per_hour"]), None)
+            for r in rows])
+
+    def _fill_money(self):
+        """Gold in and out this week on the Dashboard (switch money_breakdown), per character."""
+        self.money_frame.pack_forget()
+        rows = engine.money_breakdown(self.con) if getattr(self.settings, "money_breakdown", True) else []
+        if not rows:
+            return
+        self.money_frame.pack(fill="x")   # below the dungeon runs
+        many = len({r["realm"] for r in rows}) > 1
+        self._fill(self.money_tree, [
+            ((r["char"] + (f"  ({r['realm']})" if many else ""), money(r["income"], True), money(r["spending"], True),
+              ("+" if r["net"] >= 0 else "-") + money(abs(r["net"]), True), r["top_in"], r["top_out"]),
+             (r["char"].lower(), r["income"], r["spending"], r["net"], r["top_in"], r["top_out"]),
+             "deal" if r["net"] > 0 else None)
             for r in rows])
 
     def _fill_mount(self):
@@ -2127,6 +2148,8 @@ class App(tk.Tk):
             hint="Dashboard: the world buffs each character has and the time they have left")
         add("Dungeon runs", "dungeon_runs", "bool",
             hint="Dashboard: each dungeon's runs with the gold and item value looted, per run and per hour")
+        add("Gold this week", "money_breakdown", "bool",
+            hint="Dashboard: each character's gold in and out this week and where most of it came from and went")
         add("Profession cooldowns", "prof_cooldowns", "bool",
             hint="Dashboard: when transmutes and other cooldown crafts are ready again on each character")
         add("Aging stock", "aging_stock", "bool",
@@ -2576,6 +2599,7 @@ class App(tk.Tk):
         self._fill_alt_profs()
         self._fill_world_buffs()
         self._fill_runs()
+        self._fill_money()
         self._fill_mail_expiry()
         self._fill_steps(installed, s)
         self._fill_deals()

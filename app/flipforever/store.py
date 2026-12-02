@@ -156,6 +156,7 @@ class Settings:
     alt_professions: bool = True  # Dashboard: professions of every character on a realm and the gaps between them
     world_buffs: bool = True      # Dashboard: world buffs per character and when they end
     dungeon_runs: bool = True     # Dashboard: dungeon runs, gold and loot value per hour
+    money_breakdown: bool = True  # Dashboard: gold in and out this week per character
     prof_cooldowns: bool = True  # Dashboard: profession cooldowns (transmutes...) of every character
     share_combat: bool = True     # share the combat helper's anonymous learning (share.py)
     share_warned: bool = False    # the warning about it was shown once

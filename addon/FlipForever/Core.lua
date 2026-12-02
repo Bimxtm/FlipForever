@@ -686,6 +686,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.SkillUp then FF.SkillUp:Command(rest) end
   elseif cmd == "respec" then
     if FF.Respec then FF.Respec:Command() end
+  elseif cmd == "money" or cmd == "income" then
+    if FF.MoneyLog then FF.MoneyLog:Command(rest) end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then

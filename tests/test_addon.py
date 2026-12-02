@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true,dungeonRuns=true,xpPerHour=true,trainingPlanner=true,entranceFinder=true,enchantPlanner=true,bgMarks=true,elixirTimer=true,skillUpPlanner=true,talentResetCost=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true,dungeonRuns=true,xpPerHour=true,trainingPlanner=true,entranceFinder=true,enchantPlanner=true,bgMarks=true,elixirTimer=true,skillUpPlanner=true,talentResetCost=true,moneyBreakdown=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -7141,4 +7141,60 @@ assert L("RS_NOTE").startswith("This talent reset costs ") and L("RS_SEEN") == 1
 assert L("RS_SMALL") == "nil" and L("RS_DONE") == "true" and L("RS_REC") == "200000:150000", (L("RS_SMALL"), L("RS_DONE"), L("RS_REC"))
 assert L("RS_CMD").startswith("  Resetter: about ") and "(last reset today)" in L("RS_CMD") and "OldAlt: about " in L("RS_CMD"), L("RS_CMD")
 assert "is off" in L("RS_OFF"), L("RS_OFF")
+
+# --- income and spending breakdown (switch moneyBreakdown)
+lua.execute("""
+local ML, FF = FlipForever.MoneyLog, FlipForever
+local old = { UnitName, GetMoney, FF.Print }
+UnitName = function() return "Spender" end
+local gold = 100000
+GetMoney = function() return gold end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local db = FF:DB()
+db.chars = db.chars or {}
+local keep = db.chars.Spender
+db.chars.Spender = nil
+local wed = os.time({ year = 2026, month = 12, day = 2, hour = 12 })
+local sun = os.time({ year = 2026, month = 12, day = 6, hour = 12 })
+local mon = os.time({ year = 2026, month = 12, day = 7, hour = 12 })
+ML_WEEK = ML:WeekKey(wed) .. "," .. ML:WeekKey(sun) .. "," .. ML:WeekKey(mon)
+ML.last, ML.ctx, ML.repairAt = gold, nil, nil
+ML:Set("auction"); gold = 90000; ML:MoneyChanged()
+ML:Set("mail"); gold = 150000; ML:MoneyChanged(); ML:Clear("mail")
+ML:Set("vendor"); ML.repairAt = time(); gold = 140000; ML:MoneyChanged()
+gold = 145000; ML:MoneyChanged(); ML:Clear("vendor")
+gold = 146000; ML:MoneyChanged()
+local cur = db.chars.Spender.money.cur
+ML_CUR = cur.auction.o .. ":" .. cur.mail.i .. ":" .. cur.repair.o .. ":" .. cur.vendor.i .. ":" .. cur.other.i
+local s = ML:Sum(cur)
+ML_SUM = s.tin .. ":" .. s.tout .. ":" .. s.rows[1].cat
+ML:Command("")
+ML_CMD = table.concat(lines, " / ")
+db.chars.Spender.money.week = "2000-01-03"
+ML:Rec()
+ML_ROLL = tostring(db.chars.Spender.money.last.mail.i) .. ":" .. tostring(next(db.chars.Spender.money.cur))
+lines = {}
+ML:Command("last")
+ML_LAST = lines[1]
+FlipForeverDB.settings.moneyBreakdown = false
+lines = {}
+ML:Command("")
+ML_OFF = lines[1]
+FlipForeverDB.settings.moneyBreakdown = nil
+db.chars.Spender = keep
+UnitName, GetMoney, FF.Print = old[1], old[2], old[3]
+""")
+print("money:", L("ML_CMD"))
+assert L("ML_WEEK") == "2026-11-30,2026-11-30,2026-12-07", L("ML_WEEK")
+assert L("ML_CUR") == "10000:60000:10000:5000:1000" and L("ML_SUM") == "66000:20000:mail", (L("ML_CUR"), L("ML_SUM"))
+assert L("ML_CMD").startswith("Gold this week: ") and "  Mail: " in L("ML_CMD") and "  Repairs: " in L("ML_CMD"), L("ML_CMD")
+assert L("ML_ROLL") == "60000:nil" and L("ML_LAST").startswith("Gold last week: "), (L("ML_ROLL"), L("ML_LAST"))
+assert "is off" in L("ML_OFF"), L("ML_OFF")
+_mc = _sqlite3.connect(":memory:")
+_mc.executescript(_store.SCHEMA)
+_engine.set_param(_mc, "R", "chars", {"Spender": {"money": {"week": "2026-11-30", "cur": {"mail": [60000, 0], "repair": [0, 10000], "auction": [0, 20000]}}},
+                                     "Quiet": {"money": {"week": "2026-11-30", "cur": {}}}, "Other": {}})
+_mb = _engine.money_breakdown(_mc)
+assert [(r["char"], r["income"], r["spending"], r["net"], r["top_in"], r["top_out"]) for r in _mb] == [("Spender", 60000, 30000, 30000, "Mail", "Auction house")], _mb
 print("ALL ADDON TESTS PASSED")

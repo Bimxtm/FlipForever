@@ -155,6 +155,22 @@ def import_savedvars(con, path: Path) -> dict:
                             except (KeyError, TypeError, ValueError):
                                 continue
                         known[str(cname)]["world_buffs"] = rows
+                    mo = info.get("money")
+                    if isinstance(mo, dict):
+                        weeks = {}
+                        for key in ("cur", "last"):
+                            tbl = mo.get(key)
+                            if isinstance(tbl, dict):
+                                cats = {}
+                                for cat, e in tbl.items():
+                                    if isinstance(e, dict):
+                                        try:
+                                            cats[str(cat)] = [int(e.get("i") or 0), int(e.get("o") or 0)]
+                                        except (TypeError, ValueError):
+                                            continue
+                                weeks[key] = cats
+                        weeks["week"] = str(mo.get("week") or "")
+                        known[str(cname)]["money"] = weeks
                     sk = info.get("skills")
                     if isinstance(sk, (dict, list)):
                         rows = []
@@ -1321,6 +1337,34 @@ def world_buffs(con, now=None) -> list[dict]:
                 if isinstance(e, dict) and int(e.get("ends") or 0) > now:
                     out.append({"realm": realm, "char": cname, "name": e.get("name") or "?", "ends": int(e["ends"])})
     out.sort(key=lambda r: (r["ends"], r["char"]))
+    return out
+
+
+MONEY_LABELS = {"auction": "Auction house", "mail": "Mail", "vendor": "Vendors", "repair": "Repairs",
+                "training": "Training", "flight": "Flights", "quest": "Quests", "loot": "Loot", "other": "Other"}
+
+
+def money_breakdown(con) -> list[dict]:
+    """This week's gold in and out per character, as the addon recorded it: realm, char, week (Monday),
+    income, spending, net (copper), top_in and top_out (category labels, "" when none). Biggest net first."""
+    out = []
+    for realm in realms(con):
+        for cname, info in get_param(con, realm, "chars", {}).items():
+            mo = (info or {}).get("money")
+            if not isinstance(mo, dict) or not mo.get("cur"):
+                continue
+            cats = mo["cur"]
+            tin = sum(v[0] for v in cats.values())
+            tout = sum(v[1] for v in cats.values())
+            if not tin and not tout:
+                continue
+            best_in = max(cats.items(), key=lambda kv: kv[1][0])
+            best_out = max(cats.items(), key=lambda kv: kv[1][1])
+            out.append({"realm": realm, "char": cname, "week": mo.get("week") or "", "income": tin, "spending": tout,
+                        "net": tin - tout,
+                        "top_in": MONEY_LABELS.get(best_in[0], best_in[0]) if best_in[1][0] else "",
+                        "top_out": MONEY_LABELS.get(best_out[0], best_out[0]) if best_out[1][1] else ""})
+    out.sort(key=lambda r: (-r["net"], r["char"]))
     return out
 
 

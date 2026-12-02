@@ -113,5 +113,6 @@ BgMarks.lua
 Elixirs.lua
 SkillUp.lua
 Respec.lua
+MoneyLog.lua
 
 Hub.lua

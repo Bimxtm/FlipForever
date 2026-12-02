@@ -856,6 +856,8 @@ local function build()
     "For each crafting profession you have opened: the points left to the rank's cap, an estimate of what reaching it costs at your scanned prices (materials minus what the crafts sell back for), and the cheapest recipes with the crafts for the next 10 points. /ff skillup [profession].")
   feature("talentResetCost", "Talent reset cost: what a reset costs each character and when it gets cheaper", true, nil,
     "Saves the price from a class trainer's reset dialog and notices when a reset goes through, then estimates each character's price now (it drops 5g a month, down to 10g). A note in the dialog names this price and the next; /ff respec lists every character.")
+  feature("moneyBreakdown", "Income and spending: where your gold came from and went this week", true, nil,
+    "Puts every change in your gold under what was open: auction house, mail, vendors, repairs, training, flights, quests or loot. Totals per character for this week and last; /ff money [last] lists them and the app shows them on its Dashboard.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
