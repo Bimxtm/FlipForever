@@ -846,6 +846,8 @@ local function build()
     "Reads the cost and level of every spell your class trainer still has for you (an estimate until you open one) and adds the Journeyman, Expert and Artisan ranks of your professions. A note at a level-up when your gold falls short; /ff training [levels] lists the next levels.")
   feature("entranceFinder", "Dungeon entrances: the arrow points to a dungeon's entrance, with the way in", true, nil,
     "/ff entrance <dungeon> (a name like Deadmines or a short one like wc, sm, brd) points the arrow at the entrance and says how to get there, with a short path for the hard-to-find ones. /ff entrance alone lists the dungeons for your level.")
+  feature("enchantPlanner", "Enchant planner: enchants for your gear and what their materials cost", true, nil,
+    "The well-known enchants that fit your equipped gear at your level, what their materials cost at your scanned prices and the most stat per gold first, with the slots that have no enchant yet. An enchanter's own reagent lists are used when known. /ff enchants lists them.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

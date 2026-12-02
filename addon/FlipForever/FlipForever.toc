@@ -108,5 +108,6 @@ DungeonRuns.lua
 XpRate.lua
 Training.lua
 Entrance.lua
+EnchantPlanner.lua
 
 Hub.lua

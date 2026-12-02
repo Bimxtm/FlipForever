@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true,dungeonRuns=true,xpPerHour=true,trainingPlanner=true,entranceFinder=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true,dungeonRuns=true,xpPerHour=true,trainingPlanner=true,entranceFinder=true,enchantPlanner=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6942,4 +6942,43 @@ assert L("EN_FIND") == "Wailing Caverns,The Deadmines,Blackrock Depths,Scarlet M
 assert L("EN_CMD").startswith("Wailing Caverns (levels 17-24): The Barrens, 46, 36. ") and L("EN_TARGET") == "1413:0.46:0.36:Wailing Caverns", (L("EN_CMD"), L("EN_TARGET"))
 assert "Wailing Caverns (17-24)" in L("EN_LIST") and "Shadowfang Keep (20-26)" in L("EN_LIST") and "Ragefire" not in L("EN_LIST"), L("EN_LIST")
 assert "No dungeon found for 'nowhere'" in L("EN_NONE") and L("EN_BAD") == "" and "is off" in L("EN_OFF"), (L("EN_NONE"), L("EN_BAD"), L("EN_OFF"))
+
+# --- enchant planner (switch enchantPlanner)
+lua.execute("""
+local EP, FF = FlipForever.EnchantPlanner, FlipForever
+local old = { UnitLevel, GetInventoryItemLink, GetItemInfo, FF.PriceOf, FF.Print, FF.Professions.Store }
+UnitLevel = function() return 55 end
+local gear = { [9] = "|Hitem:100:0:0:0|h[Bracers]|h", [5] = "|Hitem:101:1891:0:0|h[Robe]|h", [16] = "|Hitem:102:0:0:0|h[Axe]|h" }
+GetInventoryItemLink = function(_, slot) return gear[slot] end
+GetItemInfo = function(link) if link:find("item:102:") then return "Axe", link, 3, 50, 50, "Weapon", "Axe", 1, "INVTYPE_2HWEAPON" end return "x", link, 2, 50, 50, "Armor", "Cloth", 1, "INVTYPE_WRIST" end
+local prices = { [11137] = 1000, [11176] = 2000, [11175] = 5000, [16204] = 3000, [7080] = 10000, [11178] = 20000, [14343] = 30000,
+  [14344] = 50000, [16203] = 40000, [11083] = 500, [11084] = 2000, [11139] = 3000 }
+FF.PriceOf = function(_, id) return prices[id] end
+FF.Professions.Store = function() return { Enchanting = { recipes = { { name = "Enchant Bracer - Strength", mats = { { 11137, 3 } } } } } } end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local plan = EP:Plan()
+local parts = {}
+for i = 1, 4 do parts[#parts + 1] = plan[i].name .. ":" .. tostring(plan[i].perPoint) end
+EP_TOP = table.concat(parts, ",")
+local slots, last = {}, plan[#plan]
+for _, e in ipairs(plan) do slots[e.slot] = true end
+EP_SLOTS = tostring(slots.Wrist) .. tostring(slots["Two-hand"]) .. tostring(slots.Weapon) .. tostring(slots.Chest) .. tostring(slots.Feet)
+EP_LAST = last.name .. ":" .. tostring(last.enchanted)
+EP_AGI = 0
+for _, e in ipairs(plan) do if e.name:find("2H Weapon %- Agility") then EP_AGI = 1 end end
+EP:Command()
+EP_CMD = table.concat(lines, " / ")
+UnitLevel = function() return 10 end
+lines = {}
+EP:Command()
+EP_LOW = lines[1]
+UnitLevel, GetInventoryItemLink, GetItemInfo, FF.PriceOf, FF.Print, FF.Professions.Store = unpack(old, 1, 6)
+""")
+print("enchants:", L("EP_CMD")[:300])
+assert L("EP_TOP") == "Enchant Bracer - Lesser Strength:333,Enchant 2H Weapon - Lesser Impact:583,Enchant Bracer - Strength:600,Enchant 2H Weapon - Impact:700", L("EP_TOP")
+assert L("EP_SLOTS") == "truetruenil" + "truenil", L("EP_SLOTS")
+assert L("EP_LAST").endswith(":true") and L("EP_AGI") == 0, (L("EP_LAST"), L("EP_AGI"))
+assert L("EP_CMD").startswith("Not enchanted: Two-hand, Wrist. / ") and "Bracer - Lesser Strength, +3 Strength - " in L("EP_CMD"), L("EP_CMD")
+assert " (slot already enchanted)" in L("EP_CMD") and "No enchants for your gear at your level yet" in L("EP_LOW"), L("EP_LOW")
 print("ALL ADDON TESTS PASSED")

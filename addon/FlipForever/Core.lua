@@ -676,6 +676,8 @@ SlashCmdList.FLIPFOREVER = function(msg)
     if FF.Training then FF.Training:Command(rest) end
   elseif cmd == "entrance" or cmd == "dungeon" then
     if FF.Entrance then FF.Entrance:Command(rest) end
+  elseif cmd == "enchants" or cmd == "enchant" then
+    if FF.EnchantPlanner then FF.EnchantPlanner:Command() end
   elseif cmd == "vendors" then
     if FF.VendorResale then FF.VendorResale:Command() end
   elseif cmd == "reserve" then
