@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true,dungeonRuns=true,xpPerHour=true,trainingPlanner=true,entranceFinder=true,enchantPlanner=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true,dungeonRuns=true,xpPerHour=true,trainingPlanner=true,entranceFinder=true,enchantPlanner=true,bgMarks=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6981,4 +6981,42 @@ assert L("EP_SLOTS") == "truetruenil" + "truenil", L("EP_SLOTS")
 assert L("EP_LAST").endswith(":true") and L("EP_AGI") == 0, (L("EP_LAST"), L("EP_AGI"))
 assert L("EP_CMD").startswith("Not enchanted: Two-hand, Wrist. / ") and "Bracer - Lesser Strength, +3 Strength - " in L("EP_CMD"), L("EP_CMD")
 assert " (slot already enchanted)" in L("EP_CMD") and "No enchants for your gear at your level yet" in L("EP_LOW"), L("EP_LOW")
+
+# --- battleground marks tracker (switch bgMarks)
+lua.execute("""
+local BM, FF = FlipForever.BgMarks, FlipForever
+local old = { UnitName, UnitLevel, GetItemCount, FF.Print }
+local counts = { [20558] = 7, [20559] = 3, [20560] = 0 }
+UnitName = function() return "Marker" end
+UnitLevel = function() return 45 end
+GetItemCount = function(id, bank) return bank and counts[id] or 0 end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local db = FF:DB()
+db.chars = db.chars or {}
+local keep = { db.chars.Marker, db.chars.Alt, db.chars.Empty }
+db.chars.Alt = { marks = { wsg = 1, ab = 2, av = 4, level = 60 } }
+db.chars.Empty = { marks = { wsg = 0, ab = 0, av = 0, level = 30 } }
+local r = BM:Save()
+BM_SAVE = r.wsg .. ":" .. r.ab .. ":" .. r.av .. ":" .. r.level
+local function br(l) local t = {} for _, b in ipairs(BM:Brackets(l)) do t[#t + 1] = b.name .. " " .. b.low .. "-" .. b.high end return table.concat(t, ",") end
+BM_BR = br(5) .. "|" .. br(45) .. "|" .. br(55) .. "|" .. br(60)
+local per, sets = BM:TurnIns(db.chars.Alt.marks)
+BM_TURN = per.wsg .. per.ab .. per.av .. ":" .. sets
+BM:Command()
+BM_CMD = table.concat(lines, " / ")
+FlipForeverDB.settings.bgMarks = false
+lines = {}
+BM:Command()
+BM_OFF = lines[1]
+FlipForeverDB.settings.bgMarks = nil
+db.chars.Marker, db.chars.Alt, db.chars.Empty = keep[1], keep[2], keep[3]
+UnitName, UnitLevel, GetItemCount, FF.Print = unpack(old, 1, 4)
+""")
+print("bg marks:", L("BM_CMD"))
+assert L("BM_SAVE") == "7:3:0:45" and L("BM_TURN") == "001:1", (L("BM_SAVE"), L("BM_TURN"))
+assert L("BM_BR") == "|Warsong Gulch 40-49,Arathi Basin 40-49|Warsong Gulch 50-59,Arathi Basin 50-59,Alterac Valley 51-60|Warsong Gulch 60-60,Arathi Basin 60-60,Alterac Valley 60-60", L("BM_BR")
+assert L("BM_CMD").startswith("Your battlegrounds: Warsong Gulch 40-49, Arathi Basin 40-49. /   Marker (45): Warsong 7, Arathi 3, Alterac 0 - turn-ins of 3: 2 Warsong Gulch, 1 Arathi Basin / "), L("BM_CMD")
+assert "Alt (60): Warsong 1, Arathi 2, Alterac 4 - turn-ins of 3: 1 Alterac Valley; 1 set(s) of one of each" in L("BM_CMD") and "Empty" not in L("BM_CMD"), L("BM_CMD")
+assert "is off" in L("BM_OFF"), L("BM_OFF")
 print("ALL ADDON TESTS PASSED")
