@@ -842,6 +842,8 @@ local function build()
     "Records each dungeon run's time, the gold you looted and the value of the items you looted, with a note at the end of the run. /ff runs lists the dungeons by gold per hour; the app shows them on its Dashboard.")
   feature("xpPerHour", "Experience per hour: your leveling pace, from quests and from kills, and what the next level takes", true, function() H:Refresh() end,
     "Counts this session's experience from turned-in quests and from kills: /ff xp shows the experience per hour, the share from each, and how long, how many kills or how many quests the next level takes at that pace. The Overview's leveling line adds the quest share.")
+  feature("trainingPlanner", "Training cost planner: the gold your next levels' spells and profession ranks will cost", true, nil,
+    "Reads the cost and level of every spell your class trainer still has for you (an estimate until you open one) and adds the Journeyman, Expert and Artisan ranks of your professions. A note at a level-up when your gold falls short; /ff training [levels] lists the next levels.")
   pg:SetHeight(-fy + 16)
 
   local foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

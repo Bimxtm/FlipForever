@@ -3343,7 +3343,7 @@ for _, c in ipairs(f.features) do s[c.key] = nil end
 FF.Hub:Toggle()
 """)
 print("feature switches:", L("SW"), "| off:", L("SW_OFF"), "| strip:", L("SW_STRIP"), "| mail button:", L("SW_MAIL"), "| tooltip upgrade calls:", L("UPCALLS"))
-assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true,dungeonRuns=true,xpPerHour=true"
+assert L("SW") == "merchantStrip=true,autoJunk=false,autoRepair=false,undercutCheck=true,undercutFix=true,goldReserve=true,bagSpace=true,fastFlips=true,expirySaver=true,relistHelper=true,disenchant=true,vendorResale=true,watchList=true,watchSell=true,floodWarning=true,sellNow=true,fallingPrice=true,depositTooltip=true,itemNotes=true,lastSale=true,ahSummary=true,loginRecap=true,goldGoals=true,restock=true,matsList=true,profitAlert=true,craftButton=true,profCooldowns=true,altCounts=true,findItem=true,chatDialect=true,dialectChatButton=true,dialectAutocorrect=true,dialectVoices=true,dialectEmote=true,craftCostTooltip=true,bestPostTime=true,headStart=true,mailButton=true,mailOpenAll=true,sendToAlt=true,nodeTimers=true,riskySpots=true,quietChat=true,enemyAlert=true,fishingLog=true,mobValue=true,bagValue=true,trainerReminder=true,levelInfo=true,talentOverlay=true,talentLevels=true,questHelper=true,advisorPins=true,questLogPin=true,levelRoute=true,dungeonAdvisor=true,advisorQuestSpots=true,combatBuffs=true,groupBuffs=true,resurrectHelper=true,threatWarning=true,healHelper=true,healDispel=true,healWarnings=true,healTips=true,combatLearn=true,combatTips=true,combatGuide=true,combatTutorial=true,controller=true,combatShare=true,gearTooltip=true,gearStats=true,lootRollValues=true,questRewardPicker=true,durabilityAlert=true,reagentAlert=true,foodHelper=true,restedXP=true,weaponSkill=true,mailExpiry=true,consumables=true,reputationTracker=true,petCare=true,flightFinder=true,leftoverQuestItems=true,hearthTracker=true,rareAlert=true,firstAidHelper=true,dungeonLoot=true,questLogCleanup=true,spellRankCheck=true,classQuestTracker=true,gatherGuide=true,mountGoal=true,groupQuestHelper=true,keyTracker=true,dungeonSetTracker=true,bagUpgrade=true,cookingGuide=true,profCapReminder=true,lockoutTracker=true,honorTracker=true,repTurnIn=true,darkmoonHelper=true,worldBuffs=true,recipeFinder=true,preRaidList=true,dungeonRuns=true,xpPerHour=true,trainingPlanner=true"
 assert L("SW_OFF") == "false,false,false,false,false,false"
 assert not L("SW_STRIP") and not L("SW_MAIL") and L("UPCALLS") == 0
 
@@ -6849,4 +6849,60 @@ assert "Experience this session: 3,000 in 30 min - 6,000 per hour." in L("XR_CMD
 assert "From quests: 2,000 (2 quest(s)); from kills and the rest: 1,000 (10 kill(s))." in L("XR_CMD"), L("XR_CMD")
 assert "Level 21: 6,000 XP to go - in 1 h 0 min at this pace, about 60 kills, about 6 quests." in L("XR_CMD"), L("XR_CMD")
 assert L("XR_OFF") == "" and "is off" in L("XR_OFFCMD"), L("XR_OFFCMD")
+
+# --- training cost planner (switch trainingPlanner)
+lua.execute("""
+local TR, FF = FlipForever.Training, FlipForever
+local old = { UnitName, UnitLevel, GetMoney, GetNumSkillLines, GetSkillLineInfo, GetNumTrainerServices, GetTrainerServiceInfo,
+              GetTrainerServiceCost, GetTrainerServiceLevelReq, IsTradeskillTrainer, FF.Print }
+UnitName = function() return "Trainee" end
+UnitLevel = function() return 20 end
+GetMoney = function() return 100000 end
+local skills = { { "Professions", true }, { "Alchemy", false, 140, 150 }, { "Cooking", false, 75, 75 } }
+GetNumSkillLines = function() return #skills end
+GetSkillLineInfo = function(i) local s = skills[i]; return s[1], s[2], nil, s[3], nil, nil, s[4] end
+local svc = { { "Fireball", "Rank 5", "available", 18000, 20 }, { "Frost Nova", "Rank 2", "unavailable", 20000, 26 },
+              { "Blink", "", "used", 0, 20 }, { "Flamestrike", "Rank 5", "unavailable", 50000, 40 } }
+GetNumTrainerServices = function() return #svc end
+GetTrainerServiceInfo = function(i) return svc[i][1], svc[i][2], svc[i][3] end
+GetTrainerServiceCost = function(i) return svc[i][4] end
+GetTrainerServiceLevelReq = function(i) return svc[i][5] end
+IsTradeskillTrainer = function() return false end
+local lines = {}
+FF.Print = function(_, t) lines[#lines + 1] = t end
+local saved = FF:DB().training
+FF:DB().training = nil
+local p = TR:Plan(30)
+TR_EST = p.spells .. ":" .. p.total .. ":" .. tostring(p.exact)
+local r = {}
+for _, x in ipairs(p.ranks) do r[#r + 1] = x.prof .. " " .. x.rank .. " " .. x.level end
+TR_RANKS = table.concat(r, ",")
+TR:Record()
+p = TR:Plan(30)
+TR_EXACT = p.spells .. ":" .. p.total .. ":" .. #TR:Spells() .. ":" .. p.levels[20].cost .. ":" .. p.levels[26].cost
+TR:LevelUp(20)
+TR_NOTE = lines[1]
+lines = {}
+TR:Command("10")
+TR_CMD = table.concat(lines, " / ")
+IsTradeskillTrainer = function() return true end
+FF:DB().training = nil
+TR:Record()
+TR_PROF = tostring(TR:Spells())
+FlipForeverDB.settings.trainingPlanner = false
+lines = {}
+TR:Command("")
+TR_OFF = lines[1]
+FlipForeverDB.settings.trainingPlanner = nil
+FF:DB().training = saved
+UnitName, UnitLevel, GetMoney, GetNumSkillLines, GetSkillLineInfo, GetNumTrainerServices, GetTrainerServiceInfo,
+  GetTrainerServiceCost, GetTrainerServiceLevelReq, IsTradeskillTrainer, FF.Print = unpack(old, 1, 11)
+""")
+print("training:", L("TR_CMD"))
+assert L("TR_EST") == "171000:321000:false" and L("TR_RANKS") == "Cooking Journeyman 10,Alchemy Expert 20", (L("TR_EST"), L("TR_RANKS"))
+assert L("TR_EXACT") == "38000:188000:3:18000:20000", L("TR_EXACT")
+assert L("TR_NOTE").startswith("Training at level 20 costs ") and " short (/ff training)." in L("TR_NOTE"), L("TR_NOTE")
+assert L("TR_CMD").startswith("Training up to level 30: ") and "Level 20: " in L("TR_CMD") and " - ready now" in L("TR_CMD"), L("TR_CMD")
+assert "Level 26: " in L("TR_CMD") and "Alchemy Expert (level 20): " in L("TR_CMD") and "Flamestrike" not in L("TR_CMD"), L("TR_CMD")
+assert L("TR_PROF") == "nil" and "is off" in L("TR_OFF"), (L("TR_PROF"), L("TR_OFF"))
 print("ALL ADDON TESTS PASSED")

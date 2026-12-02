@@ -106,5 +106,6 @@ RecipeFinder.lua
 PreRaid.lua
 DungeonRuns.lua
 XpRate.lua
+Training.lua
 
 Hub.lua
