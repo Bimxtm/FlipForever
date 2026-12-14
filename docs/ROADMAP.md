@@ -3,11 +3,14 @@
 ## Ready for approval
 - Nothing waiting. All proposed features were approved on 22 Nov (see Approved).
 
+## Released in 2.8.0 (14 Dec)
+- Everything from the 2.7.1 betas (below), plus the crafting skill-up planner (`/ff skillup`), the talent reset cost tracker (`/ff respec`), the income and spending breakdown (`/ff money`) and translations of all texts since 2.7.0.
+
 ## Released in 2.7.0
 - **Talent builds on the Talents window** (from the 2.6.0 betas): build marked on the Talents window, next point gold, order panel, level bands, `/ff talents`.
 - **Quest helper** (from the 2.7.0 betas): learned quest spots, world map and minimap pins, `/ff quest`. Next: pins from the quest log, and the Advisor's quest steps using the learned spots.
 
-## In the 2.7.1 betas
+## In the 2.7.1 betas (released in 2.8.0)
 - **Community page** (beta 1): updates, roadmap, bug tickets, suggestions, Top reporters.
 - **Reports from the game** (beta 2): `/ff bug`, `/ff suggest`, Report a bug button; gear finder stat gains; Advisor steps pinned on the map.
 - **Beta 3:** the combat helper tests the spell orders from written class guides; UI and content pass (one window style, grouped Settings in game and app, `/ff help`, Talents button, Clear pins, minimap pin tooltips); Rules page in the app's Community; choose an older version; controller support (bindable combat, emergency and arrow actions, gamepad buttons in Set key, readable button names); quest log Pin on map button; Advisor class quests use their learned next spot; leveling route guide (approved suggestion).
