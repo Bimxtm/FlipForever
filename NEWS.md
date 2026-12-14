@@ -1,3 +1,17 @@
+# FlipForever 2.8.0
+
+Everything from the 2.7.1 test versions, now in every game language. The biggest update so far:
+
+- **Leveling:** experience per hour and what the next level takes, class and group quests, a quest log cleanup, the best quest reward for you, flight paths you still need, food and water for your level, and rested XP for every character.
+- **Dungeons and raids:** a dungeon advisor, loot lists, the way to each entrance, lockouts, keys and attunements, your dungeon set, pre-raid gear, consumables, world buffs, elixir timers and the gold each run brings in.
+- **Professions:** a skill-up planner with costs for every crafting profession, plus guides for cooking, first aid, fishing and gathering. Also profession caps and cooldowns, recipes you can still learn, and alerts when a craft turns a profit.
+- **Gold:** a watch list and sell alerts, an expiry saver, vendor items worth reselling, relisting expired auctions, sending stock to an alt, gold goals, sell-now and falling-price signals, and where your gold came from and went each week (`/ff money`).
+- **Talents:** what your next talent reset costs and how the price drops (`/ff respec`).
+- **Group play and PvP:** a healer helper, missing group buffs, a resurrect helper, honor and battleground marks, and enemy player alerts on PvP realms.
+- **App:** a realm overview, rising markets, gold per hour, auction fees, a weekly report, price charts and CSV export, and a Community page for bug reports and suggestions.
+- **Fixes:** characters on PvP, RP and Hardcore realms keep their own data, the Talents window opens on WoW: Forever, and very high prices no longer break a scan.
+- **Settings:** every new feature has its own switch under Settings, Features, and all windows can be made bigger or smaller.
+
 # FlipForever 2.7.1 Beta 20
 
 - **World buff tracker:** the world buffs on each character and the time they have left, with a warning (/ff wbuffs).

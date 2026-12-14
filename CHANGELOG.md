@@ -2,6 +2,24 @@
 
 All notable changes to FlipForever. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [Semantic Versioning](https://semver.org/).
 
+## [2.8.0] - 2026-12-14
+All 2.7.1 betas (1 to 20) in one release (see the beta entries below), plus:
+### Added
+- Crafting skill-up planner: for each crafting profession, the points left to the rank's cap, what reaching it should cost at your scanned prices and the cheapest recipes with the crafts for the next 10 points (`/ff skillup [profession]`). Own switch.
+- Talent reset cost tracker: each character's talent reset price from the trainer's dialog, the estimated price now as it drops each month, a note in the dialog with this price and the next, and `/ff respec`. Own switch.
+- Income and spending breakdown: where each character's gold came from and went this week and last (auction house, mail, vendors, repairs, training, flights, quests, loot), on `/ff money [last]` and a Dashboard table in the app. Own switches.
+- Community page: planned features in the roadmap feed.
+- Translations of every text added since 2.7.0 into all game languages.
+### In this release from the betas
+- About 90 new features, each with its own switch: leveling and questing (experience per hour, class quests, group quests, quest log cleanup, leftover quest items, quest reward picker, leveling route, flight path finder, food and water, rested XP), dungeons and raids (dungeon advisor, loot list, entrance finder, lockouts, keys and attunements, dungeon sets, pre-raid gear, consumables, run profits, world buffs, elixir timer), professions (cooking, first aid, fishing, gathering skill-ups, profession caps, cooldowns across characters, unknown recipes, profitable recipe alerts, craft button, restock reminders), gold making (watch list and sell alerts, expiry saver, vendor resale, relist helper, send to alt, auction session summary, gold goals, sell-now and falling price signals, best time to post, market flood warning), PvP (honor, battleground marks, enemy player alerts), the healer helper, group buffs, resurrect helper, durability alert, item notes, quiet chat on RP realms and Speak in dialect with autocorrect.
+- App: realm overview, rising markets, gold per hour, auction fees, weekly report, budget split, aging stock, price chart and CSV export on Deals, and Community pages with bug reports, suggestions, top reporters and the gold scoreboard.
+- One look for every FlipForever window, a Window size setting, grouped settings in game and in the app, a smaller download and stricter update checks.
+### Fixed (from the betas)
+- WoW: Forever realms: characters on PvP, RP and Hardcore realms get their own realm, and a character is no longer filed under the realm played before.
+- Talents: the Talents window opens on WoW: Forever, its talent trees are read correctly and the order by level follows the guide.
+- Scans keep prices above 214,748 gold, the gold reserve minimum no longer stops all buying on poorer characters, and realized profit counts buys made on another character.
+- The app's Settings page scrolls, and Gathering only stays off when the old Ore Farmer addon really loads.
+
 ## [2.7.1-beta.20] - 2026-12-02 (beta)
 ### Added
 - World buff tracker: the world buffs each character has and when they end, with a warning 5 minutes before, on /ff wbuffs and the app's Dashboard. Own switches.
