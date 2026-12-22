@@ -21,12 +21,14 @@ function ML:Enabled() return FlipForeverDB ~= nil and FlipForeverDB.settings.mon
 
 local date = date or (os and os.date)
 
--- the Monday that starts the week of time t, as "YYYY-MM-DD"
-function ML:WeekKey(t)
+-- the Monday that starts the week of time t (or `weeksAgo` weeks earlier), as "YYYY-MM-DD"
+function ML:WeekKey(t, weeksAgo)
   t = t or time()
   local wday = tonumber(date("%w", t)) or 0   -- 0 = Sunday
-  local back = (wday + 6) % 7
-  return date("%Y-%m-%d", t - back * 86400)
+  local back = (wday + 6) % 7 + 7 * (weeksAgo or 0)
+  -- count back from noon: a clock change makes a day 23 or 25 hours long
+  local noon = t + (12 - (tonumber(date("%H", t)) or 12)) * 3600
+  return date("%Y-%m-%d", noon - back * 86400)
 end
 
 -- this character's record, rolled over to the current week
@@ -43,27 +45,29 @@ function ML:Rec(now)
     m = { week = week, cur = {} }
     c.money = m
   elseif m.week ~= week then
-    m.last = m.cur
-    m.lastWeek = m.week
+    -- a character not played last week has no last week
+    local prev = m.week == self:WeekKey(now, 1)
+    m.last, m.lastWeek = prev and m.cur or nil, prev and m.week or nil
     m.week, m.cur = week, {}
   end
   return m
 end
 
--- what is open now decides the category; a repair marks the next loss
-function ML:Context(now)
+-- what is open now decides the category; a repair marks the next loss (junk sold in the same
+-- visit can pay out after the repair started)
+function ML:Context(now, delta)
   now = now or time()
-  if self.repairAt and now - self.repairAt <= 2 then return "repair" end
+  if delta < 0 and self.repairAt and now - self.repairAt <= 2 then return "repair" end
   return self.ctx or "other"
 end
 
-function ML:Set(ctx) self.ctx = ctx end
+function ML:Set(ctx) self.ctx, self.opened = ctx, (self.opened or 0) + 1 end
 function ML:Clear(ctx) if self.ctx == ctx then self.ctx = nil end end
 
 -- gold changed by delta copper
 function ML:Add(delta, cat, now)
   if not self:Enabled() or not delta or delta == 0 then return end
-  cat = cat or self:Context(now)
+  cat = cat or self:Context(now, delta)
   local m = self:Rec(now)
   if not m then return end
   local e = m.cur[cat] or { i = 0, o = 0 }
@@ -100,7 +104,9 @@ function ML:Command(rest)
   local m = self:Rec()
   if not m then return end
   local lastWeek = rest and rest:lower():find("last")
-  local s = self:Sum(lastWeek and m.last or m.cur)
+  local tbl = m.cur
+  if lastWeek then tbl = m.last end
+  local s = self:Sum(tbl)
   local when = lastWeek and FF:T("last week") or FF:T("this week")
   if #s.rows == 0 then FF:Print(FF:T("No gold in or out recorded %s yet."):format(when)); return end
   local net = s.tin - s.tout
@@ -130,11 +136,13 @@ local PAIRS = {
 for _, p in ipairs(PAIRS) do
   local ctx = p[3]
   on(p[1], function() ML:Set(ctx) end)
-  -- the money event can come right after the window closes: clear a moment later
+  -- the money event can come right after the window closes: clear a moment later, unless one opened again
   on(p[2], function()
-    if C_Timer and C_Timer.After then C_Timer.After(1, function() ML:Clear(ctx) end) else ML:Clear(ctx) end
+    local n = ML.opened
+    local function clear() if ML.opened == n then ML:Clear(ctx) end end
+    if C_Timer and C_Timer.After then C_Timer.After(1, clear) else clear() end
   end)
 end
 if hooksecurefunc then
-  pcall(hooksecurefunc, "RepairAllItems", function() ML.repairAt = time() end)
+  pcall(hooksecurefunc, "RepairAllItems", function(guildBank) if not guildBank then ML.repairAt = time() end end)
 end

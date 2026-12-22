@@ -2,6 +2,13 @@
 
 All notable changes to FlipForever. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+### Fixed
+- Income breakdown: junk sold while repairing at the same merchant is counted as a sale, not as repair income; guild bank repairs no longer mark your own next expense as a repair.
+- `/ff money last` says nothing was recorded when there is no last week, instead of showing this week again. A character not played last week no longer shows an older week as last week.
+- The week always starts on Monday, also on the evening after a clock change.
+- App, Gold this week: characters last played in an earlier week are no longer listed as this week.
+
 ## [2.8.0] - 2026-12-14
 All 2.7.1 betas (1 to 20) in one release (see the beta entries below), plus:
 ### Added

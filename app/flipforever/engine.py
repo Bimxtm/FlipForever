@@ -10,6 +10,7 @@ import statistics
 import time
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
+from datetime import date, timedelta
 from pathlib import Path
 
 from . import luaio
@@ -1344,14 +1345,17 @@ MONEY_LABELS = {"auction": "Auction house", "mail": "Mail", "vendor": "Vendors",
                 "training": "Training", "flight": "Flights", "quest": "Quests", "loot": "Loot", "other": "Other"}
 
 
-def money_breakdown(con) -> list[dict]:
+def money_breakdown(con, today: date | None = None) -> list[dict]:
     """This week's gold in and out per character, as the addon recorded it: realm, char, week (Monday),
-    income, spending, net (copper), top_in and top_out (category labels, "" when none). Biggest net first."""
+    income, spending, net (copper), top_in and top_out (category labels, "" when none). Biggest net first.
+    Characters last played in an earlier week are left out."""
+    today = today or date.today()
+    monday = (today - timedelta(days=today.weekday())).isoformat()
     out = []
     for realm in realms(con):
         for cname, info in get_param(con, realm, "chars", {}).items():
             mo = (info or {}).get("money")
-            if not isinstance(mo, dict) or not mo.get("cur"):
+            if not isinstance(mo, dict) or not mo.get("cur") or mo.get("week") != monday:
                 continue
             cats = mo["cur"]
             tin = sum(v[0] for v in cats.values())

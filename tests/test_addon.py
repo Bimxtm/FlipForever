@@ -7162,7 +7162,8 @@ ML_WEEK = ML:WeekKey(wed) .. "," .. ML:WeekKey(sun) .. "," .. ML:WeekKey(mon)
 ML.last, ML.ctx, ML.repairAt = gold, nil, nil
 ML:Set("auction"); gold = 90000; ML:MoneyChanged()
 ML:Set("mail"); gold = 150000; ML:MoneyChanged(); ML:Clear("mail")
-ML:Set("vendor"); ML.repairAt = time(); gold = 140000; ML:MoneyChanged()
+-- junk paid out after the repair started is still a sale
+ML:Set("vendor"); ML.repairAt = time(); gold = 155000; ML:MoneyChanged()
 gold = 145000; ML:MoneyChanged(); ML:Clear("vendor")
 gold = 146000; ML:MoneyChanged()
 local cur = db.chars.Spender.money.cur
@@ -7171,12 +7172,24 @@ local s = ML:Sum(cur)
 ML_SUM = s.tin .. ":" .. s.tout .. ":" .. s.rows[1].cat
 ML:Command("")
 ML_CMD = table.concat(lines, " / ")
-db.chars.Spender.money.week = "2000-01-03"
+lines = {}
+ML:Command("last")
+ML_NOLAST = lines[1]
+db.chars.Spender.money.week = ML:WeekKey(time(), 1)
 ML:Rec()
 ML_ROLL = tostring(db.chars.Spender.money.last.mail.i) .. ":" .. tostring(next(db.chars.Spender.money.cur))
 lines = {}
 ML:Command("last")
 ML_LAST = lines[1]
+db.chars.Spender.money = { week = "2000-01-03", cur = { mail = { i = 5, o = 0 } } }
+ML:Rec()
+ML_AWAY = tostring(db.chars.Spender.money.last)
+-- every hour of a year gives a Monday, clock changes included
+ML_MONDAYS = true
+for h = 0, 366 * 24 do
+  local y, mo, d = ML:WeekKey(wed + h * 3600):match("(%d+)-(%d+)-(%d+)")
+  if os.date("%w", os.time({ year = y, month = mo, day = d, hour = 12 })) ~= "1" then ML_MONDAYS = false end
+end
 FlipForeverDB.settings.moneyBreakdown = false
 lines = {}
 ML:Command("")
@@ -7191,10 +7204,13 @@ assert L("ML_CUR") == "10000:60000:10000:5000:1000" and L("ML_SUM") == "66000:20
 assert L("ML_CMD").startswith("Gold this week: ") and "  Mail: " in L("ML_CMD") and "  Repairs: " in L("ML_CMD"), L("ML_CMD")
 assert L("ML_ROLL") == "60000:nil" and L("ML_LAST").startswith("Gold last week: "), (L("ML_ROLL"), L("ML_LAST"))
 assert "is off" in L("ML_OFF"), L("ML_OFF")
+assert "recorded last week yet" in L("ML_NOLAST") and L("ML_AWAY") == "nil" and L("ML_MONDAYS"), (L("ML_NOLAST"), L("ML_AWAY"), L("ML_MONDAYS"))
 _mc = _sqlite3.connect(":memory:")
 _mc.executescript(_store.SCHEMA)
 _engine.set_param(_mc, "R", "chars", {"Spender": {"money": {"week": "2026-11-30", "cur": {"mail": [60000, 0], "repair": [0, 10000], "auction": [0, 20000]}}},
                                      "Quiet": {"money": {"week": "2026-11-30", "cur": {}}}, "Other": {}})
-_mb = _engine.money_breakdown(_mc)
+_day = __import__("datetime").date
+assert _engine.money_breakdown(_mc, _day(2026, 12, 7)) == []   # an earlier week is not "this week"
+_mb = _engine.money_breakdown(_mc, _day(2026, 12, 6))
 assert [(r["char"], r["income"], r["spending"], r["net"], r["top_in"], r["top_out"]) for r in _mb] == [("Spender", 60000, 30000, 30000, "Mail", "Auction house")], _mb
 print("ALL ADDON TESTS PASSED")
