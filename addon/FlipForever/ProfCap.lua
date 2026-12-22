@@ -26,8 +26,21 @@ local function plain(v)
   return v
 end
 
-local isProf = {}
-for _, p in ipairs(PC.PROFS) do isProf[p] = true end
+-- skill line of each profession: the client gives its name in the game's language
+PC.LINE = { Alchemy = 171, Blacksmithing = 164, Enchanting = 333, Engineering = 202, Herbalism = 182, Leatherworking = 165,
+            Mining = 186, Skinning = 393, Tailoring = 197, Cooking = 185, ["First Aid"] = 129, Fishing = 356 }
+
+-- the English name of a profession named in the game's language (nil when it is not a profession)
+function FF:ProfKey(name)
+  if not name then return nil end
+  if PC.LINE[name] then return name end
+  local get = C_TradeSkillUI and C_TradeSkillUI.GetTradeSkillDisplayName
+  if not get then return nil end
+  for key, line in pairs(PC.LINE) do
+    local ok, own = pcall(get, line)
+    if ok and plain(own) == name then return key end
+  end
+end
 
 function PC:Enabled() return FlipForeverDB ~= nil and FlipForeverDB.settings.profCapReminder ~= false end
 
@@ -57,8 +70,8 @@ function PC:Record()
   if not (m and x and y) then return nil end
   local found
   for i = 1, tonumber(plain(GetNumTrainerServices())) or 0 do
-    local line = plain(GetTrainerServiceSkillLine(i))
-    if line and isProf[line] and not (found and found[line]) then
+    local line = FF:ProfKey(plain(GetTrainerServiceSkillLine(i)))
+    if line and not (found and found[line]) then
       found = found or {}
       found[line] = true
       local s = self:Spots()
@@ -69,15 +82,16 @@ function PC:Record()
   return found
 end
 
--- your professions: { { name, rank, max } }
+-- your professions: { { name (English), label (as the game shows it), rank, max } }
 function PC:Professions()
   local out = {}
   if not (GetNumSkillLines and GetSkillLineInfo) then return out end
   for i = 1, tonumber(plain(GetNumSkillLines())) or 0 do
     local name, header, _, rank, _, _, max = GetSkillLineInfo(i)
     name = plain(name)
-    if name and not plain(header) and isProf[name] then
-      out[#out + 1] = { name = name, rank = tonumber(plain(rank)) or 0, max = tonumber(plain(max)) or 0 }
+    local key = not plain(header) and FF:ProfKey(name)
+    if key then
+      out[#out + 1] = { name = key, label = name, rank = tonumber(plain(rank)) or 0, max = tonumber(plain(max)) or 0 }
     end
   end
   return out
@@ -122,14 +136,14 @@ end
 -- one line for a capped profession
 function PC:Line(p)
   local level = UnitLevel and tonumber(plain(UnitLevel("player"))) or 0
-  local text = FF:T("%s %d/%d: train %s (up to %d)"):format(FF:T(p.name), p.rank, p.max, FF:T(p.nextRank), p.newCap)
+  local text = FF:T("%s %d/%d: train %s (up to %d)"):format(p.label, p.rank, p.max, FF:T(p.nextRank), p.newCap)
   if level < p.level then text = text .. FF:T(" from level %d"):format(p.level) end
   if p.how then return text .. " - " .. FF:T("from %s."):format(FF:T(p.how)) end
   local npc, s = self:Nearest(p.name)
   if npc then
     return text .. " - " .. FF:T("nearest trainer you met: %s, %s (%.0f, %.0f)."):format(npc, zone(s.m), s.x * 100, s.y * 100)
   end
-  return text .. " - " .. FF:T("at a %s trainer in a capital city."):format(FF:T(p.name))
+  return text .. " - " .. FF:T("at a %s trainer in a capital city."):format(p.label)
 end
 
 -- note once per profession and cap (per character)

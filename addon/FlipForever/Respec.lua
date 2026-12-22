@@ -54,8 +54,12 @@ function RS:Dialog(cost)
   if not cost or cost <= 0 then return end
   local r = self:Record()
   if not r then return end
-  r.respec = { price = cost, t = time(), last = r.respec and r.respec.last }
-  self.pending = { cost = cost, points = UnitCharacterPoints and tonumber(plain(UnitCharacterPoints("player"))) or 0, at = time() }
+  -- the price drops by the month since the last reset: when it is the price we expected, keep that count
+  local old, now = r.respec, time()
+  local t = now
+  if old and self:Now(old, now) == cost then t = now - math.max(0, now - (old.t or now)) % self.MONTH end
+  r.respec = { price = cost, t = t, last = old and old.last }
+  self.pending = { cost = cost, points = UnitCharacterPoints and tonumber(plain(UnitCharacterPoints("player"))) or 0, at = now }
   FF:Print(FF:T("This talent reset costs %s; the next one will cost %s. The price drops 5g for each month without a reset (/ff respec)."):format(
     FF:Money(cost), FF:Money(self:After(cost))))
 end

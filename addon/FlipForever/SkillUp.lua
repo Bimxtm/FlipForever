@@ -2,7 +2,7 @@
 -- For each crafting profession this character has opened (Alchemy, Blacksmithing, Leatherworking,
 -- Tailoring, Engineering, Enchanting): the points left to the rank's cap, what reaching it should cost at
 -- your scanned prices (materials minus what the crafts sell back for, at today's recipe colours, so an
--- estimate), and the cheapest recipes with the crafts for the next 10 points. Builds on the profession
+-- estimate), and the cheapest recipes with the crafts for the next 10 points (fewer when the cap is closer). Builds on the profession
 -- planner's numbers (Professions.lua). /ff skillup [profession] lists it.
 local FF = FlipForever
 local SU = {}
@@ -21,7 +21,7 @@ function SU:Saved()
   if not (P and P.Store and FF.Advisor and FF.Advisor.CharStore) then return out end
   local ok, store = pcall(P.Store, P)
   for name, data in pairs(ok and store or {}) do
-    if self.CRAFT[name] and type(data) == "table" and data.recipes then out[name] = data end
+    if self.CRAFT[FF:ProfKey(name) or ""] and type(data) == "table" and data.recipes then out[name] = data end
   end
   return out
 end
@@ -40,8 +40,9 @@ function SU:Route(name)
   table.sort(priced, function(a, b) return a.perPoint < b.perPoint end)
   for i = 1, math.min(self.TOP, #priced) do
     local e = priced[i]
+    r.next = math.min(self.NEXT, r.points)
     r.top[i] = { name = e.recipe.name, perPoint = e.perPoint, chance = e.chance,
-                 crafts = math.ceil(self.NEXT / e.chance), learn = e.learnable }
+                 crafts = math.ceil(r.next / e.chance), learn = e.learnable }
   end
   if #priced > 0 and r.points > 0 then
     -- low: the cheapest recipe all the way; high: the average of the cheapest few (recipes turn grey)
@@ -87,7 +88,7 @@ function SU:Command(rest)
           FF:T(name), r.skill, r.max, r.points, r.max, cost))
         for _, t in ipairs(r.top) do
           FF:Print(FF:T("  %s%s: %s per point, %d crafts for the next %d points"):format(t.name,
-            t.learn and FF:T(" (learn at the trainer)") or "", money(math.floor(t.perPoint)), t.crafts, self.NEXT))
+            t.learn and FF:T(" (learn at the trainer)") or "", money(math.floor(t.perPoint)), t.crafts, r.next))
         end
       end
     end

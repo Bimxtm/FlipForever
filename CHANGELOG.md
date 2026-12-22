@@ -8,6 +8,9 @@ All notable changes to FlipForever. Format: [Keep a Changelog](https://keepachan
 - `/ff money last` says nothing was recorded when there is no last week, instead of showing this week again. A character not played last week no longer shows an older week as last week.
 - The week always starts on Monday, also on the evening after a clock change.
 - App, Gold this week: characters last played in an earlier week are no longer listed as this week.
+- Talent reset cost: looking at the reset dialog no longer restarts the month until the price drops.
+- Skill-up planner, profession cap reminder, trainer spots, recipe finder and training costs now know your professions when the game runs in another language.
+- Skill-up planner: close to the rank's cap, the crafts are counted up to the cap instead of for 10 points.
 
 ## [2.8.0] - 2026-12-14
 All 2.7.1 betas (1 to 20) in one release (see the beta entries below), plus:

@@ -7087,6 +7087,23 @@ SU_ALL = table.concat(lines, " / ")
 lines = {}
 SU:Command("tail")
 SU_TAIL = table.concat(lines, " / ")
+-- three points from the cap: crafts for three points
+store.Tailoring.skill = 147
+r = SU:Route("Tailoring")
+SU_NEAR = r.next .. ":" .. r.top[3].crafts
+-- a German client names the professions in German
+local oldTS = C_TradeSkillUI
+C_TradeSkillUI = { GetTradeSkillDisplayName = function(id) return ({ [197] = "Schneiderei", [185] = "Kochkunst" })[id] end }
+store = { Schneiderei = store.Tailoring, Kochkunst = store.Cooking }
+SU_DE = ""
+for name in pairs(SU:Saved()) do SU_DE = SU_DE .. name end
+local oldSkill = { GetNumSkillLines, GetSkillLineInfo }
+GetNumSkillLines = function() return 2 end
+GetSkillLineInfo = function(i) return i == 1 and "Schneiderei" or "Schwerter", false, nil, 150, nil, nil, 150 end
+local pc = FF.ProfCap:Capped()
+PC_DE = #pc .. ":" .. pc[1].name .. ":" .. FF.ProfCap:Line(pc[1])
+GetNumSkillLines, GetSkillLineInfo = oldSkill[1], oldSkill[2]
+C_TradeSkillUI = oldTS
 store = {}
 lines = {}
 SU:Command("")
@@ -7098,6 +7115,8 @@ assert L("SU_ROUTE") == "20:10000:20000:Bolt of Silk Cloth:20:true" and L("SU_SA
 assert L("SU_ALL").startswith("Alchemy 75/75: at the cap of this rank") and "Tailoring 130/150: 20 points to 150, about " in L("SU_ALL"), L("SU_ALL")
 assert "Silk Headband (learn at the trainer): " in L("SU_ALL") and "Mystery" not in L("SU_ALL") and "Cooking" not in L("SU_ALL"), L("SU_ALL")
 assert L("SU_TAIL").startswith("Tailoring 130/150") and "Alchemy" not in L("SU_TAIL"), L("SU_TAIL")
+assert L("SU_NEAR") == "3:6" and L("SU_DE") == "Schneiderei", (L("SU_NEAR"), L("SU_DE"))
+assert L("PC_DE").startswith("1:Tailoring:Schneiderei 150/150"), L("PC_DE")
 assert "Open your crafting profession's window once" in L("SU_NONE"), L("SU_NONE")
 
 # --- talent reset cost tracker (switch talentResetCost)
@@ -7124,6 +7143,17 @@ RS_SMALL = tostring((RS:PointsChanged()))
 pts = 40
 RS_DONE = tostring((RS:PointsChanged()))
 RS_REC = db.chars.Resetter.respec.price .. ":" .. db.chars.Resetter.respec.paid
+-- looking at the dialog again does not restart the month; an unexpected price does
+local function days(price, ago)
+  db.chars.OldAlt.respec = { price = price, t = time() - ago * 86400, last = 1 }
+  UnitName = function() return "OldAlt" end
+  RS:Dialog(200000)
+  UnitName = function() return "Resetter" end
+  return math.floor((time() - db.chars.OldAlt.respec.t) / 86400 + 0.5)
+end
+RS_KEEP = days(200000, 20) .. ":" .. days(250000, 40) .. ":" .. days(300000, 40)
+RS.pending = nil
+db.chars.OldAlt = { respec = { price = 300000, t = time() - 65 * 86400 } }
 lines = {}
 RS:Command()
 RS_CMD = table.concat(lines, " / ")
@@ -7138,6 +7168,7 @@ UnitName, UnitCharacterPoints, FF.Print = old[1], old[2], old[3]
 print("respec:", L("RS_CMD"))
 assert L("RS_AFTER") == "50000:100000:500000" and L("RS_DECAY") == "100000:100000:50000", (L("RS_AFTER"), L("RS_DECAY"))
 assert L("RS_NOTE").startswith("This talent reset costs ") and L("RS_SEEN") == 150000, (L("RS_NOTE"), L("RS_SEEN"))
+assert L("RS_KEEP") == "20:10:0", L("RS_KEEP")
 assert L("RS_SMALL") == "nil" and L("RS_DONE") == "true" and L("RS_REC") == "200000:150000", (L("RS_SMALL"), L("RS_DONE"), L("RS_REC"))
 assert L("RS_CMD").startswith("  Resetter: about ") and "(last reset today)" in L("RS_CMD") and "OldAlt: about " in L("RS_CMD"), L("RS_CMD")
 assert "is off" in L("RS_OFF"), L("RS_OFF")

@@ -13,12 +13,14 @@ Rules for each block:
 6. Betas `2.8.1-beta.N`, bundled, one a day at most. No stable without the owner. Never touch game files while WoW runs.
 7. End: schedule the next block 25 minutes after this block's start. Around 300k context, hand over to a fresh session.
 
+Weekly plan: 51% at 22 Dec 22:00, 0.54% an hour up to 100% on Sat 26 Dec 14:00. A block costs about 2-3% (shared with
+the other projects), so the next block waits until the plan has caught up with the use.
+
 Open bugs found (take these first):
-- Skill-up planner: finds no profession on non-English clients (names are compared in English); the crafts for "the next
-  10 points" ignore a rank cap that is closer. ProfCap.lua may have the same language problem.
-- Talent reset cost: opening the reset dialog restarts the 30-day countdown, although the price drops from the last reset.
+- none
 
 ## Log
 | Start | Done | Tests | Next |
 |---|---|---|---|
 | 22 Dec 21:59 | Income breakdown: repair and junk mix-up, wrong last week, clock change, old weeks in the app | Addon tests, app opens with every tab; not tried in game | Talent reset countdown |
+| 22 Dec 22:24 | Talent reset month kept, professions in every game language, skill-up crafts up to the cap | Addon tests; not tried in game | UI pass: check step 2 onwards against the code |
