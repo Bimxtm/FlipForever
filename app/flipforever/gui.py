@@ -109,6 +109,14 @@ def ago(t):
     return f"{s // 86400} days ago"
 
 
+def read_percent(text: str) -> float:
+    """"20%", "20" and the older way of writing it, "0.20", all mean 0.2."""
+    n = float(text.replace("%", "").replace(",", "."))
+    if not 0 <= n < 1000:       # also refuses "nan"
+        raise ValueError(text)
+    return n if n < 1 and "%" not in text else round(n / 100, 6)
+
+
 def tr_padded(text: str) -> str:
     """tr() for labels with spacing around them ("   search:")."""
     core = text.strip()
@@ -238,6 +246,8 @@ class App(tk.Tk):
         st.configure("Treeview", background=PANEL, fieldbackground=PANEL, foreground=FG, rowheight=px(26), borderwidth=0)
         st.configure("Treeview.Heading", background=CARD, foreground=MUTED, font=FONT_B, borderwidth=0)
         st.map("Treeview", background=[("selected", "#2f4a3f")])
+        for part in ("Treeview.Cell", "Treeview.Heading"):      # room between a right and a left aligned column
+            st.configure(part, padding=(px(4), 0))
         st.configure("TCheckbutton", background=BG, foreground=FG)
         st.configure("TCombobox", fieldbackground=PANEL, background=CARD, foreground=FG, arrowcolor=FG, arrowsize=px(12),
                      bordercolor=CARD, lightcolor=PANEL, darkcolor=PANEL)
@@ -245,6 +255,7 @@ class App(tk.Tk):
                selectbackground=[("readonly", PANEL)], selectforeground=[("readonly", FG)])
         st.configure("TNotebook", bordercolor=CARD, lightcolor=BG, darkcolor=BG)
         st.configure("TNotebook.Tab", bordercolor=CARD, lightcolor=PANEL, darkcolor=PANEL)
+        st.map("TNotebook.Tab", lightcolor=[("selected", CARD), ("", PANEL)], padding=[("selected", (px(9), px(7)))])
         st.layout("TNotebook", [("Notebook.client", {"sticky": "nswe"})])
         self.option_add("*TCombobox*Listbox.background", PANEL)
         self.option_add("*TCombobox*Listbox.foreground", FG)
@@ -1039,7 +1050,7 @@ class App(tk.Tk):
                 t.insert("end", "\n  Auction house upgrades (Gear tab in game)\n", "sub")
                 for g in gear:
                     better = f"+{g['pct']}%" if g.get("pct") is not None else "new slot"
-                    t.insert("end", f"    {g.get('slot', '')}: {g.get('name', '?')}  {money(g.get('price'), True)}  ({better})\n")
+                    t.insert("end", f"    {g.get('slot', '')}: {g.get('name', '?')}  {money(g['price'], True) if g.get('price') else 'in your bags'}  ({better})\n")
             auc = adv.get("auctions")
             if isinstance(auc, dict):
                 n = auc.get("n") or 0
@@ -1123,9 +1134,9 @@ class App(tk.Tk):
         frame = ttk.Frame(parent)
         tree = ttk.Treeview(frame, columns=[c for c in cols], show="headings", height=height)
         for c, w in zip(cols, widths):
-            side = "w" if w >= 160 else "e"
+            side = "w" if w >= 160 or c in ("Item", "When", "What", "Character", "Group") else "e"
             tree.heading(c, text=c, anchor=side, command=lambda c=c, t=tree: self._sort(t, c))
-            tree.column(c, width=px(w), anchor=side, stretch=w >= 160)
+            tree.column(c, width=px(w), anchor=side, stretch=w >= 160 or c == "Item")
         sb = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
 
         def scrolled(first, last):          # the bar only shows when there is something to scroll
@@ -1134,7 +1145,15 @@ class App(tk.Tk):
                 sb.pack_forget()
             elif not sb.winfo_manager():
                 sb.pack(side="right", fill="y", before=tree)
-        tree.configure(yscrollcommand=scrolled)
+        sbx = ttk.Scrollbar(frame, orient="horizontal", command=tree.xview)
+
+        def scrolled_x(first, last):
+            sbx.set(first, last)
+            if float(first) <= 0 and float(last) >= 1:
+                sbx.pack_forget()
+            elif not sbx.winfo_manager():
+                sbx.pack(side="bottom", fill="x", before=tree)
+        tree.configure(yscrollcommand=scrolled, xscrollcommand=scrolled_x)
         tree.pack(side="left", fill="both", expand=True)
         tree.tag_configure("deal", foreground=ACCENT)
         tree.tag_configure("bad", foreground=RED)
@@ -1142,6 +1161,7 @@ class App(tk.Tk):
         tree.tag_configure("starter", foreground=GOLD)
         tree.tag_configure("odd", background=STRIPE)
         tree._sortkeys = {}
+        tree._rows = height
         return frame, tree
 
     @staticmethod
@@ -1180,6 +1200,13 @@ class App(tk.Tk):
                 if s is not None:
                     tree._sortkeys[(iid, c)] = s
         self._stripe(tree)
+        if tree._rows <= 8:             # a small table is as tall as what is in it
+            tree.configure(height=max(1, min(tree._rows, len(rows))))
+        for i, c in enumerate(cols):    # a notes column only shows when there is a note
+            if c in ("Note", "Your note"):
+                shown = cols if any(row[0][i] for row in rows) else cols[:i] + cols[i + 1:]
+                if tuple(tree["displaycolumns"]) != tuple(shown):
+                    tree.configure(displaycolumns=shown)
 
     # dashboard
     def _build_dash(self):
@@ -1843,7 +1870,7 @@ class App(tk.Tk):
         self.min_profit.trace_add("write", lambda *a: self._fill_deals())
         ttk.Label(top, text="   search:", style="Muted.TLabel").pack(side="left")
         self.deal_filter = tk.StringVar()
-        e = ttk.Entry(top, textvariable=self.deal_filter, width=24)
+        e = ttk.Entry(top, textvariable=self.deal_filter, width=16)
         e.pack(side="left", padx=4)
         self.deal_filter.trace_add("write", lambda *a: self._fill_deals())
         ttk.Button(top, text="Never buy selected", command=self._blacklist_selected).pack(side="right")
@@ -1853,7 +1880,7 @@ class App(tk.Tk):
         self._text(self.tab_deals, "Muted.TLabel", textvariable=self.deal_info).pack(fill="x", pady=(0, 6))
         cols = ("Item", "Now", "7-day trend", "Fair value", "Max buy", "Profit/unit", "ROI", "Sells/day", "Sells in",
                 "Sell chance", "Buy qty", "Confidence", "Note")
-        widths = (190, 85, 80, 85, 85, 85, 55, 70, 70, 80, 60, 80, 200)
+        widths = (140, 72, 84, 74, 72, 80, 45, 68, 60, 80, 56, 80, 200)
         # price chart of the selected item (switch deal_chart), below the list
         self.deal_chart_box = ttk.Frame(self.tab_deals)
         self.deal_chart_title = tk.StringVar(value="Select an item to see its price and listed amount over 14 days.")
@@ -2092,7 +2119,7 @@ class App(tk.Tk):
         self.aging_label.pack(fill="x", pady=(0, 6))
         cols = ("Item", "Holding", "Days held", "Avg cost", "Fair value", "Floor", "Target price", "Unrealized", "Expired in a row",
                 "Your note")
-        widths = (230, 70, 80, 95, 95, 95, 100, 105, 115, 200)
+        widths = (200, 62, 95, 78, 78, 78, 88, 85, 122, 200)
         frame, self.sell_tree = self._tree(self.tab_sell, cols, widths)
         frame.pack(fill="both", expand=True)
         self.sell_tree.bind("<Double-1>", lambda e: self._show_held())
@@ -2109,7 +2136,7 @@ class App(tk.Tk):
         self.learn_info = tk.StringVar()
         self._text(self.tab_learn, "Muted.TLabel", textvariable=self.learn_info).pack(fill="x", pady=(0, 8))
         cols = ("Item", "Sold", "Expired", "Sell chance", "Price accuracy", "Margin tweak", "Profit", "Avg days to sell", "Status")
-        widths = (220, 60, 70, 90, 110, 100, 100, 120, 220)
+        widths = (160, 46, 64, 86, 106, 102, 72, 122, 160)
         frame, self.learn_tree = self._tree(self.tab_learn, cols, widths, height=14)
         frame.pack(fill="both", expand=True)
         ttk.Label(self.tab_learn, text="Margin auto-tuning log", style="H.TLabel").pack(anchor="w", pady=(10, 4))
@@ -2125,7 +2152,7 @@ class App(tk.Tk):
         f, canvas = self._scroll_page(self.tab_set)
         f.columnconfigure(2, weight=1)
         self.settings_canvas = canvas
-        self.vars = {}
+        self.vars, self.choices = {}, {}
         row = 0
 
         def add(label, key, kind="entry", width=50, values=None, hint=""):
@@ -2141,13 +2168,17 @@ class App(tk.Tk):
             elif kind == "combo":
                 v = tk.StringVar(value=val)
                 w = ttk.Combobox(f, textvariable=v, values=values or [], width=width)
+            elif kind == "choice":              # saved as 1, 2, 3...
+                v = tk.StringVar(value=values[val - 1] if 1 <= val <= len(values) else values[0])
+                w = ttk.Combobox(f, textvariable=v, values=values, width=width, state="readonly")
             else:
-                v = tk.StringVar(value=str(val))
+                v = tk.StringVar(value=f"{val * 100:g}%" if kind == "percent" else str(val))
                 w = ttk.Entry(f, textvariable=v, width=width)
             w.grid(row=row, column=1, sticky="w")
             if hint:
                 self._text(f, "Muted.TLabel", text=tr(hint)).grid(row=row, column=2, sticky="we", padx=12)
             self.vars[key] = (v, kind)
+            self.choices[key] = values
             row += 1
             return w
 
@@ -2178,10 +2209,10 @@ class App(tk.Tk):
         self.path_box.bind("<<ComboboxSelected>>", lambda e: self._path_changed())
         section("Auction house: buying")
         add("Gold budget per shopping list", "budget_gold", width=12, hint="gold")
-        add("Minimum profit margin", "min_margin", width=12, hint="0.20 = 20% after the AH cut; the learner tunes around this")
+        add("Minimum profit margin", "min_margin", "percent", 12, hint="after the AH cut; the learner tunes around this")
         add("Must sell within (days)", "hold_days", width=12, hint="only buy as much as sells in this many days; slower items are skipped")
         add("Minimum market sales per day", "min_sales_per_day", width=12, hint="items the market buys fewer of are never bought")
-        add("Minimum sell chance", "min_sell_chance", width=12, hint="0.55 = at least 55% of auctions must sell (learned from your sales)")
+        add("Minimum sell chance", "min_sell_chance", "percent", 12, hint="how many of its auctions must sell (learned from your sales)")
         add("Price chart under Deals", "deal_chart", "bool",
             hint="the selected item's cheapest and typical price and the amount listed over the last 14 days")
         add("Market flood warning", "flood_warning", "bool",
@@ -2194,7 +2225,7 @@ class App(tk.Tk):
         add("Max items on a shopping list", "max_plan_items", width=12)
         add("Ignore items worth less than", "min_value_copper", width=12, hint="copper (100 = 1 silver)")
         section("Auction house: selling")
-        add("Auction duration", "duration", "combo", 10, ["1", "2", "3"], "1 = 2h, 2 = 8h, 3 = 24h")
+        add("Auction duration", "duration", "choice", 10, ["2 hours", "8 hours", "24 hours"])
         add("Also post my farmed loot", "sell_farmed", "bool", hint="items you didn't flip get posted at fair value (floor 75%)")
         add("Daily profit goal", "goal_day_gold", width=12, hint="gold; progress under Last 7 days on the Dashboard (0 = off)")
         add("Weekly profit goal", "goal_week_gold", width=12, hint="gold; 0 = off")
@@ -2438,6 +2469,10 @@ class App(tk.Tk):
             try:
                 if kind == "bool":
                     val = bool(raw)
+                elif kind == "percent":
+                    val = read_percent(raw)
+                elif kind == "choice":
+                    val = self.choices[key].index(raw) + 1
                 elif isinstance(cur, bool):
                     val = bool(raw)
                 elif isinstance(cur, int):
