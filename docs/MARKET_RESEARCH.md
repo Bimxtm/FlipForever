@@ -35,8 +35,10 @@ warnings, profit tracking and learning from your own sales. The clear gap: price
 - Expired auctions were never recorded, so sell chances only learned from sales. They are now read from the mail.
 
 ## Ideas, not built
-- Prices between scans from Blizzard's web API. Reports conflict on whether Forever auction data is available: test first.
-  It needs a developer key, and data may be kept for 30 days at most.
+- Prices between scans from Blizzard's web API. Several developers report it working (latest: 27 Nov and 1 Dec): each
+  ruleset (Normal 2, Roleplay PvP 15) lists its auction houses, updated about hourly, up to about 9 MB each. Blizzard has not
+  documented it, and not every report agrees on which house belongs to which ruleset. It needs a developer key, and data may
+  be kept for 30 days at most. Our own test with a key is still open: `python tools/test_forever_api.py`.
 - Comparing houses, with the 15% cut at Blackwater.
 - Auctions ending soon with a low bid.
 
@@ -50,4 +52,4 @@ warnings, profit tracking and learning from your own sales. The clear gap: price
 - https://wofwforever.com/en/guides/wow-forever-gold-making-guide/
 - https://foreverbase.org/en/addons/catalog/tsm/, https://mmonster.co/wow-forever/guides/addons/auctionator, https://ahledger.com
 - https://us.forums.blizzard.com/en/blizzard/t/wow-forever-api-what-works-so-far-plus-a-ts-client/60334 and
-  https://github.com/jkc-be/goldbook/issues/67 (web API, conflicting)
+  https://github.com/jkc-be/goldbook/issues/67, https://github.com/JDolven/ah-tool/pull/17, https://blizzard.pinta.land/forever/ (web API)
