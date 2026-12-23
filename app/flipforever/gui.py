@@ -42,6 +42,59 @@ LINE = "#39404d"
 FONT = ("Segoe UI", 10)
 FONT_B = ("Segoe UI Semibold", 10)
 
+SCALE = 1.0         # screen pixels per pixel written in this file: 2.0 on a screen set to 200%
+
+
+def px(n):
+    """A size in screen pixels. Padding and frame sizes are scaled by themselves (see _scaled_options)."""
+    return round(n * SCALE)
+
+
+_PIXEL_OPTIONS = {"padx", "pady", "ipadx", "ipady", "padding", "spacing1", "spacing2", "spacing3", "lmargin1", "lmargin2"}
+_plain_options = tk.Misc._options
+
+
+def _scaled_options(self, cnf, kw=None):
+    """Every tkinter widget and pack/grid call hands its options through here: scale the ones given in pixels."""
+    opts = {**(cnf or {}), **(kw or {})} if not isinstance(cnf, (tuple, list)) else tk._cnfmerge((cnf, kw or {}))
+    for k, v in opts.items():
+        if k in _PIXEL_OPTIONS or (k in ("width", "height") and isinstance(self, (tk.Frame, ttk.Frame))):
+            if isinstance(v, (tuple, list)):
+                opts[k] = tuple(px(x) for x in v)
+            elif isinstance(v, (int, float)):
+                opts[k] = px(v)
+    return _plain_options(self, opts)
+
+
+tk.Misc._options = _scaled_options
+
+
+def _sharp_text():
+    """Tell Windows this app scales itself; otherwise it stretches the window and the text gets blurry.
+    shortcut: uses the main screen's scale, on a second screen with another one Windows still stretches."""
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            ctypes.windll.shcore.SetProcessDpiAwareness(1)
+        except (AttributeError, OSError):
+            pass
+
+
+class Chart(tk.Canvas):
+    """A canvas drawn in unscaled pixels; everything put on it is scaled to the screen."""
+    def winfo_width(self):
+        return super().winfo_width() / SCALE
+
+    def winfo_height(self):
+        return super().winfo_height() / SCALE
+
+    def _create(self, kind, args, kw):
+        item = super()._create(kind, args, kw)
+        self.scale(item, 0, 0, SCALE, SCALE)
+        if kw.get("width"):
+            self.itemconfigure(item, width=kw["width"] * SCALE)
+        return item
+
 
 def ago(t):
     if not t:
@@ -91,10 +144,13 @@ def translate_widgets(widget) -> int:
 
 class App(tk.Tk):
     def __init__(self):
+        global SCALE
+        _sharp_text()
         super().__init__()
+        SCALE = max(1.0, self.winfo_fpixels("1i") / 96)
         self.title(f"FlipForever {VERSION} - by Alix")
-        self.geometry("1180x760")
-        self.minsize(980, 620)
+        self.geometry(f"{px(1180)}x{px(760)}")
+        self.minsize(px(980), px(620))
         self.configure(bg=BG)
         try:
             self.iconbitmap(str(store.APP_DIR / "flipforever.ico"))
@@ -119,12 +175,12 @@ class App(tk.Tk):
 
     # ------------------------------------------------------------- window size/position
     def _restore_window(self):
-        """Open where you left it - unless that spot is off-screen now (monitor unplugged)."""
+        """Open where you left it - unless that spot is off-screen now (monitor unplugged). Saved unscaled."""
         m = re.fullmatch(r"(\d+)x(\d+)([+-]-?\d+)([+-]-?\d+)", self.settings.window or "")
         if m:
-            w, h, x, y = int(m[1]), int(m[2]), int(m[3]), int(m[4])
+            w, h, x, y = (px(int(v)) for v in m.groups())
             sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
-            if w >= 600 and h >= 400 and -w // 2 < x < sw - 100 and 0 <= y < sh - 100:
+            if w >= px(600) and h >= px(400) and -w // 2 < x < sw - px(100) and 0 <= y < sh - px(100):
                 self.geometry(f"{w}x{h}+{x}+{y}")
         if self.settings.window_zoomed:
             try:
@@ -137,7 +193,7 @@ class App(tk.Tk):
             zoomed = self.state() == "zoomed"
             self.settings.window_zoomed = zoomed
             if not zoomed and self.state() == "normal":
-                self.settings.window = self.geometry()
+                self.settings.window = re.sub(r"\d+", lambda n: str(round(int(n[0]) / SCALE)), self.geometry())
             self.settings.save()
         except (tk.TclError, OSError):
             pass
@@ -159,9 +215,9 @@ class App(tk.Tk):
         for name in ("Treeview", "TEntry", "TScrollbar", "TCheckbutton"):      # clam draws these in white otherwise
             st.configure(name, bordercolor=LINE, lightcolor=PANEL, darkcolor=PANEL)
         st.map("TEntry", bordercolor=[("focus", ACCENT)], lightcolor=[("focus", PANEL)])
-        st.configure("TScrollbar", background=LINE, troughcolor=PANEL, arrowcolor=MUTED, gripcount=0)
+        st.configure("TScrollbar", background=LINE, troughcolor=PANEL, arrowcolor=MUTED, gripcount=0, arrowsize=px(12))
         st.map("TScrollbar", background=[("disabled", PANEL), ("active", MUTED)])
-        st.configure("TCheckbutton", indicatorsize=14, indicatorbackground=PANEL, indicatorforeground="#08140f",
+        st.configure("TCheckbutton", indicatorsize=px(14), indicatorbackground=PANEL, indicatorforeground="#08140f",
                      upperbordercolor=MUTED, lowerbordercolor=MUTED)
         st.map("TCheckbutton", indicatorbackground=[("selected", ACCENT)], background=[("active", BG)])
         st.configure("TFrame", background=BG)
@@ -173,17 +229,17 @@ class App(tk.Tk):
         st.configure("Title.TLabel", font=("Segoe UI Semibold", 16))
         st.configure("H.TLabel", font=("Segoe UI Semibold", 12))
         st.configure("TNotebook", background=BG, borderwidth=0)
-        st.configure("TNotebook.Tab", background=PANEL, foreground=MUTED, padding=(9, 7), font=FONT_B)
+        st.configure("TNotebook.Tab", background=PANEL, foreground=MUTED, padding=(px(9), px(7)), font=FONT_B)
         st.map("TNotebook.Tab", background=[("selected", CARD)], foreground=[("selected", FG)])
-        st.configure("TButton", background=CARD, foreground=FG, padding=(12, 6), borderwidth=0)
+        st.configure("TButton", background=CARD, foreground=FG, padding=(px(12), px(6)), borderwidth=0)
         st.map("TButton", background=[("active", "#2d3441")])
         st.configure("Accent.TButton", background=ACCENT, foreground="#08140f", font=FONT_B)
         st.map("Accent.TButton", background=[("active", "#5fe8ac")])
-        st.configure("Treeview", background=PANEL, fieldbackground=PANEL, foreground=FG, rowheight=26, borderwidth=0)
+        st.configure("Treeview", background=PANEL, fieldbackground=PANEL, foreground=FG, rowheight=px(26), borderwidth=0)
         st.configure("Treeview.Heading", background=CARD, foreground=MUTED, font=FONT_B, borderwidth=0)
         st.map("Treeview", background=[("selected", "#2f4a3f")])
         st.configure("TCheckbutton", background=BG, foreground=FG)
-        st.configure("TCombobox", fieldbackground=PANEL, background=CARD, foreground=FG, arrowcolor=FG,
+        st.configure("TCombobox", fieldbackground=PANEL, background=CARD, foreground=FG, arrowcolor=FG, arrowsize=px(12),
                      bordercolor=CARD, lightcolor=PANEL, darkcolor=PANEL)
         st.map("TCombobox", fieldbackground=[("readonly", PANEL)], foreground=[("readonly", FG)],
                selectbackground=[("readonly", PANEL)], selectforeground=[("readonly", FG)])
@@ -199,10 +255,10 @@ class App(tk.Tk):
         st.layout("Pages.TNotebook.Tab", [])
         st.configure("Side.TFrame", background=PANEL)
         st.configure("Side.TLabel", background=PANEL, foreground=MUTED, font=("Segoe UI Semibold", 8))
-        st.configure("Nav.TButton", background=PANEL, foreground=MUTED, anchor="w", padding=(14, 7), font=FONT,
+        st.configure("Nav.TButton", background=PANEL, foreground=MUTED, anchor="w", padding=(px(14), px(7)), font=FONT,
                      borderwidth=0, focusthickness=0)
         st.map("Nav.TButton", background=[("active", CARD)], foreground=[("active", FG)])
-        st.configure("NavOn.TButton", background=CARD, foreground=FG, anchor="w", padding=(14, 7), font=FONT_B,
+        st.configure("NavOn.TButton", background=CARD, foreground=FG, anchor="w", padding=(px(14), px(7)), font=FONT_B,
                      borderwidth=0, focusthickness=0)
         st.map("NavOn.TButton", background=[("active", CARD)])
         st.configure("Page.TLabel", font=("Segoe UI Semibold", 15), foreground=FG)
@@ -443,7 +499,7 @@ class App(tk.Tk):
             tv = ttk.Treeview(page, columns=cols, show="headings", height=12)
             for c, w in zip(cols, widths):
                 tv.heading(c, text=c)
-                tv.column(c, width=w, anchor="w", stretch=(w >= 300))
+                tv.column(c, width=px(w), anchor="w", stretch=(w >= 300))
             tv.pack(fill="both", expand=True, pady=(8, 0))
             return tv
 
@@ -1034,7 +1090,7 @@ class App(tk.Tk):
     def _text(self, parent, style="TLabel", **kw):
         """A paragraph that wraps at the width it gets; pack it with fill="x"."""
         label = ttk.Label(parent, style=style, justify="left", **kw)
-        label.bind("<Configure>", lambda e: label.configure(wraplength=max(80, e.width)))
+        label.bind("<Configure>", lambda e: label.configure(wraplength=max(px(80), e.width)))
         return label
 
     def _scroll_page(self, parent):
@@ -1069,7 +1125,7 @@ class App(tk.Tk):
         for c, w in zip(cols, widths):
             side = "w" if w >= 160 else "e"
             tree.heading(c, text=c, anchor=side, command=lambda c=c, t=tree: self._sort(t, c))
-            tree.column(c, width=w, anchor=side, stretch=w >= 160)
+            tree.column(c, width=px(w), anchor=side, stretch=w >= 160)
         sb = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
 
         def scrolled(first, last):          # the bar only shows when there is something to scroll
@@ -1170,7 +1226,7 @@ class App(tk.Tk):
         left = ttk.Frame(page)
         left.pack(fill="both", expand=True)
         ttk.Label(left, text="Profit over time", style="H.TLabel").pack(anchor="w")
-        self.chart = tk.Canvas(left, bg=PANEL, highlightthickness=0, height=180)
+        self.chart = Chart(left, bg=PANEL, highlightthickness=0, height=px(180))
         self.chart.pack(fill="both", expand=True, pady=(6, 0))
         self.chart.bind("<Configure>", lambda e: self._draw_chart())
         # profit per character (shown when more than one character trades)
@@ -1753,7 +1809,8 @@ class App(tk.Tk):
         for k in range(4):
             t = t0 + (t1 - t0) * k / 3
             x, _ = xy(t, lo)
-            c.create_text(x, h - 12, text=dt.datetime.fromtimestamp(t).strftime("%b %d"), fill=MUTED, font=("Segoe UI", 8))
+            c.create_text(x, h - 12, text=dt.datetime.fromtimestamp(t).strftime("%b %d"), fill=MUTED,
+                          font=("Segoe UI", 8), anchor=("w", "center", "center", "e")[k])
         _, y0 = xy(t0, 0)
         c.create_line(pad_l, y0, w - pad_r, y0, fill="#3a4250")
         line = []
@@ -1801,7 +1858,7 @@ class App(tk.Tk):
         self.deal_chart_box = ttk.Frame(self.tab_deals)
         self.deal_chart_title = tk.StringVar(value="Select an item to see its price and listed amount over 14 days.")
         ttk.Label(self.deal_chart_box, textvariable=self.deal_chart_title, style="Muted.TLabel").pack(anchor="w", pady=(6, 2))
-        self.deal_chart = tk.Canvas(self.deal_chart_box, bg=PANEL, highlightthickness=0, height=170)
+        self.deal_chart = Chart(self.deal_chart_box, bg=PANEL, highlightthickness=0, height=px(170))
         self.deal_chart.pack(fill="x")
         self._deal_chart_hist, self._deal_chart_marks = [], ()
         self.deal_chart.bind("<Configure>", lambda e: self._draw_history(self.deal_chart, self._deal_chart_hist,
@@ -1964,9 +2021,9 @@ class App(tk.Tk):
         hist = engine.price_history(self.con, self.realm, iid)
         win = tk.Toplevel(self, bg=BG)
         win.title(title)
-        win.geometry("720x380")
+        win.geometry(f"{px(720)}x{px(380)}")
         ttk.Label(win, text=header, style="H.TLabel", padding=10).pack(anchor="w")
-        c = tk.Canvas(win, bg=PANEL, highlightthickness=0)
+        c = Chart(win, bg=PANEL, highlightthickness=0)
         c.pack(fill="both", expand=True, padx=10, pady=(0, 10))
         c.bind("<Configure>", lambda e: self._draw_history(c, hist, marks))
 

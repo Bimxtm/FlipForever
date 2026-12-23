@@ -2008,6 +2008,12 @@ assert "2 enchère(s) vendue(s)" in L("FR_MAIL") and L("EN_PLURAL") == "s"
 # the How to use page: every section has all 10 translations and still matches its English text
 from flipforever import i18n_help as _help  # noqa: E402
 from flipforever.gui import HELP as _HELP  # noqa: E402
+# the app scales pixel sizes on a 200% screen, but not character widths, Tcl sizes or real pixels like wraplength
+from flipforever import gui as _gui  # noqa: E402
+_gui.SCALE = 2.0
+_opts = _gui._scaled_options(object.__new__(_gui.ttk.Entry), {"width": 7, "padx": (4, 0), "pady": 3, "wraplength": 90})
+_gui.SCALE = 1.0
+assert _opts == ("-width", 7, "-padx", "8 0", "-pady", 6, "-wraplength", 90), _opts
 assert len(_help.SECTIONS) == len(_HELP) and all(len(r) == 10 for _, r in _help.SECTIONS)
 _stale = [s for (s, _), (_, en) in zip(_help.SECTIONS, _HELP) if not en.startswith(s)]
 assert not _stale, _stale

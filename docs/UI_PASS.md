@@ -12,8 +12,8 @@ Done on 23 Dec:
 - [x] About: field for a GitHub token nobody needs any more; the mouse wheel changed lists while scrolling past them.
 
 Open in the app:
-- [ ] Blurry text on screens scaled above 100% (the owner's is 4K at 200%): Windows stretches the window. Needs every pixel size
-  (row height, column widths, window size, charts) scaled along.
+- [x] Blurry text on screens scaled above 100% (the owner's is 4K at 200%): the app now scales itself, every pixel
+  size along with it. On a second screen with another scale Windows still stretches the window.
 - [ ] Inventory and Deals: the last columns (Expired, Note, Confidence) are outside the window at its normal size.
 - [ ] Inner tabs (Community, About) still have white edges.
 - [ ] Tables with two rows keep room for four; the last date of the profit chart is cut off.
