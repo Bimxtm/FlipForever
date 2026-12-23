@@ -25,6 +25,7 @@ local POINTS_PER_STEP = 5
 function P:Store()
   local s = FF.Advisor:CharStore()
   s.professions = s.professions or {}
+  s.professions[""] = nil -- older versions saved a nameless profession
   return s.professions
 end
 
@@ -36,7 +37,7 @@ function P:Capture()
   if TS.IsTradeSkillGuild and TS.IsTradeSkillGuild() then return nil end
   local info = TS.GetBaseProfessionInfo and TS.GetBaseProfessionInfo()
   local name = info and plain(info.professionName)
-  if not name then return nil end
+  if not name or name == "" then return nil end -- the window can open before its data is there
   local basic = Enum and Enum.CraftingReagentType and Enum.CraftingReagentType.Basic
   local recipes = {}
   for _, rid in ipairs(TS.GetAllRecipeIDs() or {}) do
@@ -177,6 +178,32 @@ function P:CraftCostOf(itemID)
   return best.cost, best.name, best.prof, best.unknown
 end
 
+-- Recipes you could learn now ----------------------------------------------------------------------------
+-- An unlearned recipe always reads as orange, however high its skill. The open profession trainer
+-- names the skill each one needs; it is kept for every character.
+function P:ReadTrainer()
+  if not GetTrainerServiceSkillReq then return end
+  FlipForeverDB.recipeSkill = FlipForeverDB.recipeSkill or {}
+  for i = 1, tonumber(plain(GetNumTrainerServices())) or 0 do
+    local name = plain((GetTrainerServiceInfo(i)))
+    local _, need = GetTrainerServiceSkillReq(i)
+    need = tonumber(plain(need))
+    if name and need then FlipForeverDB.recipeSkill[name] = need end
+  end
+end
+
+-- true when the skill is high enough, and true again when a trainer teaches it. Without a trainer's
+-- word the item level tells it: gear is made at about 5 skill per item level (Lionheart Helm: 61, 300).
+function P:CanLearn(r, skill)
+  local need = FlipForeverDB.recipeSkill and FlipForeverDB.recipeSkill[r.name]
+  if need then return need <= skill, true end
+  local fn = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+  if not (r.out and fn) then return false end
+  local ok, _, _, _, ilvl = pcall(fn, r.out)
+  ilvl = ok and tonumber(plain(ilvl)) or 0
+  return ilvl > 1 and ilvl * 5 <= skill + 15, false
+end
+
 -- Plan ------------------------------------------------------------------------------------------------
 function P:Plan(profName)
   local data = self:Store()[profName]
@@ -197,7 +224,9 @@ function P:Plan(profName)
   local recs = {}
   for _, r in ipairs(data.recipes) do
     local chance, exact = self:Chance(r, data.skill or 0)
-    if chance > 0 and #r.mats > 0 then
+    local canLearn, atTrainer = r.learned, nil
+    if not r.learned then canLearn, atTrainer = self:CanLearn(r, data.skill or 0) end
+    if canLearn and chance > 0 and #r.mats > 0 then
       local cost, unknown = 0, false
       for _, m in ipairs(r.mats) do
         local unit = self:UnitCost(m[1])
@@ -206,7 +235,7 @@ function P:Plan(profName)
       local value = self:ItemValue(r.out) * (r.outQty or 1)
       local net = cost - value
       recs[#recs + 1] = { recipe = r, chance = chance, exact = exact, cost = cost, value = value, net = net,
-        perPoint = net / chance, unknown = unknown, learnable = not r.learned,
+        perPoint = net / chance, unknown = unknown, learnable = not r.learned, trainer = atTrainer,
         crafts = math.min(math.ceil(POINTS_PER_STEP / chance), math.max(1, math.ceil(((data.max or 300) - (data.skill or 0)) / chance))) }
     end
   end
@@ -365,7 +394,7 @@ function P:TopStep(profName)
   local recs, data = self:Plan(profName)
   local r = recs[1]
   if not r or not data then return nil end
-  local what = r.learnable and ("learn %s at the trainer, then craft it"):format(r.recipe.name)
+  local what = r.learnable and ("learn %s%s, then craft it"):format(r.recipe.name, r.trainer and " at the trainer" or "")
     or ("craft %dx %s"):format(r.crafts, r.recipe.name)
   local price = r.unknown and "price unknown" or ((r.perPoint <= 0 and "makes a profit" or ("~" .. FF:Money(r.perPoint) .. " per skill-up")))
   return ("%s %d/%d: %s (%s)"):format(profName, data.skill, data.max, what, price)
@@ -612,7 +641,7 @@ function P:Refresh()
     if r then
       local cost = r.unknown and "|cff888888price unknown|r"
         or (r.perPoint <= 0 and ("|cff33ff99+" .. FF:Money(-r.perPoint) .. " profit|r") or (FF:Money(r.perPoint) .. " per skill-up"))
-      fs:SetText(FF:T("%s%dx %s  %s  ·  %s"):format(r.learnable and "|cffffd200[trainer]|r " or "", r.crafts, r.recipe.name,
+      fs:SetText(FF:T("%s%dx %s  %s  ·  %s"):format(r.learnable and (r.trainer and "|cffffd200[trainer]|r " or "|cffffd200[learn]|r ") or "", r.crafts, r.recipe.name,
         P.COLOR[r.recipe.diff or 3], cost))
     else
       fs:SetText(i == 1 and "Nothing left that can skill up - visit your trainer for new recipes." or "")

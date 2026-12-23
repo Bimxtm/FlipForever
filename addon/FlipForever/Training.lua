@@ -34,7 +34,10 @@ end
 -- read the open class trainer (profession trainers are left out)
 function TR:Record()
   if not (GetNumTrainerServices and GetTrainerServiceInfo and GetTrainerServiceCost) then return nil end
-  if IsTradeskillTrainer and plain(IsTradeskillTrainer()) then return nil end
+  if IsTradeskillTrainer and plain(IsTradeskillTrainer()) then
+    if FF.Professions then FF.Professions:ReadTrainer() end
+    return nil
+  end
   local list = {}
   for i = 1, tonumber(plain(GetNumTrainerServices())) or 0 do
     local name, rank, kind = GetTrainerServiceInfo(i)

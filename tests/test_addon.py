@@ -1035,6 +1035,24 @@ print("planner top:", top.recipe.name, "| chance", top.chance, "| per point", to
 print("top step:", L("TOPSTEP"))
 assert top.recipe.name == "Bolt of Linen Cloth" and top.chance == 0.75 and top.crafts == 7
 assert L("SHOWN")
+# unlearned recipes: only what the skill allows, by the trainer's word or the item level
+lua.execute("""
+local P, info = FlipForever.Professions, C_Item.GetItemInfo
+C_Item.GetItemInfo = function(id) return "x", nil, 4, ({ [12640] = 61, [4307] = 10 })[id] end
+local function can(name, out, skill) local ok, tr = P:CanLearn({ name = name, out = out }, skill) return tostring(ok) .. "/" .. tostring(tr) end
+CAN = { can("Lionheart Helm", 12640, 122), can("Lionheart Helm", 12640, 300), can("Heavy Linen Gloves", 4307, 40), can("Fishing Hut", nil, 25) }
+GetNumTrainerServices = function() return 1 end
+GetTrainerServiceInfo = function() return "Fishing Hut", "", "unavailable" end
+GetTrainerServiceSkillReq = function() return "Fishing", 100, false end
+P:ReadTrainer()
+CAN[5], CAN[6] = can("Fishing Hut", nil, 25), can("Fishing Hut", nil, 100)
+GetNumTrainerServices, GetTrainerServiceInfo, GetTrainerServiceSkillReq, C_Item.GetItemInfo = nil, nil, nil, info
+P:Store()[""] = { skill = 0, max = 0, recipes = {} }
+NAMELESS = P:Store()[""]
+""")
+print("can learn:", list(L("CAN").values()))
+assert list(L("CAN").values()) == ["false/false", "true/false", "true/false", "false/nil", "false/true", "true/true"]
+assert L("NAMELESS") is None
 names = [r.recipe.name for r in L("PLAN").values()]
 print("ranked:", names)
 assert "Brown Linen Shirt" not in names  # grey: no skill-ups
@@ -2010,6 +2028,7 @@ from flipforever import i18n_help as _help  # noqa: E402
 from flipforever.gui import HELP as _HELP  # noqa: E402
 # the app scales pixel sizes on a 200% screen, but not character widths, Tcl sizes or real pixels like wraplength
 from flipforever import gui as _gui  # noqa: E402
+assert [_gui.read_percent(x) for x in ("20%", "20", "0.20", "0,5%", "55 %")] == [0.2, 0.2, 0.2, 0.005, 0.55]
 _gui.SCALE = 2.0
 _opts = _gui._scaled_options(object.__new__(_gui.ttk.Entry), {"width": 7, "padx": (4, 0), "pady": 3, "wraplength": 90})
 _gui.SCALE = 1.0

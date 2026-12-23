@@ -19,7 +19,7 @@ the other projects), so the next block waits until the plan has caught up with t
 Open bugs found (take these first):
 - Login recap and relisting look for "sold" lines from chat, which this client never sends (none in 824 real log lines);
   let them use the sale mail ("invoice") too.
-- Setting "Auction duration" (app) still defaults to 2, chosen when that was thought to be 24 hours; it is 8.
+- Auction duration (app and addon) still defaults to 2, chosen when that was thought to be 24 hours; it is 8. The app now names the hours.
 - Scans of 21 Nov 19:46 and 23 Nov 01:55 are filed under the Normal realm but are from the Roleplay PvP house (size and prices).
   Check that scans made since the realm fix are filed right.
 - Prices from Blizzard: once the owner has entered the key and made a Full scan the same day, read the comparison and the number of
@@ -33,3 +33,4 @@ Open bugs found (take these first):
 | 23 Dec 03:30 | Owner request: market and tools research (MARKET_RESEARCH.md); real auction lengths and deposits; expired auctions from the mail | Addon tests, app opens with every tab; not tried in game | Sale mail in the login recap and relisting |
 | 23 Dec 03:36 | Prices between scans from Blizzard's web API in the app (owner request) | Addon tests with a faked API, app opens with every tab, update with 359,000 made-up listings held the window up for 0.3 s at most; not tried with a real key | Owner enters the key; sale mail in the login recap and relisting |
 | 23 Dec 03:58 | Owner request, UI polish in the app: Dashboard, Settings, key setup with Paste buttons, tables, unknown prices (list in UI_PASS.md) | Addon tests, every app page looked at on a copy of the data; key setup with a faked answer | Blurry text on scaled screens |
+| 23 Dec 04:16 | All open UI points: sharp text on scaled screens; tables fit the window, small tables as tall as their rows, notes column only with notes; tab edges, chart dates; hours and percent in Settings; planner only names recipes the skill allows, no nameless profession | Addon tests, every app page looked at on a copy of the data at 200%, settings and window size saved and read back; not tried in game, nor on a 100% screen | Sale mail in the login recap and relisting |

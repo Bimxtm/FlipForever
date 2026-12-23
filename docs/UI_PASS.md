@@ -14,15 +14,18 @@ Done on 23 Dec:
 Open in the app:
 - [x] Blurry text on screens scaled above 100% (the owner's is 4K at 200%): the app now scales itself, every pixel
   size along with it. On a second screen with another scale Windows still stretches the window.
-- [ ] Inventory and Deals: the last columns (Expired, Note, Confidence) are outside the window at its normal size.
-- [ ] Inner tabs (Community, About) still have white edges.
-- [ ] Tables with two rows keep room for four; the last date of the profit chart is cut off.
-- [ ] Settings: 1, 2, 3 for the auction length; 0.20 for 20%.
+- [x] Inventory and Deals: the last columns (Expired, Note, Confidence) are outside the window at its normal size.
+- [x] Inner tabs (Community, About) still have white edges.
+- [x] Tables with two rows keep room for four; the last date of the profit chart is cut off.
+- [x] Settings: 1, 2, 3 for the auction length; 0.20 for 20%.
 
 Open in the addon (seen on the app's Advisor page):
-- [ ] A step without a profession name ("0/0: learn Lionheart Helm").
-- [ ] Recipes far above the character's skill as the next thing to learn (Lionheart Helm at Blacksmithing 122).
-- [ ] An auction house upgrade priced 0c.
+- [x] A step without a profession name ("0/0: learn Lionheart Helm").
+- [x] Recipes far above the character's skill as the next thing to learn (Lionheart Helm at Blacksmithing 122).
+  Now by the trainer's list (read when a profession trainer is open), else by item level; recipes it can't judge are left out.
+- [x] An auction house upgrade priced 0c: it is gear from your own bags, the app now says so.
+
+To look at in game: the Professions planner after visiting a profession trainer.
 
 # First pass (22 Nov)
 Steps 1 to 4 shipped in 2.7.1-beta.3; step 5 is continued by the list above.
