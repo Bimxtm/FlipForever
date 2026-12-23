@@ -404,13 +404,14 @@ def market_model(con, realm, now=None) -> dict[int, Market]:
         vol = statistics.median(abs(m - med) for m in mins) / med if med > 0 else 1.0
         recent = [p[3] for p in pts if now - p[1] < 3 * DAY]
         trend = (statistics.median(recent) / statistics.median(p25s) - 1) if recent and statistics.median(p25s) else 0.0
-        fulls = [p for p in pts if p[5]]
         drops, span = 0.0, 0.0
-        for a, b in zip(fulls, fulls[1:]):
-            dt = b[1] - a[1]
-            if 0 < dt <= 36 * 3600:
-                drops += max(0, a[4] - b[4])
-                span += dt
+        for src in {p[5] for p in pts if p[5]}:     # own scans and Blizzard's data count amounts apart: never mix them
+            fulls = [p for p in pts if p[5] == src]
+            for a, b in zip(fulls, fulls[1:]):
+                dt = b[1] - a[1]
+                if 0 < dt <= 36 * 3600:
+                    drops += max(0, a[4] - b[4])
+                    span += dt
         # listings vanish when they sell OR get cancelled/expire; count ~70% as real sales
         vol_day = 0.7 * drops / (span / DAY) if span >= 6 * 3600 else None
         last = pts[-1]
@@ -421,7 +422,8 @@ def market_model(con, realm, now=None) -> dict[int, Market]:
 
 
 def last_scan(con, realm):
-    row = con.execute("SELECT t, src, nitems FROM scans WHERE realm=? ORDER BY t DESC LIMIT 1", (realm,)).fetchone()
+    """Your own newest scan (prices from Blizzard's web API are not one)."""
+    row = con.execute("SELECT t, src, nitems FROM scans WHERE realm=? AND src NOT LIKE 'api-%' ORDER BY t DESC LIMIT 1", (realm,)).fetchone()
     return dict(row) if row else None
 
 

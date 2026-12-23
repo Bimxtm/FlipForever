@@ -28,21 +28,33 @@ No source showed a proven raid-reset or weekend price cycle.
 | Naowh Forever, Forever Profiteer | Ready price tables for every house | Blizzard auction data |
 
 FlipForever already has undercut checks, vendor flips, disenchant values, crafting profit, sell speed, watch lists, flood
-warnings, profit tracking and learning from your own sales. The clear gap: prices stand still between your own scans.
+warnings, profit tracking and learning from your own sales. The clear gap was that prices stand still between your own scans (built since, see below).
 
 ## What changed because of this
 - Auction lengths and deposits were wrong (12, 24 and 48 hours, doubling). 101 of 125 recorded postings were up for only 2 hours.
 - Expired auctions were never recorded, so sell chances only learned from sales. They are now read from the mail.
 
+## Built: prices between scans from Blizzard's web API (23 Dec, `app/flipforever/blizzard_prices.py`)
+- It answers with our own key (EU, `tools/test_forever_api.py`).
+- `https://eu.api.blizzard.com/data/wow/ruleset/{id}/auctions/` lists the houses; `/auctions/{house}` has gear (`buyout`),
+  `/auctions/{house}/commodities` has stackable goods (`unit_price`), in copper, with `quantity`. Namespace `dynamic-forever-eu`.
+- Every ruleset lists the same 15 houses. By another developer's check in game: Normal is 111 Alliance, 114 Horde, 117
+  Blackwater; Roleplay PvP is 123, 124, 125.
+- House 114: 219,046 gear listings and 141,121 stackable. House 124: 19,325 and 23,492.
+- The data was 1 h 40 min old when read, so "hourly" is the goal, not a promise.
+- Blizzard has not documented it. Each user needs a key; their terms are reported to allow keeping data for 30 days.
+- **Houses against our own scans:** the sizes fit the realm types. Our full scans had 174,000 to 358,000 listings on Normal Horde
+  (114 has 360,000) and 28,000 to 53,000 on Roleplay PvP Horde (124 has 43,000). That does not prove the faction, and our
+  newest scans (22 Nov and 8 Dec) are too old to compare prices, so the app compares by itself.
+- **How the app tells houses apart:** share of items within 25% of our scan. Same house: 80 to 98% within hours, 52 to 65% after a day,
+  about 33% after a week. Other house: 23 to 28%. Below 40% on the same day, nothing from that house is used.
+- **Sales per day depends on how often you look:** the same 14 hours gave 0.34 million units gone with 2 scans, 0.77 with 3,
+  1.09 with 5 and 1.53 with 9. So only one snapshot per 6 hours is kept, plus the newest, and amounts are only compared
+  within one source (browse scans also count 10 to 15% more units than full scans).
+- **Not known yet:** whether gear listed as a stack has its `buyout` per stack or per piece (left out and counted in Settings),
+  the houses of other regions and rule sets, and how the numbers behave over days of real use.
+
 ## Ideas, not built
-- Prices between scans from Blizzard's web API. **Tested with our own key on 23 Dec: it works** (EU, `tools/test_forever_api.py`).
-  - `https://eu.api.blizzard.com/data/wow/ruleset/{id}/auctions/` lists the houses; `/auctions/{house}` has gear (`buyout`),
-    `/auctions/{house}/commodities` has stackable goods (`unit_price`), in copper, with `quantity`. Namespace `dynamic-forever-eu`.
-  - Every ruleset lists the same 15 houses. By another developer's check in game: Normal is 111 Alliance, 114 Horde, 117
-    Blackwater; Roleplay PvP is 123, 124, 125. Compare with our own scans before relying on it.
-  - House 114: 219,046 gear listings and 141,121 stackable. House 124: 19,325 and 23,492.
-  - The data was 1 h 40 min old when read, so "hourly" is the goal, not a promise.
-  - Blizzard has not documented it. Each user needs a key; their terms are reported to allow keeping data for 30 days.
 - Comparing houses, with the 15% cut at Blackwater.
 - Auctions ending soon with a low bid.
 

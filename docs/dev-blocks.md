@@ -13,13 +13,17 @@ Rules for each block:
 6. Betas `2.8.1-beta.N`, bundled, one a day at most. No stable without the owner. Never touch game files while WoW runs.
 7. End: schedule the next block 25 minutes after this block's start. Around 300k context, hand over to a fresh session.
 
-Weekly plan: 67% at 23 Dec 03:35, 0.4% an hour up to 100% on Sat 26 Dec 14:00. A block costs about 1% (the week is shared with
+Weekly plan (71% used at 23 Dec 03:57): 67% at 23 Dec 03:35, 0.4% an hour up to 100% on Sat 26 Dec 14:00. A block costs about 1% (the week is shared with
 the other projects), so the next block waits until the plan has caught up with the use.
 
 Open bugs found (take these first):
 - Login recap and relisting look for "sold" lines from chat, which this client never sends (none in 824 real log lines);
   let them use the sale mail ("invoice") too.
 - Setting "Auction duration" (app) still defaults to 2, chosen when that was thought to be 24 hours; it is 8.
+- Scans of 21 Nov 19:46 and 23 Nov 01:55 are filed under the Normal realm but are from the Roleplay PvP house (size and prices).
+  Check that scans made since the realm fix are filed right.
+- Prices from Blizzard: once the owner has entered the key and made a Full scan the same day, read the comparison and the number of
+  stacked gear listings in Settings.
 
 ## Log
 | Start | Done | Tests | Next |
@@ -27,3 +31,4 @@ Open bugs found (take these first):
 | 22 Dec 21:59 | Income breakdown: repair and junk mix-up, wrong last week, clock change, old weeks in the app | Addon tests, app opens with every tab; not tried in game | Talent reset countdown |
 | 22 Dec 22:24 | Talent reset month kept, professions in every game language, skill-up crafts up to the cap | Addon tests; not tried in game | UI pass: check step 2 onwards against the code |
 | 23 Dec 03:30 | Owner request: market and tools research (MARKET_RESEARCH.md); real auction lengths and deposits; expired auctions from the mail | Addon tests, app opens with every tab; not tried in game | Sale mail in the login recap and relisting |
+| 23 Dec 03:36 | Prices between scans from Blizzard's web API in the app (owner request) | Addon tests with a faked API, app opens with every tab, update with 359,000 made-up listings held the window up for 0.3 s at most; not tried with a real key | Owner enters the key; sale mail in the login recap and relisting |

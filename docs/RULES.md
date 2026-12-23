@@ -20,6 +20,8 @@ Add-On Development Policy). Those rules are what counts, not this page.
   list back as an addon file that the game loads on the next /reload.
 - It does not read the game's memory, inject anything, send key presses to the game, or log in to your account.
 - It never asks for your password.
+- Prices between your scans come from Blizzard's own web service for developers, with a free key of your own. This is off until
+  you turn it on. The key's secret is stored encrypted on your PC and only sent to Blizzard, and the prices are deleted after 30 days.
 
 ## Your data
 - Anonymous combat data (class, build, spell orders, fight times, no names) is shared only if the switch is on.

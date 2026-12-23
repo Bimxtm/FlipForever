@@ -15,6 +15,9 @@
 - **Reports from the game** (beta 2): `/ff bug`, `/ff suggest`, Report a bug button; gear finder stat gains; Advisor steps pinned on the map.
 - **Beta 3:** the combat helper tests the spell orders from written class guides; UI and content pass (one window style, grouped Settings in game and app, `/ff help`, Talents button, Clear pins, minimap pin tooltips); Rules page in the app's Community; choose an older version; controller support (bindable combat, emergency and arrow actions, gamepad buttons in Set key, readable button names); quest log Pin on map button; Advisor class quests use their learned next spot; leveling route guide (approved suggestion).
 
+## Next release (built, not released)
+- **Prices between your scans** from Blizzard's web API, in the app (owner request 23 Dec). Next: check it with a real key, then more regions and rule sets.
+
 ## Planned
 - **Leveling route guide, next:** positions for the towns in WoW: Forever's own zones (learned as you play), and moving on when you reach the town.
 - **Autopilot rework:** the auction house autopilot is off until it is reworked.

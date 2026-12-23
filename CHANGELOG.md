@@ -3,7 +3,10 @@
 All notable changes to FlipForever. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- App: auction prices between your scans, from Blizzard's own web service, about once an hour while the app is open (Settings, Prices between your scans). Needs a free key of your own from Blizzard; the page explains how to get one and has a Test button. The secret is stored encrypted on your PC. Prices are compared with your own scan of the same day and not used when they don't fit, and are deleted after 30 days. Normal and Roleplay PvP realms in Europe so far. Own switch, off at first.
 ### Changed
+- App: reading the price history is about twice as fast.
 - Auction length by sell speed: WoW: Forever's lengths are 2, 8 and 24 hours, not 12, 24 and 48. Items that used to go up for the shortest length mostly ran for only 2 hours. Now only very fast sellers (72 or more a day) go up for 2 hours, fast ones (12 or more) for 8 and the rest for 24, or 8 when the 24 hour deposit is too high for the item's price.
 ### Fixed
 - Expired auctions are read from the mail. They were not recorded before, so sell chances, the pause for items that keep expiring, the expiry saver and relisting only knew about sales.

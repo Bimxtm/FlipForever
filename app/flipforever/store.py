@@ -89,6 +89,7 @@ def connect() -> sqlite3.Connection:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(DB_PATH, check_same_thread=False)
     con.row_factory = sqlite3.Row
+    con.execute("PRAGMA cache_size=-65536")     # 64 MB: with the 2 MB default, reading 14 days of prices takes seconds
     con.executescript(SCHEMA)
     return con
 
@@ -172,6 +173,9 @@ class Settings:
     beta_updates: bool = False    # also offer beta versions (pre-releases) for testing
     version_picker: bool = True   # About & updates: choose and install an older version
     addon_match_app: bool = False  # set when going back to an older version: the addon follows it once
+    api_prices: bool = False      # prices between your scans from Blizzard's web API (blizzard_prices.py)
+    api_client: str = ""          # your own API key for it
+    api_secret: str = field(default="", repr=False)
     github_token: str = ""        # only needed while the GitHub repository is private (stays on this PC)
     character: str = ""           # selected character ("" = all characters)
     budgets: dict = field(default_factory=dict)   # "Name @ Realm - Faction" -> gold
@@ -188,7 +192,8 @@ class Settings:
         try:
             data = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
             known = {k: v for k, v in data.items() if k in cls.__dataclass_fields__}
-            known["github_token"] = unprotect(known.get("github_token", ""))
+            for k in ("github_token", "api_secret"):
+                known[k] = unprotect(known.get(k, ""))
             return cls(**known)
         except (OSError, ValueError, TypeError):
             return cls()
@@ -197,6 +202,8 @@ class Settings:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         data = asdict(self)
         data["github_token"] = protect(self.github_token)   # never stored in plain text
+        enc = protect(self.api_secret)
+        data["api_secret"] = enc if enc.startswith(_PREFIX) else ""     # no encryption on this PC: not stored at all
         SETTINGS_PATH.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
     # derived paths

@@ -7307,4 +7307,105 @@ for _t, _dep in ((1000, 10), (2000, 40)):
     _dc.execute("INSERT INTO events (realm, char, t, e, id, name, q, p, dep) VALUES ('R', 'C', ?, 'post', 1708, 'Sweet Nectar', 4, 107, ?)", (_t, _dep))
 _dl = _engine.build_ledger(_dc, "R")
 assert _dl.items[1708].dep_unit == 10 and _dl.items[1708].deposits_paid == 50
+
+# --- prices from Blizzard's web API (faked, never the real one)
+from flipforever import blizzard_prices as _bp  # noqa: E402
+import dataclasses as _dataclasses, os as _os, tempfile as _tempfile  # noqa: E402,E401
+from email.utils import formatdate as _formatdate  # noqa: E402
+_N, _RP, _T0 = "CAMWOW EU4 Realm 1 PvE - Horde", "RPPvP - Horde", 1800000000
+assert [_bp.house(r) for r in (_N, _N.replace("Horde", "Alliance"), _RP, "RPPvP - Alliance")] == [(2, 114), (2, 111), (15, 124), (15, 123)]
+assert not any(_bp.house(r) for r in ("PvP - Horde", "Hardcore - Horde", "Ragnaros - Horde", " - Horde", "CAMWOW US1 Realm 1 PvE - Horde", "RPPvP - Neutral"))
+_mk = lambda *rows, key="unit_price": [{"id": n, "item": {"id": i}, key: p, "quantity": q} for n, (i, p, q) in enumerate(rows)]
+assert _bp.summarize(_mk((1, 50, 1), (1, 10, 1), (1, 20, 6), (2, 7, 3)), "unit_price") == ({1: (10, 20, 8, 3), 2: (7, 7, 3, 1)}, 0)
+assert _bp.summarize([{"item": {"id": 5}, "bid": 9, "quantity": 1}, *_mk((5, 900, 1), (5, 100, 4), key="buyout")], "buyout") == ({5: (900, 900, 1, 1)}, 1)
+assert list(_bp.listings(_json.dumps({"_links": {"self": "auctions/1"}, "auctions": [{"a": 1}, {"b": [2]}]}, indent=1))) == [{"a": 1}, {"b": [2]}]
+assert list(_bp.listings('{"auctions":[]}')) == []
+
+_wow = _tempfile.mkdtemp()
+_os.makedirs(_os.path.join(_wow, "WTF"))
+def _portal(name):
+    with open(_os.path.join(_wow, "WTF", "Config.wtf"), "w") as f:
+        f.write(f'SET locale "enUS"\nSET portal "{name}"\n')
+_portal("EU")
+_api = {"t": _T0, "factor": 1.0, "calls": [], "token": 200, "body": None}
+def _fake(url, headers, data=None):
+    if "oauth" in url:
+        return _api["token"], None, b'{"access_token": "tok"}'
+    assert headers["Authorization"] == "Bearer tok" and "s3cret" not in url
+    _api["calls"].append(url.split("?")[0].split("/ruleset/")[1])
+    if headers.get("If-Modified-Since") == _formatdate(_api["t"], usegmt=True):
+        return 304, None, b""
+    goods = "commodities" in url
+    rows = _mk(*[(i + (1000 if goods else 0), int(1000 * _api["factor"]), 1) for i in range(1, 301)], key="unit_price" if goods else "buyout")
+    return 200, _formatdate(_api["t"], usegmt=True), _api["body"] or _json.dumps({"auctions": rows}).encode()
+_ac = _sqlite3.connect(":memory:")
+_ac.row_factory = _sqlite3.Row
+_ac.executescript(_store.SCHEMA)
+def _own(t, realm=_RP, price=1000):
+    _ac.execute("INSERT INTO scans VALUES (?,?,'full',600)", (realm, t))
+    _ac.executemany("INSERT INTO prices VALUES (?,?,?,?,?,1,1,1)", [(realm, t, i, price, price) for i in [*range(1, 301), *range(1001, 1301)]])
+_own(_T0 - 3600)
+_aset = _store.Settings(wow_path=_wow, api_prices=True, api_client="id", api_secret="s3cret")
+_times = lambda src="api-gear", realm=_RP: [r[0] - _T0 for r in _ac.execute("SELECT t FROM scans WHERE src=? AND realm=? ORDER BY t", (src, realm))]
+_count = lambda: tuple(_ac.execute("SELECT COALESCE(SUM(full=1),0), COALESCE(SUM(full=2),0), COALESCE(SUM(full=3),0) FROM prices").fetchone())
+_run = lambda now=None, **kw: _bp.update(_ac, _dataclasses.replace(_aset, **kw), _fake, now or _api["t"] + 60)
+def _fails(text, **kw):
+    try:
+        _run(**kw)
+    except _bp.PriceError as e:
+        assert text in str(e) and "s3cret" not in str(e), e
+        return
+    raise AssertionError("no error: " + text)
+_run(api_prices=False)
+_run(api_secret="")
+assert _api["calls"] == [] and _count() == (600, 0, 0)
+_run()
+assert _api["calls"] == ["15/auctions/124", "15/auctions/124/commodities"] and _count() == (600, 300, 300), (_api["calls"], _count())
+assert _engine.get_param(_ac, _RP, "api_match") == 1.0 and _engine.last_scan(_ac, _RP)["t"] == _T0 - 3600
+_run()                                       # nothing new: 304, nothing stored twice
+assert _count() == (600, 300, 300)
+for _h in range(1, 14):                      # hourly: one kept every 6 hours, plus the newest
+    _api["t"] = _T0 + _h * 3600
+    _run()
+assert _times() == _times("api-goods") == [0, 6 * 3600, 12 * 3600, 13 * 3600], _times()
+assert _count() == (600, 1200, 1200)
+_m = _engine.market_model(_ac, _RP, _api["t"])[1]
+assert _m.cur_t == _api["t"] and _m.vol_day == 0 and _m.nscans == 5, _m
+# amounts of the two sources are never compared: 10 against 7 is no sale, 7 to 5 in the same source is
+_ac.executemany("INSERT INTO prices VALUES ('M',?,1,5,5,?,1,?)", [(_T0, 10, 1), (_T0 + 3600, 7, 3), (_T0 + 43200, 10, 1), (_T0 + 46800, 7, 3)])
+assert _engine.market_model(_ac, "M", _T0 + 46800)[1].vol_day == 0
+_ac.execute("UPDATE prices SET qty=5 WHERE realm='M' AND t=?", (_T0 + 46800,))
+assert abs(_engine.market_model(_ac, "M", _T0 + 46800)[1].vol_day - 0.7 * 2) < 1e-6
+_ac.execute("DELETE FROM prices WHERE realm='M'")
+# errors keep what is there
+_api["t"] += 3600
+_keep = _count()
+_api["token"] = 401; _fails("doesn't accept this key"); _api["token"] = 503; _fails("answer 503"); _api["token"] = 200
+for _b in (b'{"auctions": [{"id": 1, ', b'{"code": 1}', b'{"auctions": []}', b'{"auctions": [{"quantity": 1, "buyout": 5}]}'):
+    _api["body"] = _b
+    _fails("looks different")
+_api["body"] = None
+_portal("US"); _fails("No prices for your realms"); _portal("EU")
+assert _count() == _keep
+# prices far from your own scan of the day: another house, so none are used, until a new scan fits
+_own(_api["t"] - 60, price=2000)
+_run()
+assert _count() == (1200, 0, 0) and "not used" in _bp.report(_ac, str), _bp.report(_ac, str)
+_api["t"] += 5 * 86400
+_run()
+assert _count() == (1200, 0, 0)              # the scan is too old to compare now, the verdict stays
+_own(_api["t"] + 60)
+_run()
+assert _count() == (1800, 300, 300) and "100% close" in _bp.report(_ac, str)
+# deleted after 30 days, also with the switch off; your own scans stay
+_run(now=_api["t"] + 30 * 86400 + 1, api_prices=False)
+assert _count() == (1800, 0, 0) and _bp.updated(_ac, _RP) is None
+assert "The key works." in _bp.test_key("id", "s3cret", _fake) and "first" in _bp.test_key("id", "", _fake)
+# the secret is encrypted in the settings file (or left out where Windows can't), and not in the settings' own text
+_keep, _store.SETTINGS_PATH, _store.DATA_DIR = (_store.SETTINGS_PATH, _store.DATA_DIR), pathlib.Path(_wow) / "settings.json", pathlib.Path(_wow)
+_aset.save()
+assert "s3cret" not in _store.SETTINGS_PATH.read_text(encoding="utf-8") and "s3cret" not in repr(_aset)
+assert _store.Settings.load().api_secret == ("s3cret" if _os.name == "nt" else "")
+_store.SETTINGS_PATH, _store.DATA_DIR = _keep
+print("prices from Blizzard: houses, thinning, comparison, 30 days, secret")
 print("ALL ADDON TESTS PASSED")

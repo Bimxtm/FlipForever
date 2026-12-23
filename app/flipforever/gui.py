@@ -1,6 +1,7 @@
 """FlipForever desktop app (tkinter, no extra installs needed)."""
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
 import math
 import os
@@ -15,7 +16,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 import sys
 import webbrowser
 
-from . import demo, engine, i18n, store, updater
+from . import blizzard_prices, demo, engine, i18n, store, updater
 from .i18n import tr
 from .engine import money
 from .version import GITHUB_REPO, VERSION
@@ -113,6 +114,7 @@ class App(tk.Tk):
         self.refresh()
         self.after(3000, self._watch)
         self.after(1500, self._startup_updates)
+        self.prices_busy, self.prices_job = False, self.after(5000, self._update_prices)
 
     # ------------------------------------------------------------- window size/position
     def _restore_window(self):
@@ -1098,6 +1100,9 @@ class App(tk.Tk):
             if key == "realized":       # sales with no known buy price are shown apart, not as profit
                 self.realized_note = tk.StringVar()
                 ttk.Label(f, textvariable=self.realized_note, style="Card.TLabel").pack(anchor="w")
+            if key == "scan":           # prices from Blizzard's web API between the scans
+                self.scan_note = tk.StringVar()
+                ttk.Label(f, textvariable=self.scan_note, style="Card.TLabel").pack(anchor="w")
             if key == "week":           # gold goals (Settings): progress today and this week
                 self.goal_note = tk.StringVar()
                 ttk.Label(f, textvariable=self.goal_note, style="Card.TLabel").pack(anchor="w")
@@ -2042,6 +2047,9 @@ class App(tk.Tk):
             if kind == "bool":
                 v = tk.BooleanVar(value=val)
                 w = ttk.Checkbutton(f, variable=v)
+            elif kind == "secret":
+                v = tk.StringVar(value=val)
+                w = ttk.Entry(f, textvariable=v, width=width, show="*")
             elif kind == "combo":
                 v = tk.StringVar(value=val)
                 w = ttk.Combobox(f, textvariable=v, values=values or [], width=width)
@@ -2104,6 +2112,29 @@ class App(tk.Tk):
         add("Daily profit goal", "goal_day_gold", width=12, hint="gold; progress under Last 7 days on the Dashboard (0 = off)")
         add("Weekly profit goal", "goal_week_gold", width=12, hint="gold; 0 = off")
         add("Let it tune the margin itself", "autotune", "bool", hint="the self-improving part: tightens after losses, loosens when winning")
+        section("Prices between your scans")
+        add("Blizzard auction prices", "api_prices", "bool",
+            hint="about once an hour while the app is open; your own scans still count, and buying still checks the live price in game")
+        add("Client ID", "api_client", width=40, hint="of your own free key from Blizzard (see below)")
+        add("Client secret", "api_secret", "secret", 40, hint="stored encrypted on this PC and only sent to Blizzard")
+        keys = ttk.Frame(f)
+        keys.grid(row=row, column=1, columnspan=2, sticky="w", pady=(2, 4))
+        ttk.Button(keys, text="Get a free key", command=lambda: webbrowser.open(blizzard_prices.KEY_PAGE)).pack(side="left")
+        self.prices_test = ttk.Button(keys, text="Test", command=self._test_prices_key)
+        self.prices_test.pack(side="left", padx=8)
+        self.prices_note = tk.StringVar()
+        ttk.Label(keys, textvariable=self.prices_note, wraplength=460, justify="left").pack(side="left")
+        row += 1
+        ttk.Label(f, text="Sign in on Blizzard's page and create a client. Its name must be one nobody else uses, so add some numbers: "
+                          "a taken name only shows \"500 INTERNAL_SERVER_ERROR\". Copy the client ID and the secret here, click Test, "
+                          "turn the switch on and save. Normal and Roleplay PvP realms in Europe so far. Prices from Blizzard are "
+                          "deleted after 30 days.",
+                  style="Muted.TLabel", wraplength=760, justify="left").grid(row=row, column=0, columnspan=3, sticky="w")
+        row += 1
+        self.prices_state = tk.StringVar()
+        ttk.Label(f, textvariable=self.prices_state, wraplength=760, justify="left").grid(
+            row=row, column=0, columnspan=3, sticky="w", pady=(4, 0))
+        row += 1
         section("Automation")
         add("Auto-import when the game saves", "auto_import", "bool", hint="watches for /reload or logout")
         add("Auto-build the shopping list after a new scan", "auto_build", "bool",
@@ -2194,8 +2225,93 @@ class App(tk.Tk):
         if accts and self.vars["account"][0].get() not in accts:
             self.vars["account"][0].set(accts[0])
 
+    # ------------------------------------------------------------- prices from Blizzard's web API
+    def _in_background(self, work, done):
+        """Run work() in a thread, then done(its result) in the window's own thread."""
+        res = []
+        threading.Thread(target=lambda: res.append(work()), daemon=True).start()
+
+        def wait():
+            if res:
+                done(res[0])
+            else:
+                self.after(200, wait)
+        wait()
+
+    def _test_prices_key(self):
+        client, secret = (self.vars[k][0].get().strip() for k in ("api_client", "api_secret"))
+        self.prices_test.configure(state="disabled")
+        self.prices_note.set("Asking Blizzard...")
+
+        def work():
+            try:
+                return blizzard_prices.test_key(client, secret)
+            except Exception as e:  # noqa: BLE001
+                return f"The test failed ({type(e).__name__})."
+
+        def done(text):
+            self.prices_note.set(text)
+            self.prices_test.configure(state="normal")
+        self._in_background(work, done)
+
+    def _update_prices(self):
+        """About every hour: new prices from Blizzard, and delete the ones older than 30 days."""
+        if self.prices_busy:            # started by Save during an update: run again with the new settings
+            self.after(2000, self._update_prices)
+            return
+        self.prices_busy = True
+        self.after_cancel(self.prices_job)
+        settings, realm = dataclasses.replace(self.settings), self.realm
+
+        def work():
+            con = None
+            try:
+                con = store.connect()        # its own connection: the window keeps working with the other one
+                con.execute("PRAGMA busy_timeout=30000")
+                error, ready = "", None
+                try:
+                    blizzard_prices.update(con, settings)
+                except blizzard_prices.PriceError as e:
+                    error = str(e)
+                if realm and con.total_changes:           # also after an error: a part may have arrived before it
+                    ready = (realm, *self._market(con, realm))
+                return error, ready
+            except Exception as e:  # noqa: BLE001
+                traceback.print_exc()
+                return f"Updating the prices failed ({type(e).__name__}).", None
+            finally:
+                if con:
+                    con.close()
+
+        def done(result):
+            error, ready = result
+            self.prices_busy, self.prices_error = False, error
+            self.prices_job = self.after(600_000 if error else 3_600_000, self._update_prices)
+            if ready and ready[0] == self.realm:
+                self.refresh(ready=ready)
+            else:
+                self._show_prices_state()
+        self._in_background(work, done)
+
+    def _market(self, con, realm):
+        return (engine.market_model(con, realm), engine.price_trends(con, realm),
+                engine.best_days(con, realm) if self.settings.best_day else {})
+
+    def _show_prices_state(self):
+        s = self.settings
+        t = blizzard_prices.updated(self.con, self.realm) if self.realm else None
+        self.scan_note.set(f"Blizzard prices: {ago(t)}" if t and s.api_prices else "")
+        if not s.api_prices:
+            text = "Off."
+        elif not (s.api_client and s.api_secret):
+            text = "Enter your client ID and secret to start."
+        else:
+            text = "\n".join(x for x in (getattr(self, "prices_error", ""), blizzard_prices.report(self.con, ago)) if x)
+        self.prices_state.set(text or "No prices yet, the first update takes a minute.")
+
     def save_settings(self, quiet=False):
         old_default = self.settings.budget_gold
+        old_key = (self.settings.api_prices, self.settings.api_client, self.settings.api_secret)
         for key, (v, kind) in self.vars.items():
             cur = getattr(self.settings, key)
             raw = v.get()
@@ -2228,6 +2344,8 @@ class App(tk.Tk):
             else:
                 self.status("Settings saved.")
         self.refresh()
+        if old_key != (self.settings.api_prices, self.settings.api_client, self.settings.api_secret):
+            self._update_prices()
         return True
 
     def clear_blacklist(self):
@@ -2509,14 +2627,15 @@ class App(tk.Tk):
             self.refresh()
 
     # ------------------------------------------------------------- refresh everything
-    def refresh(self, commit_tuning=False):
+    def refresh(self, commit_tuning=False, ready=None):
         try:
-            self._refresh(commit_tuning)
+            self._refresh(commit_tuning, ready)
         except Exception:  # noqa: BLE001
             traceback.print_exc()
             self.status("Something went wrong while refreshing - see the console.")
 
-    def _refresh(self, commit_tuning):
+    def _refresh(self, commit_tuning, ready=None):
+        """ready: (realm, model, trends, best days) when a background thread has worked them out already."""
         all_realms = engine.realms(self.con)
         self.realm_box["values"] = all_realms
         realm = self.settings.realm if self.settings.realm in all_realms else (all_realms[0] if all_realms else None)
@@ -2524,6 +2643,7 @@ class App(tk.Tk):
         self.realm_var.set(realm or "")
         addon = self.settings.addon_path()
         installed = bool(addon and (addon / "FlipForever.toc").exists())
+        self._show_prices_state()
         self.addon_state.set(("Addon: installed at " + str(addon)) if installed else "Addon: not installed yet")
         # characters on this realm: each has its own gold, bags, budget and shopping list
         self.chars = engine.characters(self.con, realm) if realm else {}
@@ -2558,15 +2678,13 @@ class App(tk.Tk):
             self._deal_ids = {}
             return
         names = engine.item_names(self.con, realm)
-        self.model = engine.market_model(self.con, realm)
+        # best day to buy (switch best_day): the weekday each item was cheapest lately
+        self.model, self.trends, self.best_days = ready[1:] if ready and ready[0] == realm else self._market(self.con, realm)
         # learning uses every character's trades; stock/profit/lists are per character
         self.ledger_all = engine.build_ledger(self.con, realm)
         self.ledger = engine.build_ledger(self.con, realm, char) if char else self.ledger_all
         self.learned = engine.learn(self.con, realm, self.settings, self.ledger_all, self.model, commit_tuning=commit_tuning)
         self.deals = engine.recommend(self.settings, self.model, self.learned, self.ledger_all, names, holder=self.ledger)
-        self.trends = engine.price_trends(self.con, realm)
-        # best day to buy (switch best_day): the weekday each item was cheapest lately
-        self.best_days = engine.best_days(self.con, realm) if getattr(self.settings, "best_day", True) else {}
         s = engine.summary(self.con, realm, self.ledger, self.model)
         self.cards["realized"].set(money(s["realized"], True))
         self.realized_note.set(f"+ {money(s['other_income'], True)} loot and older stock" if s.get("other_income") else "")
