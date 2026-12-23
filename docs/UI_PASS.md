@@ -27,6 +27,16 @@ Open in the addon (seen on the app's Advisor page):
 
 To look at in game: the Professions planner after visiting a profession trainer.
 
+## Third pass: the addon's windows (owner request, 23 Dec: "also the addon"), next up, before the open bugs
+The same polish as in the app. One window per commit, most used first; layout and wording only, every switch keeps its key.
+- [ ] Shared window frame (`FF:Window` in Core.lua): the app's dark colours, green title, calm buttons and scroll bars in one place.
+- [ ] Main panel at the auction house (UI.lua).
+- [ ] Hub: Overview and tabs, Settings with 100+ switches (headings, spacing, explanations that fit) (Hub.lua).
+- [ ] Advisor (Advisor/Advisor.lua), Professions planner (Professions.lua), talents (Advisor/TalentOverlay.lua).
+- [ ] Talk window (Dialect.lua) and the strips at merchant and mailbox.
+Check in each: text running out of its box (also German and Russian), unknown prices shown as 0c, numbers lined up,
+useful empty windows. The game can't be opened from here: ask the owner for a screenshot of each window.
+
 # First pass (22 Nov)
 Steps 1 to 4 shipped in 2.7.1-beta.3; step 5 is continued by the list above.
 
