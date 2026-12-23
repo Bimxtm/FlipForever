@@ -13,13 +13,11 @@ local GOLD = { 0.88, 0.63, 0.25 }
 ---------------------------------------------------------------------------
 -- Small widget helpers
 ---------------------------------------------------------------------------
-local function skin(f, alpha)
+local function skin(f, alpha, header)
   -- the same window style as every other FlipForever window (Core.lua FF:Window), same size setting
   local FF = FlipForever
   if FF and FF.WINDOW_BACKDROP and f.SetBackdrop then
-    f:SetBackdrop(FF.WINDOW_BACKDROP)
-    f:SetBackdropColor(0.05, 0.06, 0.08, alpha or 0.96)
-    f:SetBackdropBorderColor(0.2, 0.8, 0.5, 1)
+    FF:Skin(f, alpha, header)
     if FF.windows and f.SetScale then
       f:SetScale(FF:WindowScale())
       FF.windows[#FF.windows + 1] = f
@@ -57,7 +55,7 @@ local function restorePos(f, saveKey, default)
 end
 
 local function button(parent, text, width, onClick)
-  local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+  local b = FlipForever:FlatButton(nil, parent)
   b:SetSize(width, 22)
   b:SetText(text)
   b:SetScript("OnClick", onClick)
@@ -65,15 +63,15 @@ local function button(parent, text, width, onClick)
 end
 
 local function closeButton(parent, onClick)
-  local b = CreateFrame("Button", nil, parent, "UIPanelCloseButton")
-  b:SetPoint("TOPRIGHT", 2, 2)
-  b:SetSize(26, 26)
+  local b = FlipForever:CloseButton(parent)
+  b:SetPoint("TOPRIGHT", -4, -4)
+  b:SetSize(18, 18)
   if onClick then b:SetScript("OnClick", onClick) end
   return b
 end
 
 local function checkbox(parent, text, onClick)
-  local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+  local cb = FlipForever:FlatCheck(nil, parent)
   cb:SetSize(22, 22)
   cb.label = cb:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   cb.label:SetPoint("LEFT", cb, "RIGHT", 2, 0)
@@ -96,8 +94,8 @@ local function header(parent, label, y)
   local line = parent:CreateTexture(nil, "ARTWORK")
   line:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 0.35)
   line:SetHeight(1)
-  line:SetPoint("LEFT", fs, "RIGHT", 8, 0)
-  line:SetPoint("RIGHT", parent, "RIGHT", -4, 0)
+  line:SetPoint("TOPLEFT", parent, "TOPLEFT", 4, y - 16)
+  line:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -4, y - 16)
   return fs
 end
 
@@ -596,6 +594,7 @@ local function selectPage(key)
     local shown = t.key == key
     pages[t.key]:SetShown(shown)
     if shown then main.tabButtons[t.key]:Disable() else main.tabButtons[t.key]:Enable() end
+    FlipForever:Selected(main.tabButtons[t.key], shown)
   end
   ns.RefreshUI()
 end
@@ -605,7 +604,7 @@ local function buildMain()
   main:SetSize(PAGE_W + 24, PAGE_H + 80)
   main:SetFrameStrata("HIGH")
   main:SetToplevel(true)
-  skin(main)
+  skin(main, nil, 35)
   movable(main, "mainPos")
   restorePos(main, "mainPos", { "CENTER", UIParent, "CENTER", 0, 40 })
   closeButton(main)
@@ -686,7 +685,7 @@ local function buildTracker()
   tracker:SetSize(250, 30 + TRACK_LINES * 14 + 10)
   tracker:SetFrameStrata("MEDIUM")
   restorePos(tracker, "panelPos", { "TOPRIGHT", UIParent, "TOPRIGHT", -200, -220 })
-  skin(tracker, 0.85)
+  skin(tracker, 0.85, 23)
   movable(tracker, "panelPos")
   closeButton(tracker, function() ns.SetTrackerShown(false) end)
 

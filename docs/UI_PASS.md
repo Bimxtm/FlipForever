@@ -29,11 +29,13 @@ To look at in game: the Professions planner after visiting a profession trainer.
 
 ## Third pass: the addon's windows (owner request, 23 Dec: "also the addon"), next up, before the open bugs
 The same polish as in the app. One window per commit, most used first; layout and wording only, every switch keeps its key.
-- [ ] Shared window frame (`FF:Window` in Core.lua): the app's dark colours, green title, calm buttons and scroll bars in one place.
-- [ ] Main panel at the auction house (UI.lua).
-- [ ] Hub: Overview and tabs, Settings with 100+ switches (headings, spacing, explanations that fit) (Hub.lua).
-- [ ] Advisor (Advisor/Advisor.lua), Professions planner (Professions.lua), talents (Advisor/TalentOverlay.lua).
-- [ ] Talk window (Dialect.lua) and the strips at merchant and mailbox.
+- [x] Shared window frame (`FF:Window` in Core.lua): the app's dark colours, green title, calm buttons and scroll bars in one place.
+- [x] Main panel at the auction house (UI.lua): green Start button, gold rim instead of a gold flood while a deal waits, no gap where the autopilot button is off.
+- [ ] (look done, long labels wrap; number columns and the empty space on Overview still open) Hub: Overview and tabs, Settings with 100+ switches (headings, spacing, explanations that fit) (Hub.lua).
+- [ ] (look done; steps cut off at the end still open) Advisor (Advisor/Advisor.lua), Professions planner (Professions.lua), talents (Advisor/TalentOverlay.lua).
+- [x] Talk window (Dialect.lua), Gathering window and the strip at the merchant. Buttons on the game's own windows (mail, quest log) keep the game's look.
+- [ ] Text boxes and scroll bars still have the game's look.
+- [ ] German: "Report a bug", list summary and newer Settings texts are still English (translations wait for the owner).
 Check in each: text running out of its box (also German and Russian), unknown prices shown as 0c, numbers lined up,
 useful empty windows. The game can't be opened from here: ask the owner for a screenshot of each window.
 

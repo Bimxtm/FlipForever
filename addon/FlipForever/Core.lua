@@ -983,11 +983,108 @@ FF:On("PLAYER_LOGIN", function()
   end
 end)
 
--- One window style for every FlipForever window: dark backdrop with the green border, dragging with the
+-- One look for every FlipForever window, the same as the desktop app: flat dark panels with a thin line
+-- around them, a header strip with a green edge, flat buttons and check boxes.
+local WHITE = "Interface\\Buttons\\WHITE8X8"
+FF.COLORS = { bg = { 0.078, 0.090, 0.110 }, panel = { 0.110, 0.125, 0.153 }, card = { 0.176, 0.204, 0.255 },
+  line = { 0.224, 0.251, 0.302 }, accent = { 0.239, 0.863, 0.592 } }
+
+-- the panel itself; header = height of the title strip (nil: none)
+function FF:Skin(f, alpha, header)
+  local C = FF.COLORS
+  if f.SetBackdrop then
+    f:SetBackdrop(FF.WINDOW_BACKDROP)
+    f:SetBackdropColor(C.bg[1], C.bg[2], C.bg[3], alpha or 0.96)
+    f:SetBackdropBorderColor(C.line[1], C.line[2], C.line[3], 1)
+  end
+  if header then
+    local strip = f:CreateTexture(nil, "BACKGROUND", nil, 1)
+    strip:SetPoint("TOPLEFT", 1, -1)
+    strip:SetPoint("TOPRIGHT", -1, -1)
+    strip:SetHeight(header)
+    strip:SetColorTexture(C.panel[1], C.panel[2], C.panel[3], 1)
+    local edge = f:CreateTexture(nil, "BACKGROUND", nil, 2)
+    edge:SetPoint("TOPLEFT", 1, -1)
+    edge:SetPoint("TOPRIGHT", -1, -1)
+    edge:SetHeight(2)
+    edge:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], 1)
+  end
+end
+
+-- a flat button for our own windows; long texts end in "..." instead of running out of it.
+-- primary = the one that matters most in a window. FF:Selected marks the chosen one of a row.
+function FF:FlatButton(name, parent, primary)
+  local C = FF.COLORS
+  local b = CreateFrame("Button", name, parent)
+  b:SetSize(80, 22)
+  local bg = b:CreateTexture(nil, "BACKGROUND")
+  bg:SetAllPoints()
+  if primary then bg:SetColorTexture(0.10, 0.34, 0.25, 1) else bg:SetColorTexture(C.card[1], C.card[2], C.card[3], 1) end
+  local hover = b:CreateTexture(nil, "HIGHLIGHT")
+  hover:SetAllPoints()
+  hover:SetColorTexture(1, 1, 1, 0.08)
+  b.mark = b:CreateTexture(nil, "ARTWORK")
+  b.mark:SetPoint("BOTTOMLEFT")
+  b.mark:SetPoint("BOTTOMRIGHT")
+  b.mark:SetHeight(2)
+  b.mark:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], 1)
+  b.mark:Hide()
+  local fs = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  fs:SetPoint("LEFT", 3, 0)
+  fs:SetPoint("RIGHT", -3, 0)
+  fs:SetWordWrap(false)
+  b:SetFontString(fs)
+  b:SetNormalFontObject("GameFontHighlightSmall")
+  b:SetHighlightFontObject("GameFontHighlightSmall")
+  b:SetDisabledFontObject("GameFontDisableSmall")
+  b:SetPushedTextOffset(1, -1)
+  return b
+end
+
+function FF:Selected(b, on)
+  if on then b:LockHighlight() else b:UnlockHighlight() end
+  if b.mark then b.mark:SetShown(on and true or false) end
+end
+
+function FF:FlatCheck(name, parent)
+  local C = FF.COLORS
+  local c = CreateFrame("CheckButton", name, parent)
+  c:SetSize(22, 22)
+  local function box(size, color, sub)
+    local t = c:CreateTexture(nil, "BACKGROUND", nil, sub)
+    t:SetPoint("CENTER")
+    t:SetSize(size, size)
+    t:SetColorTexture(color[1], color[2], color[3], 1)
+  end
+  box(15, C.line, 1)
+  box(13, C.panel, 2)
+  c:SetCheckedTexture("Interface\\Buttons\\UI-CheckBox-Check")
+  local tick = c:GetCheckedTexture()
+  if tick then
+    if tick.SetDesaturated then tick:SetDesaturated(true) end
+    tick:SetVertexColor(C.accent[1], C.accent[2], C.accent[3])
+  end
+  local hover = c:CreateTexture(nil, "HIGHLIGHT")
+  hover:SetPoint("CENTER")
+  hover:SetSize(15, 15)
+  hover:SetColorTexture(1, 1, 1, 0.12)
+  return c
+end
+
+function FF:CloseButton(parent)
+  local b = self:FlatButton(nil, parent)
+  b:SetPoint("TOPRIGHT", -6, -6)
+  b:SetText("x")
+  b:SetScript("OnClick", function() parent:Hide() end)
+  b:SetSize(20, 20)
+  self:PadFriendly(b)
+  return b
+end
+
+-- FF:Window makes the window itself: the look above, dragging with the
 -- position saved in settings[pos], kept on screen, Escape and a close button (unless turned off).
 -- opts: pos (settings key), strata, alpha, default ({ point, x, y } to place it now), escape, close
-FF.WINDOW_BACKDROP = { bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-  tile = true, tileSize = 16, edgeSize = 14, insets = { left = 4, right = 4, top = 4, bottom = 4 } }
+FF.WINDOW_BACKDROP = { bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 }
 -- Window size for every FlipForever window (Settings, Window size): 80% to 110%, default 90%.
 FF.WINDOW_SCALES = { 0.8, 0.9, 1.0, 1.1 }
 FF.windows = {}
@@ -1010,11 +1107,7 @@ function FF:Window(name, width, height, opts)
   end
   f:SetFrameStrata(opts.strata or "MEDIUM")
   f:SetClampedToScreen(true)
-  if f.SetBackdrop then
-    f:SetBackdrop(FF.WINDOW_BACKDROP)
-    f:SetBackdropColor(0.05, 0.06, 0.08, opts.alpha or 0.96)
-    f:SetBackdropBorderColor(0.2, 0.8, 0.5, 1)
-  end
+  FF:Skin(f, opts.alpha, 31)
   if opts.pos then
     f:SetMovable(true)
     f:EnableMouse(true)
@@ -1032,9 +1125,7 @@ function FF:Window(name, width, height, opts)
   end
   if name and opts.escape ~= false then tinsert(UISpecialFrames, name) end
   if opts.close ~= false then
-    f.close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
-    f.close:SetPoint("TOPRIGHT", 2, 2)
-    FF:PadFriendly(f.close)
+    f.close = FF:CloseButton(f)
   end
   return f
 end

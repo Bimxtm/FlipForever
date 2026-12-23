@@ -9,7 +9,7 @@ local frame, mmButton, capture
 
 -- Small widget helpers ---------------------------------------------------------------------------
 local function button(parent, text, w, onClick)
-  local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+  local b = FF:FlatButton(nil, parent)
   b:SetSize(w, 22)
   b:SetText(FF:T(text))
   b:SetScript("OnClick", onClick)
@@ -17,7 +17,7 @@ local function button(parent, text, w, onClick)
 end
 
 local function check(parent, label, onClick)
-  local c = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+  local c = FF:FlatCheck(nil, parent)
   c:SetSize(24, 24)
   c.text = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   c.text:SetPoint("LEFT", c, "RIGHT", 2, 0)
@@ -34,10 +34,10 @@ local function heading(parent, label, y)
   fs:SetPoint("TOPLEFT", 16, y)
   fs:SetText(FF:T(label))
   local line = parent:CreateTexture(nil, "ARTWORK")
-  line:SetColorTexture(0.2, 0.8, 0.5, 0.35)
+  line:SetColorTexture(FF.COLORS.line[1], FF.COLORS.line[2], FF.COLORS.line[3], 1)
   line:SetHeight(1)
-  line:SetPoint("LEFT", fs, "RIGHT", 8, 0)
-  line:SetPoint("RIGHT", parent, "RIGHT", -16, 0)
+  line:SetPoint("TOPLEFT", parent, "TOPLEFT", 16, y - 16)
+  line:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -16, y - 16)
   return fs
 end
 
@@ -51,9 +51,7 @@ local function startCapture(label, onKey)
     capture:SetSize(320, 90)
     capture:SetPoint("CENTER", 0, 120)
     capture:SetFrameStrata("DIALOG")
-    capture:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-      tile = true, tileSize = 16, edgeSize = 14, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
-    capture:SetBackdropColor(0.05, 0.06, 0.08, 0.97)
+    FF:Skin(capture, 0.97)
     capture:SetBackdropBorderColor(1, 0.82, 0, 1)
     capture.text = capture:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     capture.text:SetPoint("CENTER")
@@ -180,7 +178,11 @@ local function buildList(f)
   pg:SetAllPoints(f)
   pg.summary = text(pg, "GameFontNormal", 16, -64, 368)
   local cols = { { "Item", 20 }, { "Now", 140 }, { "Max", 196 }, { "Profit", 252 }, { "Got", 306 }, { "Skip", 344 } }
-  for _, c in ipairs(cols) do text(pg, "GameFontDisableSmall", c[2], -86):SetText(FF:T(c[1])) end
+  for i, c in ipairs(cols) do
+    local fs = text(pg, "GameFontDisableSmall", c[2], -86, (cols[i + 1] and cols[i + 1][2] or 394) - c[2] - 2)
+    fs:SetWordWrap(false)
+    fs:SetText(FF:T(c[1]))
+  end
   pg.rows = {}
   for i = 1, LIST_ROWS do
     local y = -102 - (i - 1) * 22
@@ -376,7 +378,7 @@ function H:RefreshList()
       w.name:SetText(c .. r.name .. "|r")
       w.now:SetText(r.now and ((r.status == "deal" and "|cff33ff99" or "") .. FF:Money(r.now)) or "-")
       w.max:SetText(r.live and "live" or FF:Money(r.max or 0))
-      w.profit:SetText(r.profit and ((r.profit > 0 and "|cff33ff99" or "|cffff8080") .. FF:Money(r.profit) .. "|r") or "-")
+      w.profit:SetText(r.profit and ((r.profit > 0 and "|cff33ff99" or "|cffff8080-") .. FF:Money(math.abs(r.profit)) .. "|r") or "-")
       w.skip:SetChecked(r.status == "skipped")
     end
   end
@@ -441,7 +443,7 @@ function H:SelectTab(name)
   H.tab = name
   for key, page in pairs(frame.pages) do page:SetShown(key == name) end
   for key, b in pairs(frame.tabs) do
-    if key == name then b:LockHighlight() else b:UnlockHighlight() end
+    FF:Selected(b, key == name)
   end
   H:Refresh()
 end
@@ -451,11 +453,11 @@ local function build()
   local f = FF:Window("FlipForeverHub", 400, 600, { pos = "hubPos", default = { "CENTER", -200, 40 } })
 
   local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-  title:SetPoint("TOPLEFT", 16, -14)
+  title:SetPoint("TOPLEFT", 16, -8)
   title:SetText("|cff33ff99Flip|rForever")
   -- the Advisor from every tab (also: right-click the minimap coin, /ff guide, or a key in Key Bindings)
   f.advisorBtn = button(f, "Advisor", 80, function() FF.Advisor:Toggle() end)
-  f.advisorBtn:SetPoint("TOPRIGHT", -30, -10)
+  f.advisorBtn:SetPoint("TOPRIGHT", -32, -5)
   -- bug reports and suggestions go to the FlipForever app, which sends them (Community page)
   f.reportBtn = button(f, "Report a bug", 100, function() FF:AskReport("bug") end)
   f.reportBtn:SetPoint("RIGHT", f.advisorBtn, "LEFT", -6, 0)
@@ -465,7 +467,7 @@ local function build()
   -- Settings scroll (mouse wheel or the bar on the right): every feature can be switched here
   local scroll = CreateFrame("ScrollFrame", "FlipForeverHubSettings", f, "UIPanelScrollFrameTemplate")
   scroll:SetPoint("TOPLEFT", 0, -58)
-  scroll:SetPoint("BOTTOMRIGHT", -28, 30)
+  scroll:SetPoint("BOTTOMRIGHT", -28, 44)
   local pg = CreateFrame("Frame", nil, scroll)
   pg:SetSize(372, 1256)
   scroll:SetScrollChild(pg)
@@ -476,7 +478,7 @@ local function build()
   f.tabs = {}
   for i, t in ipairs(TABS) do
     local b = button(f, t[2], 88, function() H:SelectTab(t[1]) end)
-    b:SetPoint("TOPLEFT", 16 + (i - 1) * 92, -34)
+    b:SetPoint("TOPLEFT", 16 + (i - 1) * 92, -36)
     f.tabs[t[1]] = b
   end
 
@@ -489,16 +491,23 @@ local function build()
   end
   local function row(c, h)
     c:SetPoint("TOPLEFT", 14, fy)
+    -- a long label takes a second line instead of being cut off
+    if not h and c.text and c.text.SetWordWrap then
+      c.text:SetWordWrap(true)
+      local text = c.text:GetStringHeight()
+      h = math.max(22, (tonumber(text) or 0) + 8)
+      c:SetPoint("TOPLEFT", 14, fy - (h - 22) / 2)
+    end
     fy = fy - (h or 22)
     return c
   end
-  local function note(text)
+  local function note(text, h)
     local fs = pg:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     fs:SetPoint("TOPLEFT", 20, fy - 2)
     fs:SetPoint("RIGHT", pg, "RIGHT", -16, 0)
     fs:SetJustifyH("LEFT")
     if text then fs:SetText(FF:T(text)) end
-    fy = fy - 28
+    fy = fy - (h or 28)
     return fs
   end
   -- a label on the left, a button (and an optional second one) on the right
@@ -543,7 +552,7 @@ local function build()
   f.combatKeyText, f.combatKeyButton = keyRow(function()
     startCapture("the combat helper", function(k) FF.Combat:SetKey(k) end)
   end, function() FF.Combat:SetKey(nil) end)
-  note("Auto-target: nearest enemy when you have none. Tank: click an ally, then the key hits what's on them. Healer: your group's health with the heal that fits; click a name to heal it.")
+  note("Auto-target: nearest enemy when you have none. Tank: click an ally, then the key hits what's on them. Healer: your group's health with the heal that fits; click a name to heal it.", 42)
 
   -- Auction house -------------------------------------------------------
   section("Auction house")

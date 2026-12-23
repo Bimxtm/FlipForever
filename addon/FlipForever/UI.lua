@@ -9,7 +9,7 @@ FF.UI = UI
 local WIDTH = 290
 
 local function button(parent, text, w, h)
-  local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+  local b = FF:FlatButton(nil, parent)
   b:SetSize(w, h or 24)
   b:SetText(FF:T(text))
   return b
@@ -18,14 +18,18 @@ end
 function UI:Build()
   if self.frame then return end
   -- shown next to the auction house: no Escape or close button of its own
-  local f = FF:Window("FlipForeverPanel", WIDTH, 456, { pos = "panelPos", strata = "HIGH", alpha = 0.95, escape = false, close = false })
+  local up = FF.Auto.AVAILABLE and 0 or 34 -- no autopilot button: everything below it moves up
+  local f = FF:Window("FlipForeverPanel", WIDTH, 456 - up, { pos = "panelPos", strata = "HIGH", alpha = 0.95, escape = false, close = false })
   self.frame = f
 
-  -- flashing gold glow while a deal waits for you
-  local glow = f:CreateTexture(nil, "BACKGROUND")
-  glow:SetPoint("TOPLEFT", -6, 6)
-  glow:SetPoint("BOTTOMRIGHT", 6, -6)
-  glow:SetColorTexture(1, 0.8, 0.1, 0.55)
+  -- flashing gold rim while a deal waits for you
+  local glow = CreateFrame("Frame", nil, f, "BackdropTemplate")
+  glow:SetPoint("TOPLEFT", -5, 5)
+  glow:SetPoint("BOTTOMRIGHT", 5, -5)
+  if glow.SetBackdrop then
+    glow:SetBackdrop({ edgeFile = FF.WINDOW_BACKDROP.edgeFile, edgeSize = 4 })
+    glow:SetBackdropBorderColor(1, 0.8, 0.1, 0.9)
+  end
   glow:Hide()
   local anim = glow:CreateAnimationGroup()
   anim:SetLooping("BOUNCE")
@@ -36,7 +40,7 @@ function UI:Build()
   self.glow, self.glowAnim = glow, anim
 
   local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-  title:SetPoint("TOP", 0, -12)
+  title:SetPoint("TOP", 0, -8)
   title:SetText("|cff33ff99Flip|rForever")
 
   local plan = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -45,10 +49,11 @@ function UI:Build()
   plan:SetJustifyH("LEFT")
   self.planText = plan
 
-  local action = CreateFrame("Button", "FlipForeverActionButton", f, "UIPanelButtonTemplate")
+  local action = FF:FlatButton("FlipForeverActionButton", f, true)
   action:SetSize(WIDTH - 28, 54)
   action:SetPoint("TOP", 0, -78)
-  action:SetNormalFontObject("GameFontNormalLarge")
+  action:SetNormalFontObject("GameFontHighlightLarge")
+  action:SetDisabledFontObject("GameFontDisableLarge")
   action:SetHighlightFontObject("GameFontHighlightLarge")
   action:SetScript("OnClick", function() FF.Trader:Primary() end)
   self.action = action
@@ -90,20 +95,20 @@ function UI:Build()
   if not FF.Auto.AVAILABLE then auto:Hide() end
 
   local autoText = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  autoText:SetPoint("TOPLEFT", 14, -332)
-  autoText:SetPoint("TOPRIGHT", -14, -332)
+  autoText:SetPoint("TOPLEFT", 14, -332 + up)
+  autoText:SetPoint("TOPRIGHT", -14, -332 + up)
   autoText:SetJustifyH("LEFT")
   self.autoText = autoText
 
   local mats = button(f, "Buy profession mats", WIDTH - 28, 24)
-  mats:SetPoint("TOP", 0, -352)
+  mats:SetPoint("TOP", 0, -352 + up)
   mats:SetScript("OnClick", function() FF.Professions:BuyPending() end)
   mats:Hide()
   self.matsButton = mats
 
   -- relist helper (switch relistHelper): post every expired auction in your bags again
   local relist = button(f, "Relist expired", WIDTH - 28, 24)
-  relist:SetPoint("TOP", 0, -380)
+  relist:SetPoint("TOP", 0, -380 + up)
   relist:SetScript("OnClick", function() FF.Trader:StartRelist() end)
   relist:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -115,14 +120,14 @@ function UI:Build()
   relist:Hide()
   self.relistButton = relist
 
-  local settings = button(f, "Settings", 70, 20)
-  settings:SetPoint("TOPRIGHT", -10, -10)
+  local settings = button(f, "Settings", 84, 20)
+  settings:SetPoint("TOPRIGHT", -8, -7)
   settings:SetScript("OnClick", function() FF.Hub:Show("settings") end)
 
   -- one click instead of typing /reload: loads a new shopping list from the app and saves
   -- your scans so the app can import them
-  local reload = button(f, "Reload", 60, 20)
-  reload:SetPoint("TOPLEFT", 10, -10)
+  local reload = button(f, "Reload", 84, 20)
+  reload:SetPoint("TOPLEFT", 8, -7)
   reload:SetScript("OnClick", function() FF:ReloadForSync() end)
   self.reloadButton = reload
   reload:SetScript("OnEnter", function(self)
@@ -166,10 +171,10 @@ function UI:Refresh()
   -- after a scan: the Reload button lights up
   if FF.needReload then
     self.reloadButton:SetText(FF:T("|cffffd200") .. FF:T("Reload"):upper() .. "|r")
-    self.reloadButton:LockHighlight()
+    FF:Selected(self.reloadButton, true)
   else
     self.reloadButton:SetText(FF:T("Reload"))
-    self.reloadButton:UnlockHighlight()
+    FF:Selected(self.reloadButton, false)
   end
   if pendingMats then self.matsButton:SetText(FF:T("Buy profession mats (%d)"):format(#pendingMats)) end
   local relistN = 0

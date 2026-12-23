@@ -655,16 +655,12 @@ function TO:Panel(parent)
     panel:SetPoint("TOPLEFT", p, "TOPRIGHT", 2, -12)
   end
   -- same look as the other FlipForever windows (Core.lua FF:Window), attached to the Talents window
-  if panel.SetBackdrop then
-    panel:SetBackdrop(FF.WINDOW_BACKDROP)
-    panel:SetBackdropColor(0.05, 0.06, 0.08, 0.92)
-    if panel.SetBackdropBorderColor then panel:SetBackdropBorderColor(0.2, 0.8, 0.5, 1) end
-  end
+  FF:Skin(panel, 0.94, 28)
   panel.title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  panel.title:SetPoint("TOPLEFT", 12, -10)
+  panel.title:SetPoint("TOPLEFT", 12, -9)
   panel.title:SetText(FF:T("FlipForever build"))
   local function arrow(text, step, x)
-    local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    local b = FF:FlatButton(nil, panel)
     b:SetSize(24, 20)
     b:SetPoint("TOPRIGHT", x, -6)
     b:SetText(text)
@@ -674,14 +670,14 @@ function TO:Panel(parent)
   panel.prev = arrow("<", -1, -36)
   panel.next = arrow(">", 1, -10)
   -- switch between the talent order and the talent for every level
-  panel.view = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+  panel.view = FF:FlatButton(nil, panel)
   panel.view:SetSize(64, 20)
   panel.view:SetPoint("TOPRIGHT", -62, -6)
   panel.view:SetScript("OnClick", function() TO:SetView(TO:View() == "levels" and "order" or "levels") end)
   if panel.EnableMouseWheel then panel:EnableMouseWheel(true) end
   panel:SetScript("OnMouseWheel", function(_, delta) TO:ScrollLevels(delta) end)
   panel.build = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  panel.build:SetPoint("TOPLEFT", 12, -30)
+  panel.build:SetPoint("TOPLEFT", 12, -33)
   panel.build:SetPoint("RIGHT", -12, 0)
   panel.build:SetJustifyH("LEFT")
   -- one line: long build names are cut instead of running over the lines below

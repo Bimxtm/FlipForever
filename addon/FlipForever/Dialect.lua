@@ -423,7 +423,7 @@ function D:Refresh()
   if not win then return end
   local cur = self:Current()
   for d, b in pairs(win.dialectButtons) do
-    if d == cur then b:LockHighlight() else b:UnlockHighlight() end
+    FF:Selected(b, d == cur)
     if self.IS_EXTRA[d] then if self:VoicesOn() then b:Show() else b:Hide() end end
   end
   if win.kind == "EMOTE" and not self:EmoteOn() then win.kind = "SAY" end
@@ -441,12 +441,12 @@ end
 local function build()
   local f = FF:Window("FlipForeverTalk", 440, 256, { pos = "talkPos", default = { "CENTER", 0, 140 } })
   local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-  title:SetPoint("TOPLEFT", 14, -12)
+  title:SetPoint("TOPLEFT", 14, -8)
   title:SetText(FF:T("Speak in dialect"))
   -- language of what you type: Auto (the game's language), English, Deutsch, Français, Español...
-  local lang = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  local lang = FF:FlatButton(nil, f)
   lang:SetSize(140, 22)
-  lang:SetPoint("TOPRIGHT", -30, -10)
+  lang:SetPoint("TOPRIGHT", -32, -5)
   lang:SetScript("OnClick", function()
     local order = { "auto" }
     for _, code in ipairs(D.LANGS) do order[#order + 1] = code end
@@ -460,7 +460,7 @@ local function build()
   f.dialectButtons = {}
   local prev
   for _, d in ipairs(D.ORDER) do
-    local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    local b = FF:FlatButton(nil, f)
     b:SetSize(78, 22)
     if prev then b:SetPoint("LEFT", prev, "RIGHT", 4, 0) else b:SetPoint("TOPLEFT", 14, -40) end
     b:SetText(FF:T(D.NAMES[d]))
@@ -471,7 +471,7 @@ local function build()
   -- second row: the extra voices (shown while their switch is on)
   prev = nil
   for _, d in ipairs(D.EXTRA) do
-    local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    local b = FF:FlatButton(nil, f)
     b:SetSize(78, 22)
     if prev then b:SetPoint("LEFT", prev, "RIGHT", 4, 0) else b:SetPoint("TOPLEFT", 14, -64) end
     b:SetText(FF:T(D.NAMES[d]))
@@ -494,7 +494,7 @@ local function build()
   preview:SetJustifyH("LEFT")
   if preview.SetWordWrap then preview:SetWordWrap(true) end
   f.preview = preview
-  local channel = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  local channel = FF:FlatButton(nil, f)
   channel:SetSize(130, 22)
   channel:SetPoint("BOTTOMLEFT", 14, 14)
   channel:SetScript("OnClick", function()
@@ -516,12 +516,12 @@ local function build()
   target:SetAutoFocus(false)
   target:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
   f.target = target
-  local send = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  local send = FF:FlatButton(nil, f)
   send:SetSize(90, 22)
   send:SetPoint("BOTTOMRIGHT", -14, 14)
   send:SetText(FF:T("Send"))
   send:SetScript("OnClick", function() D:SendFromWindow() end)
-  local put = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  local put = FF:FlatButton(nil, f)
   put:SetSize(130, 22)
   put:SetPoint("RIGHT", send, "LEFT", -6, 0)
   put:SetText(FF:T("Put in chat box"))
@@ -533,7 +533,7 @@ local function build()
     if text ~= "" and ChatFrame_OpenChat then ChatFrame_OpenChat(out, DEFAULT_CHAT_FRAME) end
   end)
   -- autocorrect on/off (the same setting as the switch in Settings, Features)
-  local fix = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  local fix = FF:FlatButton(nil, f)
   fix:SetSize(130, 22)
   fix:SetPoint("BOTTOMRIGHT", -14, 40)
   fix:SetScript("OnClick", function()
