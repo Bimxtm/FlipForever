@@ -2,7 +2,8 @@
 
 Needs an API client of your own (free, https://develop.battle.net/access/clients). Asks for its ID and
 secret in this window; they go to Blizzard's sign-in only and are not saved or shown.
-Usage: python tools/test_forever_api.py [eu|us|kr|tw]
+Usage: python tools/test_forever_api.py [eu|us|kr|tw] [client ID]
+With a client ID it waits until you copy the secret, uses it from the clipboard and clears the clipboard.
 """
 from __future__ import annotations
 
@@ -10,7 +11,10 @@ import base64
 import getpass
 import gzip
 import json
+import re
 import sys
+import time
+import tkinter
 import urllib.error
 import urllib.request
 
@@ -28,6 +32,28 @@ def fetch(url: str, headers: dict, data: bytes | None = None):
             return r.status, r.headers.get("Last-Modified"), json.loads(raw)
     except urllib.error.HTTPError as e:
         return e.code, None, None
+
+
+def copied_secret(client: str, wait: float = 1800) -> str:
+    """The next text on the clipboard that looks like a client secret (32 letters and digits)."""
+    root = tkinter.Tk()
+    root.withdraw()
+    end = time.time() + wait
+    try:
+        while time.time() < end:
+            try:
+                text = root.clipboard_get().strip()
+            except tkinter.TclError:          # empty, or not text
+                text = ""
+            if text != client and re.fullmatch(r"[A-Za-z0-9]{32}", text):
+                root.clipboard_clear()
+                root.update()
+                return text
+            time.sleep(0.5)
+            root.update()
+    finally:
+        root.destroy()
+    sys.exit("No secret was copied.")
 
 
 def token(client: str, secret: str) -> str | None:
@@ -64,7 +90,15 @@ if __name__ == "__main__":
     region = sys.argv[1] if len(sys.argv) > 1 else "eu"
     if region not in ("eu", "us", "kr", "tw"):
         sys.exit(__doc__)
-    tok = token(input("Client ID: ").strip(), getpass.getpass("Client secret (stays hidden): ").strip())
+    if len(sys.argv) > 2:
+        client = sys.argv[2]
+        print("Waiting: click Show Secret on Blizzard's page and copy the secret. Nothing to paste here.", flush=True)
+        secret = copied_secret(client)
+        print("Secret received. Asking Blizzard...", flush=True)
+    else:
+        client = input("Client ID: ").strip()
+        secret = getpass.getpass("Client secret (stays hidden): ").strip()
+    tok = token(client, secret)
     if tok:
         n = report(region, tok)
         print(f"\nResult: {'auction data IS available' if n else 'no auction data'} ({n} listings).")
