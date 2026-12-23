@@ -71,17 +71,17 @@ def _get(path: str, token: str, fetch, since: int | None = None):
     return fetch(f"{API}{path}?namespace=dynamic-forever-eu&locale=en_US", headers)
 
 
-def test_key(client: str, secret: str, fetch=fetch) -> str:
-    """The Test button: one plain sentence."""
+def test_key(client: str, secret: str, fetch=fetch) -> tuple[bool, str]:
+    """(works, one plain sentence)"""
     if not (client and secret):
-        return "Enter the client ID and the secret first."
+        return False, "Enter the client ID and the secret first."
     try:
         status, _, _ = _get("2/auctions/", _token(client, secret, fetch), fetch)
     except PriceError as e:
-        return str(e)
+        return False, str(e)
     if status != 200:
-        return f"The key works, but Blizzard sends no WoW: Forever auction data right now (answer {status})."
-    return "The key works. Turn on Blizzard auction prices and click Save settings."
+        return False, f"The key works, but Blizzard sends no WoW: Forever auction data right now (answer {status})."
+    return True, "The key works. Prices from Blizzard are on."
 
 
 def house(realm: str):

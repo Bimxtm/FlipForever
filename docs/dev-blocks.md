@@ -4,7 +4,7 @@ Rules for each block:
 1. Note the start time. Check usage: stop above 95% of the 5-hour window and schedule the next block just after the
    reset. Weekly: spread evenly to the Saturday reset (about 13% a day, shared); when ahead, schedule later.
 2. One block = one small finished increment: change, tests, commit, push `main`, one line below.
-3. Order: bugs in 2.8.0, open UI pass steps, leveling route next steps, shared combat learning, small roadmap items.
+3. Order (owner, 23 Dec: UI and polish first): open points of `docs/UI_PASS.md`, bugs below, leveling route next steps, shared combat learning, small roadmap items.
    Check that an open item is not already built. The auction house autopilot stays off.
 4. Every new feature gets a switch in Settings, Features. New texts stay English until the next stable. Our own code only.
    Commits and shipped texts in plain wording, author Alix.
@@ -32,3 +32,4 @@ Open bugs found (take these first):
 | 22 Dec 22:24 | Talent reset month kept, professions in every game language, skill-up crafts up to the cap | Addon tests; not tried in game | UI pass: check step 2 onwards against the code |
 | 23 Dec 03:30 | Owner request: market and tools research (MARKET_RESEARCH.md); real auction lengths and deposits; expired auctions from the mail | Addon tests, app opens with every tab; not tried in game | Sale mail in the login recap and relisting |
 | 23 Dec 03:36 | Prices between scans from Blizzard's web API in the app (owner request) | Addon tests with a faked API, app opens with every tab, update with 359,000 made-up listings held the window up for 0.3 s at most; not tried with a real key | Owner enters the key; sale mail in the login recap and relisting |
+| 23 Dec 03:58 | Owner request, UI polish in the app: Dashboard, Settings, key setup with Paste buttons, tables, unknown prices (list in UI_PASS.md) | Addon tests, every app page looked at on a copy of the data; key setup with a faked answer | Blurry text on scaled screens |

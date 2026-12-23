@@ -1,5 +1,32 @@
 # UI and content pass: plan
 
+## Second pass (owner request, 23 Dec): what the screenshots of every app page showed, worst first
+Done on 23 Dec:
+- [x] Dashboard: Next steps and Best deals were squeezed into an unreadable strip, and reports below the window's edge
+  could not be reached. Both now sit on top, side by side, and the page scrolls.
+- [x] Settings: explanations were cut off on the right, and Save was at the end of a long page. Now they wrap and Save stays in view.
+- [x] Key for Blizzard's prices: two Paste buttons; pasting the secret tests the key, saves it and starts.
+- [x] Deals, Advisor, Gathering, What it learned: paragraphs ran off the page.
+- [x] White frames and bright scroll bars on every table, tiny check marks, headings not above their numbers.
+- [x] An unknown price showed as 0c, so stock looked like a total loss. An empty Deals page now says why.
+- [x] About: field for a GitHub token nobody needs any more; the mouse wheel changed lists while scrolling past them.
+
+Open in the app:
+- [ ] Blurry text on screens scaled above 100% (the owner's is 4K at 200%): Windows stretches the window. Needs every pixel size
+  (row height, column widths, window size, charts) scaled along.
+- [ ] Inventory and Deals: the last columns (Expired, Note, Confidence) are outside the window at its normal size.
+- [ ] Inner tabs (Community, About) still have white edges.
+- [ ] Tables with two rows keep room for four; the last date of the profit chart is cut off.
+- [ ] Settings: 1, 2, 3 for the auction length; 0.20 for 20%.
+
+Open in the addon (seen on the app's Advisor page):
+- [ ] A step without a profession name ("0/0: learn Lionheart Helm").
+- [ ] Recipes far above the character's skill as the next thing to learn (Lionheart Helm at Blacksmithing 122).
+- [ ] An auction house upgrade priced 0c.
+
+# First pass (22 Nov)
+Steps 1 to 4 shipped in 2.7.1-beta.3; step 5 is continued by the list above.
+
 Owner suggestion, 21 Nov: rework the windows a little and refresh all content so the parts work better together.
 Plan written 22 Nov. Each step is one work session, committed on main and shipped in the next bundled beta.
 This pass changes layout and wording only, so there are no new switches. Every switch keeps its key, and

@@ -7400,7 +7400,7 @@ assert _count() == (1800, 300, 300) and "100% close" in _bp.report(_ac, str)
 # deleted after 30 days, also with the switch off; your own scans stay
 _run(now=_api["t"] + 30 * 86400 + 1, api_prices=False)
 assert _count() == (1800, 0, 0) and _bp.updated(_ac, _RP) is None
-assert "The key works." in _bp.test_key("id", "s3cret", _fake) and "first" in _bp.test_key("id", "", _fake)
+assert _bp.test_key("id", "s3cret", _fake)[0] and _bp.test_key("id", "", _fake)[0] is False
 # the secret is encrypted in the settings file (or left out where Windows can't), and not in the settings' own text
 _keep, _store.SETTINGS_PATH, _store.DATA_DIR = (_store.SETTINGS_PATH, _store.DATA_DIR), pathlib.Path(_wow) / "settings.json", pathlib.Path(_wow)
 _aset.save()

@@ -4,11 +4,16 @@ All notable changes to FlipForever. Format: [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 ### Added
-- App: auction prices between your scans, from Blizzard's own web service, about once an hour while the app is open (Settings, Prices between your scans). Needs a free key of your own from Blizzard; the page explains how to get one and has a Test button. The secret is stored encrypted on your PC. Prices are compared with your own scan of the same day and not used when they don't fit, and are deleted after 30 days. Normal and Roleplay PvP realms in Europe so far. Own switch, off at first.
+- App: auction prices between your scans, from Blizzard's own web service, about once an hour while the app is open (Settings, Prices between your scans). Needs a free key of your own from Blizzard; paste its ID and secret with one click each and it starts by itself. The secret is stored encrypted on your PC. Prices are compared with your own scan of the same day and not used when they don't fit, and are deleted after 30 days. Normal and Roleplay PvP realms in Europe so far. Own switch, off at first.
 ### Changed
 - App: reading the price history is about twice as fast.
+- App, Dashboard: Next steps and Best deals sit side by side at the top, finished steps are only counted, and the page scrolls, so every report can be reached.
+- App, Settings: explanations wrap instead of being cut off, and the Save button stays in view.
+- App: calmer tables (no white frames, scroll bars only when needed, headings above their numbers), larger check boxes, and paragraphs wrap at the window's width.
+- App: a price that isn't known shows as "-" instead of 0c, and an empty Deals page says why.
 - Auction length by sell speed: WoW: Forever's lengths are 2, 8 and 24 hours, not 12, 24 and 48. Items that used to go up for the shortest length mostly ran for only 2 hours. Now only very fast sellers (72 or more a day) go up for 2 hours, fast ones (12 or more) for 8 and the rest for 24, or 8 when the 24 hour deposit is too high for the item's price.
 ### Fixed
+- App: the mouse wheel no longer changes a list you scroll past in Settings.
 - Expired auctions are read from the mail. They were not recorded before, so sell chances, the pause for items that keep expiring, the expiry saver and relisting only knew about sales.
 - Deposits: tooltips, reposts and buying limits use the real shares of the merchant price (5%, 20% and 60%), and buying uses your latest posting's deposit.
 - Login recap: works out which auctions ended with the real auction lengths.

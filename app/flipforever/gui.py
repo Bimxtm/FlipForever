@@ -38,6 +38,7 @@ GOLD = "#f2c14e"
 RED = "#ff6b6b"
 STRIPE = "#20252d"
 BLUE = "#6aa9ff"
+LINE = "#39404d"
 FONT = ("Segoe UI", 10)
 FONT_B = ("Segoe UI Semibold", 10)
 
@@ -155,6 +156,14 @@ class App(tk.Tk):
         st = ttk.Style(self)
         st.theme_use("clam")
         st.configure(".", background=BG, foreground=FG, fieldbackground=PANEL, font=FONT, bordercolor=PANEL)
+        for name in ("Treeview", "TEntry", "TScrollbar", "TCheckbutton"):      # clam draws these in white otherwise
+            st.configure(name, bordercolor=LINE, lightcolor=PANEL, darkcolor=PANEL)
+        st.map("TEntry", bordercolor=[("focus", ACCENT)], lightcolor=[("focus", PANEL)])
+        st.configure("TScrollbar", background=LINE, troughcolor=PANEL, arrowcolor=MUTED, gripcount=0)
+        st.map("TScrollbar", background=[("disabled", PANEL), ("active", MUTED)])
+        st.configure("TCheckbutton", indicatorsize=14, indicatorbackground=PANEL, indicatorforeground="#08140f",
+                     upperbordercolor=MUTED, lowerbordercolor=MUTED)
+        st.map("TCheckbutton", indicatorbackground=[("selected", ACCENT)], background=[("active", BG)])
         st.configure("TFrame", background=BG)
         st.configure("Card.TFrame", background=CARD)
         st.configure("TLabel", background=BG, foreground=FG)
@@ -179,6 +188,7 @@ class App(tk.Tk):
         st.map("TCombobox", fieldbackground=[("readonly", PANEL)], foreground=[("readonly", FG)],
                selectbackground=[("readonly", PANEL)], selectforeground=[("readonly", FG)])
         st.configure("TNotebook", bordercolor=CARD, lightcolor=BG, darkcolor=BG)
+        st.configure("TNotebook.Tab", bordercolor=CARD, lightcolor=PANEL, darkcolor=PANEL)
         st.layout("TNotebook", [("Notebook.client", {"sticky": "nswe"})])
         self.option_add("*TCombobox*Listbox.background", PANEL)
         self.option_add("*TCombobox*Listbox.foreground", FG)
@@ -260,6 +270,8 @@ class App(tk.Tk):
                           (self.tab_adv, "Advisor"), (self.tab_gather, "Gathering"),
                           (self.tab_set, "Settings"), (self.tab_about, "About & updates")):
             self.nb.add(tab, text=name)
+        self.bind_all("<MouseWheel>", self._wheel)
+        self.unbind_class("TCombobox", "<MouseWheel>")      # scrolling past a list must not change its value
         self._build_nav()
         self._build_about()
         self._build_dash()
@@ -357,7 +369,7 @@ class App(tk.Tk):
         ttk.Button(row, text="Copy bug report info", command=self.copy_bug_report).pack(side="left", padx=8)
         ttk.Button(row, text="Add to desktop and Start menu", command=self.add_shortcuts).pack(side="left")
         self.upd_status = tk.StringVar(value="")
-        ttk.Label(f, textvariable=self.upd_status, style="Muted.TLabel", wraplength=1100, justify="left").pack(anchor="w", pady=(8, 0))
+        self._text(f, "Muted.TLabel", textvariable=self.upd_status).pack(fill="x", pady=(8, 0))
         opts = ttk.Frame(f)
         opts.pack(fill="x", pady=(10, 0))
         self.auto_upd_var = tk.BooleanVar(value=self.settings.auto_check_updates)
@@ -366,12 +378,12 @@ class App(tk.Tk):
         self.beta_var = tk.BooleanVar(value=self.settings.beta_updates)
         ttk.Checkbutton(opts, text="Get beta versions (for testing)", variable=self.beta_var,
                         command=self._save_update_opts).pack(side="left", padx=(12, 0))
-        ttk.Label(opts, text="     GitHub token (only while the repository is private):", style="Muted.TLabel").pack(side="left")
         self.token_var = tk.StringVar(value=self.settings.github_token)
-        e = ttk.Entry(opts, textvariable=self.token_var, width=34, show="•")
-        e.pack(side="left", padx=6)
-        e.bind("<FocusOut>", lambda _e: self._save_update_opts())
-        ttk.Button(opts, text="Save", command=self._save_update_opts).pack(side="left")
+        if self.settings.github_token:      # from when the repository was private; clear it here
+            ttk.Label(opts, text="GitHub token:", style="Muted.TLabel").pack(side="left", padx=(16, 0))
+            e = ttk.Entry(opts, textvariable=self.token_var, width=24, show="•")
+            e.pack(side="left", padx=6)
+            e.bind("<FocusOut>", lambda _e: self._save_update_opts())
         # going back to an older version (switch: Settings, version_picker)
         self._old_releases = []
         if self.settings.version_picker:
@@ -936,8 +948,7 @@ class App(tk.Tk):
     # advisor (what the in-game advisor recommends, per character)
     def _build_advisor(self):
         self.adv_info = tk.StringVar(value="")
-        ttk.Label(self.tab_adv, textvariable=self.adv_info, style="Muted.TLabel", wraplength=1100,
-                  justify="left").pack(anchor="w", pady=(0, 8))
+        self._text(self.tab_adv, "Muted.TLabel", textvariable=self.adv_info).pack(fill="x", pady=(0, 8))
         self.adv_text = tk.Text(self.tab_adv, bg=PANEL, fg=FG, relief="flat", wrap="word", font=("Segoe UI", 11),
                                 padx=16, pady=12)
         self.adv_text.pack(fill="both", expand=True)
@@ -994,9 +1005,8 @@ class App(tk.Tk):
 
     # gathering (the merged Ore Farmer module)
     def _build_gather(self):
-        ttk.Label(self.tab_gather, text="Your gathering runs (in game: /ore or /ff gather). Gold per hour appears once a "
-                  "zone has 10+ nodes and 10+ minutes of farming. Resource values use FlipForever's own price scans.",
-                  style="Muted.TLabel", wraplength=1100, justify="left").pack(anchor="w", pady=(0, 8))
+        self._text(self.tab_gather, "Muted.TLabel", text="Your gathering runs (in game: /ore or /ff gather). Gold per hour appears once a "
+                  "zone has 10+ nodes and 10+ minutes of farming. Resource values use FlipForever's own price scans.").pack(fill="x", pady=(0, 8))
         cols = ("Zone", "Spots known", "Nodes gathered", "Minutes farmed", "Loot value", "Gold / hour")
         frame, self.gather_tree = self._tree(self.tab_gather, cols, (260, 100, 120, 120, 120, 120), height=8)
         frame.pack(fill="x")
@@ -1021,16 +1031,55 @@ class App(tk.Tk):
                           (r["resource"].lower(), r["visits"], r["items"], r["per_visit"]), None))
         self._fill(self.res_tree, rows2)
 
+    def _text(self, parent, style="TLabel", **kw):
+        """A paragraph that wraps at the width it gets; pack it with fill="x"."""
+        label = ttk.Label(parent, style=style, justify="left", **kw)
+        label.bind("<Configure>", lambda e: label.configure(wraplength=max(80, e.width)))
+        return label
+
+    def _scroll_page(self, parent):
+        """(frame for the content, canvas): the page scrolls when it is taller than the window."""
+        canvas = tk.Canvas(parent, bg=BG, highlightthickness=0)
+        sb = ttk.Scrollbar(parent, orient="vertical", command=canvas.yview)
+        canvas.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        canvas.pack(side="left", fill="both", expand=True)
+        f = ttk.Frame(canvas, padding=(0, 0, 12, 0))
+        win = canvas.create_window((0, 0), window=f, anchor="nw")
+        canvas.bind("<Configure>", lambda e: canvas.itemconfigure(win, width=e.width))
+        f.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.is_page = True
+        return f, canvas
+
+    def _wheel(self, e):
+        """Scroll the page under the mouse, unless a table or text there scrolls by itself."""
+        w = e.widget
+        while isinstance(w, tk.Misc):
+            if isinstance(w, (ttk.Treeview, tk.Text, tk.Listbox)) and w.yview() != (0.0, 1.0):
+                return
+            if getattr(w, "is_page", False):
+                if w.yview() != (0.0, 1.0):
+                    w.yview_scroll(int(-e.delta / 120) or (-1 if e.delta > 0 else 1), "units")
+                return
+            w = w.master
+
     def _tree(self, parent, cols, widths, height=18):
         frame = ttk.Frame(parent)
         tree = ttk.Treeview(frame, columns=[c for c in cols], show="headings", height=height)
         for c, w in zip(cols, widths):
-            tree.heading(c, text=c, command=lambda c=c, t=tree: self._sort(t, c))
-            tree.column(c, width=w, anchor="w" if w >= 160 else "e", stretch=w >= 160)
+            side = "w" if w >= 160 else "e"
+            tree.heading(c, text=c, anchor=side, command=lambda c=c, t=tree: self._sort(t, c))
+            tree.column(c, width=w, anchor=side, stretch=w >= 160)
         sb = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
-        tree.configure(yscrollcommand=sb.set)
+
+        def scrolled(first, last):          # the bar only shows when there is something to scroll
+            sb.set(first, last)
+            if float(first) <= 0 and float(last) >= 1:
+                sb.pack_forget()
+            elif not sb.winfo_manager():
+                sb.pack(side="right", fill="y", before=tree)
+        tree.configure(yscrollcommand=scrolled)
         tree.pack(side="left", fill="both", expand=True)
-        sb.pack(side="right", fill="y")
         tree.tag_configure("deal", foreground=ACCENT)
         tree.tag_configure("bad", foreground=RED)
         tree.tag_configure("muted", foreground=MUTED)
@@ -1078,7 +1127,8 @@ class App(tk.Tk):
 
     # dashboard
     def _build_dash(self):
-        cards = ttk.Frame(self.tab_dash)
+        page, _ = self._scroll_page(self.tab_dash)
+        cards = ttk.Frame(page)
         cards.pack(fill="x")
         self.cards = {}
         self.card_values = {}
@@ -1106,12 +1156,21 @@ class App(tk.Tk):
             if key == "week":           # gold goals (Settings): progress today and this week
                 self.goal_note = tk.StringVar()
                 ttk.Label(f, textvariable=self.goal_note, style="Card.TLabel").pack(anchor="w")
-        mid = ttk.Frame(self.tab_dash)
-        mid.pack(fill="both", expand=True, pady=(14, 0))
-        left = ttk.Frame(mid)
-        left.pack(side="left", fill="both", expand=True)
+        mid = ttk.Frame(page)
+        mid.pack(fill="x", pady=(14, 0))
+        for col, (title, attr, wrap) in enumerate((("Next steps", "steps", "word"), ("Best deals right now", "top_deals", "none"))):
+            mid.columnconfigure(col, weight=1, uniform="top")
+            ttk.Label(mid, text=title, style="H.TLabel").grid(row=0, column=col, sticky="w", padx=(14 * col, 0))
+            box = tk.Text(mid, bg=PANEL, fg=FG, relief="flat", wrap=wrap, font=FONT, padx=12, pady=10, height=9, width=10)
+            box.grid(row=1, column=col, sticky="nsew", padx=(14 * col, 0), pady=(6, 14))
+            setattr(self, attr, box)
+        self.steps.tag_configure("done", foreground=MUTED)
+        self.steps.tag_configure("todo", foreground=FG)
+        self.steps.tag_configure("now", foreground=GOLD, font=FONT_B)
+        left = ttk.Frame(page)
+        left.pack(fill="both", expand=True)
         ttk.Label(left, text="Profit over time", style="H.TLabel").pack(anchor="w")
-        self.chart = tk.Canvas(left, bg=PANEL, highlightthickness=0, height=180)   # grows with the window
+        self.chart = tk.Canvas(left, bg=PANEL, highlightthickness=0, height=180)
         self.chart.pack(fill="both", expand=True, pady=(6, 0))
         self.chart.bind("<Configure>", lambda e: self._draw_chart())
         # profit per character (shown when more than one character trades)
@@ -1124,8 +1183,7 @@ class App(tk.Tk):
         self.split_row = ttk.Frame(self.char_frame)
         self.split_var = tk.StringVar()
         ttk.Button(self.split_row, text="Apply", command=self._apply_budget_split).pack(side="right")
-        ttk.Label(self.split_row, textvariable=self.split_var, style="Muted.TLabel", wraplength=620,
-                  justify="left").pack(side="left", anchor="w")
+        self._text(self.split_row, "Muted.TLabel", textvariable=self.split_var).pack(side="left", fill="x", expand=True)
         # every realm side by side (shown with two or more realms); double-click a row to switch
         self.realm_frame = ttk.Frame(left)
         ttk.Label(self.realm_frame, text="Realm overview", style="H.TLabel").pack(anchor="w", pady=(12, 0))
@@ -1140,14 +1198,12 @@ class App(tk.Tk):
         self.rise_frame = ttk.Frame(left)
         ttk.Label(self.rise_frame, text="Rising markets", style="H.TLabel").pack(anchor="w", pady=(12, 0))
         self.rise_var = tk.StringVar()
-        ttk.Label(self.rise_frame, textvariable=self.rise_var, style="Muted.TLabel", wraplength=700,
-                  justify="left").pack(anchor="w", pady=(0, 4))
+        self._text(self.rise_frame, "Muted.TLabel", textvariable=self.rise_var).pack(fill="x", pady=(0, 4))
         # gold per hour (switch gold_per_hour): gold change per hour played, per character
         self.gph_frame = ttk.Frame(left)
         ttk.Label(self.gph_frame, text="Gold per hour", style="H.TLabel").pack(anchor="w", pady=(12, 0))
         self.gph_var = tk.StringVar()
-        ttk.Label(self.gph_frame, textvariable=self.gph_var, style="Muted.TLabel", wraplength=700,
-                  justify="left").pack(anchor="w", pady=(0, 4))
+        self._text(self.gph_frame, "Muted.TLabel", textvariable=self.gph_var).pack(fill="x", pady=(0, 4))
         frame, self.gph_tree = self._tree(self.gph_frame, ("Character", "Last 24 h", "Played", "Last 7 days", "Played",
                                                            "Auction sales"), (180, 110, 70, 110, 70, 110), height=4)
         frame.pack(fill="x")
@@ -1155,8 +1211,7 @@ class App(tk.Tk):
         self.fees_frame = ttk.Frame(left)
         ttk.Label(self.fees_frame, text="Auction fees", style="H.TLabel").pack(anchor="w", pady=(12, 0))
         self.fees_var = tk.StringVar()
-        ttk.Label(self.fees_frame, textvariable=self.fees_var, style="Muted.TLabel", wraplength=700,
-                  justify="left").pack(anchor="w", pady=(0, 4))
+        self._text(self.fees_frame, "Muted.TLabel", textvariable=self.fees_var).pack(fill="x", pady=(0, 4))
         frame, self.fees_tree = self._tree(self.fees_frame, ("Item", "AH cut", "Lost deposits", "Total"),
                                            (280, 110, 110, 110), height=5)
         frame.pack(fill="x")
@@ -1245,18 +1300,6 @@ class App(tk.Tk):
         ttk.Label(self.mailx_frame, text="Mail running out", style="H.TLabel").pack(anchor="w", pady=(12, 4))
         frame, self.mailx_tree = self._tree(self.mailx_frame, ("Character", "From", "Contents", "Runs out"), (220, 160, 140, 160), height=3)
         frame.pack(fill="x")
-        right = ttk.Frame(mid, width=360)
-        right.pack(side="left", fill="y", padx=(14, 0))
-        right.pack_propagate(False)
-        ttk.Label(right, text="Next steps", style="H.TLabel").pack(anchor="w")
-        self.steps = tk.Text(right, bg=PANEL, fg=FG, relief="flat", wrap="word", font=FONT, padx=12, pady=10, height=14)
-        self.steps.pack(fill="both", expand=True, pady=(6, 0))
-        self.steps.tag_configure("done", foreground=MUTED, overstrike=True)
-        self.steps.tag_configure("todo", foreground=FG)
-        self.steps.tag_configure("now", foreground=GOLD, font=FONT_B)
-        ttk.Label(right, text="Best deals right now", style="H.TLabel").pack(anchor="w", pady=(12, 0))
-        self.top_deals = tk.Text(right, bg=PANEL, fg=FG, relief="flat", wrap="none", font=FONT, padx=12, pady=8, height=7)
-        self.top_deals.pack(fill="x", pady=(6, 0))
 
     def _fill_char_profit(self, realm):
         """Profit per character on the Dashboard; only shown when more than one character trades."""
@@ -1750,8 +1793,7 @@ class App(tk.Tk):
         self.deal_note_btn = ttk.Button(top, text="Edit note", command=lambda: self._edit_note(self.deal_tree))
         self.deal_note_btn.pack(side="right", padx=(0, 6))
         self.deal_info = tk.StringVar()
-        ttk.Label(self.tab_deals, textvariable=self.deal_info, style="Muted.TLabel", wraplength=1100,
-                  justify="left").pack(anchor="w", pady=(0, 6))
+        self._text(self.tab_deals, "Muted.TLabel", textvariable=self.deal_info).pack(fill="x", pady=(0, 6))
         cols = ("Item", "Now", "7-day trend", "Fair value", "Max buy", "Profit/unit", "ROI", "Sells/day", "Sells in",
                 "Sell chance", "Buy qty", "Confidence", "Note")
         widths = (190, 85, 80, 85, 85, 85, 55, 70, 70, 80, 60, 80, 200)
@@ -1831,6 +1873,9 @@ class App(tk.Tk):
         n_start = sum(1 for d in self.deals if d.starter)
         starter_txt = (f"{n_start} first-scan picks (gold): deep markets where the addon reads all listings live and "
                        f"only buys stacks far below the normal price. ") if n_start else ""
+        if not self.model:
+            self.deal_info.set("No prices from the last 14 days. Do a Full scan in game and type /reload, then the deals show up here.")
+            return
         self.deal_info.set(f"{starter_txt}{n_deals} items with price history are under their max buy price. {n_fast} of "
                            f"{len(self.deals)} items pass the speed rules (at least {self.settings.min_sales_per_day:g} "
                            f"sales/day, sold within ~{self.settings.hold_days:g} days); red items are never bought. "
@@ -1974,9 +2019,8 @@ class App(tk.Tk):
 
     # selling
     def _build_sell(self):
-        ttk.Label(self.tab_sell, text="Items you bought with FlipForever and still hold. The addon never posts below "
-                  "the floor; the floor slowly drops if an item keeps expiring.", style="Muted.TLabel",
-                  wraplength=1000).pack(anchor="w", pady=(0, 2))
+        self._text(self.tab_sell, "Muted.TLabel", text="Items you bought with FlipForever and still hold. The addon never posts below "
+                  "the floor; the floor slowly drops if an item keeps expiring.").pack(fill="x", pady=(0, 2))
         hint_row = ttk.Frame(self.tab_sell)
         hint_row.pack(fill="x", pady=(0, 8))
         ttk.Label(hint_row, text="Double-click an item for its price history, with your cost and floor.",
@@ -1987,8 +2031,8 @@ class App(tk.Tk):
         self.sell_note_btn = ttk.Button(hint_row, text="Edit note", command=lambda: self._edit_note(self.sell_tree))
         self.sell_note_btn.pack(side="right", padx=(0, 6))
         self.aging_info = tk.StringVar()
-        self.aging_label = ttk.Label(self.tab_sell, textvariable=self.aging_info, wraplength=1000)
-        self.aging_label.pack(anchor="w", pady=(0, 6))
+        self.aging_label = self._text(self.tab_sell, textvariable=self.aging_info)
+        self.aging_label.pack(fill="x", pady=(0, 6))
         cols = ("Item", "Holding", "Days held", "Avg cost", "Fair value", "Floor", "Target price", "Unrealized", "Expired in a row",
                 "Your note")
         widths = (230, 70, 80, 95, 95, 95, 100, 105, 115, 200)
@@ -2006,8 +2050,7 @@ class App(tk.Tk):
     # learning
     def _build_learn(self):
         self.learn_info = tk.StringVar()
-        ttk.Label(self.tab_learn, textvariable=self.learn_info, style="Muted.TLabel", wraplength=1100,
-                  justify="left").pack(anchor="w", pady=(0, 8))
+        self._text(self.tab_learn, "Muted.TLabel", textvariable=self.learn_info).pack(fill="x", pady=(0, 8))
         cols = ("Item", "Sold", "Expired", "Sell chance", "Price accuracy", "Margin tweak", "Profit", "Avg days to sell", "Status")
         widths = (220, 60, 70, 90, 110, 100, 100, 120, 220)
         frame, self.learn_tree = self._tree(self.tab_learn, cols, widths, height=14)
@@ -2019,23 +2062,11 @@ class App(tk.Tk):
 
     # settings
     def _build_settings(self):
-        # the page scrolls (scroll bar and mouse wheel), so every section and the Save button
-        # stay reachable in a small window
-        outer = self.tab_set
-        canvas = tk.Canvas(outer, bg=BG, highlightthickness=0)
-        sb = ttk.Scrollbar(outer, orient="vertical", command=canvas.yview)
-        canvas.configure(yscrollcommand=sb.set)
-        sb.pack(side="right", fill="y")
-        canvas.pack(side="left", fill="both", expand=True)
-        f = ttk.Frame(canvas)
-        canvas.create_window((0, 0), window=f, anchor="nw")
-        f.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
-
-        def wheel(e):
-            if canvas.yview() != (0.0, 1.0):
-                canvas.yview_scroll(int(-e.delta / 120) or (-1 if e.delta > 0 else 1), "units")
-        canvas.bind("<Enter>", lambda e: canvas.bind_all("<MouseWheel>", wheel))
-        canvas.bind("<Leave>", lambda e: canvas.unbind_all("<MouseWheel>"))
+        # the page scrolls, the Save button stays in view below it
+        btns = ttk.Frame(self.tab_set)
+        btns.pack(side="bottom", fill="x", pady=(10, 0))
+        f, canvas = self._scroll_page(self.tab_set)
+        f.columnconfigure(2, weight=1)
         self.settings_canvas = canvas
         self.vars = {}
         row = 0
@@ -2058,8 +2089,7 @@ class App(tk.Tk):
                 w = ttk.Entry(f, textvariable=v, width=width)
             w.grid(row=row, column=1, sticky="w")
             if hint:
-                ttk.Label(f, text=tr(hint), style="Muted.TLabel", wraplength=320, justify="left").grid(
-                    row=row, column=2, sticky="w", padx=12)
+                self._text(f, "Muted.TLabel", text=tr(hint)).grid(row=row, column=2, sticky="we", padx=12)
             self.vars[key] = (v, kind)
             row += 1
             return w
@@ -2081,7 +2111,7 @@ class App(tk.Tk):
             row=row, column=2, sticky="w", padx=12)
         lang_box.bind("<<ComboboxSelected>>", lambda e: self._language_changed())
         row += 1
-        self.path_box = add("WoW Forever folder", "wow_path", "combo", 60, store.find_wow_installs())
+        self.path_box = add("WoW Forever folder", "wow_path", "combo", 46, store.find_wow_installs())
         browse = ttk.Frame(f)
         browse.grid(row=row - 1, column=2, sticky="w", padx=12)
         ttk.Button(browse, text="Browse...", command=self._browse).pack(side="left")
@@ -2115,25 +2145,31 @@ class App(tk.Tk):
         section("Prices between your scans")
         add("Blizzard auction prices", "api_prices", "bool",
             hint="about once an hour while the app is open; your own scans still count, and buying still checks the live price in game")
-        add("Client ID", "api_client", width=40, hint="of your own free key from Blizzard (see below)")
-        add("Client secret", "api_secret", "secret", 40, hint="stored encrypted on this PC and only sent to Blizzard")
-        keys = ttk.Frame(f)
-        keys.grid(row=row, column=1, columnspan=2, sticky="w", pady=(2, 4))
-        ttk.Button(keys, text="Get a free key", command=lambda: webbrowser.open(blizzard_prices.KEY_PAGE)).pack(side="left")
-        self.prices_test = ttk.Button(keys, text="Test", command=self._test_prices_key)
-        self.prices_test.pack(side="left", padx=8)
-        self.prices_note = tk.StringVar()
-        ttk.Label(keys, textvariable=self.prices_note, wraplength=460, justify="left").pack(side="left")
+        self._text(f, "Muted.TLabel", text="1. Get a free key: sign in on Blizzard's page and create a client. Add some numbers to its "
+                   "name, because a taken name only shows \"500 INTERNAL_SERVER_ERROR\".\n"
+                   "2. Copy the client ID there and click Paste, then the same with the secret. Everything else happens by itself.\n"
+                   "Works for Normal and Roleplay PvP realms in Europe so far. Prices from Blizzard are deleted after 30 days.").grid(
+            row=row, column=0, columnspan=3, sticky="we", pady=(2, 4))
         row += 1
-        ttk.Label(f, text="Sign in on Blizzard's page and create a client. Its name must be one nobody else uses, so add some numbers: "
-                          "a taken name only shows \"500 INTERNAL_SERVER_ERROR\". Copy the client ID and the secret here, click Test, "
-                          "turn the switch on and save. Normal and Roleplay PvP realms in Europe so far. Prices from Blizzard are "
-                          "deleted after 30 days.",
-                  style="Muted.TLabel", wraplength=760, justify="left").grid(row=row, column=0, columnspan=3, sticky="w")
+        ttk.Button(f, text="Get a free key", command=lambda: webbrowser.open(blizzard_prices.KEY_PAGE)).grid(
+            row=row, column=1, sticky="w", pady=2)
+        row += 1
+        for label, key, kind, hint in (("Client ID", "api_client", "entry", ""),
+                                       ("Client secret", "api_secret", "secret", "stored encrypted, only sent to Blizzard")):
+            add(label, key, kind, 36)
+            side = ttk.Frame(f)
+            side.grid(row=row - 1, column=2, sticky="w", padx=12, pady=2)
+            ttk.Button(side, text="Paste", command=lambda k=key: self._paste_key(k)).pack(side="left")
+            ttk.Label(side, text=hint, style="Muted.TLabel").pack(side="left", padx=10)
+        keys = ttk.Frame(f)
+        keys.grid(row=row, column=1, columnspan=2, sticky="we", pady=(2, 4))
+        self.prices_test = ttk.Button(keys, text="Test and turn on", command=self._test_prices_key)
+        self.prices_test.pack(side="left", padx=(0, 10))
+        self.prices_note = tk.StringVar()
+        self._text(keys, textvariable=self.prices_note).pack(side="left", fill="x", expand=True)
         row += 1
         self.prices_state = tk.StringVar()
-        ttk.Label(f, textvariable=self.prices_state, wraplength=760, justify="left").grid(
-            row=row, column=0, columnspan=3, sticky="w", pady=(4, 0))
+        self._text(f, textvariable=self.prices_state).grid(row=row, column=0, columnspan=3, sticky="we", pady=(4, 0))
         row += 1
         section("Automation")
         add("Auto-import when the game saves", "auto_import", "bool", hint="watches for /reload or logout")
@@ -2202,8 +2238,6 @@ class App(tk.Tk):
         add("Nickname for Top reporters", "nickname", width=24, hint="optional; empty = your reports stay anonymous")
         add("Gold scoreboard", "gold_board", "bool",
             hint="Community, Gold scoreboard: share your total flipping profit (whole gold) with your nickname once a day; off = not listed")
-        btns = ttk.Frame(f)
-        btns.grid(row=row, column=0, columnspan=3, sticky="w", pady=(18, 0))
         ttk.Button(btns, text="Save settings", style="Accent.TButton", command=self.save_settings).pack(side="left")
         ttk.Button(btns, text="Install / update the addon", command=self.install_addon).pack(side="left", padx=8)
         ttk.Button(btns, text="Load demo data", command=self.load_demo).pack(side="left")
@@ -2238,7 +2272,28 @@ class App(tk.Tk):
                 self.after(200, wait)
         wait()
 
+    def _paste_key(self, key):
+        """Paste button: the ID or secret from the clipboard; the secret also starts the test."""
+        try:
+            text = self.clipboard_get().strip()
+        except tk.TclError:             # empty, or not text
+            text = ""
+        if not re.fullmatch(r"[A-Za-z0-9]{32}", text):
+            self.prices_note.set("That's not a key: copy it on Blizzard's page first (32 letters and digits).")
+            return
+        if key == "api_secret" and text == self.vars["api_client"][0].get().strip():
+            self.prices_note.set("That's the client ID. Click Show Secret on Blizzard's page and copy the secret.")
+            return
+        self.vars[key][0].set(text)
+        if key == "api_secret":
+            self.clipboard_clear()      # the secret doesn't stay behind
+        if all(self.vars[k][0].get().strip() for k in ("api_client", "api_secret")):
+            self._test_prices_key()
+        else:
+            self.prices_note.set("Now the secret." if key == "api_client" else "Now the client ID.")
+
     def _test_prices_key(self):
+        """Test the key; when it works, save it and start."""
         client, secret = (self.vars[k][0].get().strip() for k in ("api_client", "api_secret"))
         self.prices_test.configure(state="disabled")
         self.prices_note.set("Asking Blizzard...")
@@ -2247,11 +2302,19 @@ class App(tk.Tk):
             try:
                 return blizzard_prices.test_key(client, secret)
             except Exception as e:  # noqa: BLE001
-                return f"The test failed ({type(e).__name__})."
+                return False, f"The test failed ({type(e).__name__})."
 
-        def done(text):
+        def done(result):
+            works, text = result
             self.prices_note.set(text)
             self.prices_test.configure(state="normal")
+            if works:
+                s = self.settings
+                s.api_prices, s.api_client, s.api_secret = True, client, secret
+                s.save()
+                self.vars["api_prices"][0].set(True)
+                self._update_prices()
+                self._show_prices_state()
         self._in_background(work, done)
 
     def _update_prices(self):
@@ -2302,7 +2365,7 @@ class App(tk.Tk):
         t = blizzard_prices.updated(self.con, self.realm) if self.realm else None
         self.scan_note.set(f"Blizzard prices: {ago(t)}" if t and s.api_prices else "")
         if not s.api_prices:
-            text = "Off."
+            text = "Prices from Blizzard are off."
         elif not (s.api_client and s.api_secret):
             text = "Enter your client ID and secret to start."
         else:
@@ -2694,7 +2757,8 @@ class App(tk.Tk):
         for key in ("realized", "week"):        # green when you're up, red when you're down
             val = s[key] or 0
             self.card_values[key].configure(foreground=ACCENT if val > 0 else RED if val < 0 else FG)
-        self.cards["held"].set(f"{money(s['held_cost'], True)} / {money(s['held_value'], True)}")
+        self.cards["held"].set(f"{money(s['held_cost'], True)} / "
+                               + (money(s["held_value"], True) if s["held_value"] or not s["held_cost"] else "?"))
         self.cards["st"].set("-" if s["sell_through"] is None else f"{s['sell_through']:.0%}")
         self.cards["scan"].set(ago(s["last_scan"]["t"]) if s["last_scan"] else "never")
         self.cards["tracked"].set(f"{s['tracked']:,}")
@@ -2747,8 +2811,11 @@ class App(tk.Tk):
         ]
         first_todo = next((i for i, (done, _) in enumerate(steps) if not done), None)
         for i, (done, text) in enumerate(steps):
-            tag = "done" if done else ("now" if i == first_todo else "todo")
-            t.insert("end", ("✓ " if done else "→ " if i == first_todo else "• ") + text + "\n\n", tag)
+            if not done:
+                t.insert("end", ("→ " if i == first_todo else "• ") + text + "\n", "now" if i == first_todo else "todo")
+        n_done = sum(1 for done, _ in steps if done)
+        if n_done:
+            t.insert("end", f"✓ {n_done} of {len(steps)} steps done", "done")
         t.configure(state="disabled")
 
     def _fill_top_deals(self):
@@ -2786,8 +2853,8 @@ class App(tk.Tk):
             if iid in falling and iid not in hot:
                 name += f"  - price falling ({falling[iid]:.0%} in 3 days)"
             note = notes.get(iid, "")
-            rows.append(((name, led.held, f"{age:.1f}" + (" (slow!)" if slow else ""), money(cost), money(fair),
-                          money(floor), money(target), money(unreal, True), led.last_expired_streak, note),
+            rows.append(((name, led.held, f"{age:.1f}" + (" (slow!)" if slow else ""), money(cost), money(fair) if fair else "-",
+                          money(floor), money(target), money(unreal, True) if fair else "-", led.last_expired_streak, note),
                          (led.name.lower(), led.held, age, cost, fair, floor, target, unreal, led.last_expired_streak,
                           note.lower()),
                          "deal" if iid in hot else ("bad" if unreal < 0 or slow or iid in falling else None)))
@@ -2823,13 +2890,14 @@ class App(tk.Tk):
         if not rows:
             self.aging_info.set("Aging stock: nothing held for over a week.")
             return
-        diff = tot["worth"] - tot["paid"]
+        diff = tot["worth"] - sum(r["paid"] * r["held"] for r in rows if r["now"])      # only items with a price
         oldest = ", ".join(f"{r['name']} ({r['age']:.0f} d, "
                            + (f"now {money(r['now'])} vs paid {money(r['paid'])}" if r["now"] else "no price yet")
                            + ")" for r in rows[:3])
         unknown = f" ({tot['unknown']} without a price yet)" if tot["unknown"] else ""
         self.aging_info.set(f"Aging stock: {tot['items']} items held over a week, paid {money(tot['paid'])}, "
-                            f"worth {money(tot['worth'])} after the cut today ({money(diff, True)}){unknown}. "
+                            + ("today's prices unknown: do a Full scan in game. " if tot["unknown"] == tot["items"] else
+                               f"worth {money(tot['worth'])} after the cut today ({money(diff, True)}){unknown}. ") +
                             f"Oldest: {oldest}. Sell these or take them to a merchant.")
 
     def _fill_hist(self):
