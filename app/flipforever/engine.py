@@ -518,6 +518,7 @@ class ItemLedger:
     deposits_lost: int = 0
     posted_units: int = 0
     deposits_paid: int = 0
+    dep_unit: float | None = None   # deposit per unit of the latest posting (it depends on the auction length)
     profit: int = 0
     other_income: int = 0     # sales with no known buy price (loot, stock from before tracking)
     ratios: list = field(default_factory=list)        # realized unit price / expected
@@ -586,6 +587,8 @@ def build_ledger(con, realm, char: str | None = None) -> Ledger:
             led.open_posts.append([q, p, dep, t])
             led.posted_units += q
             led.deposits_paid += dep
+            if q:
+                led.dep_unit = dep / q
             trades.append((t, "Posted", name, q, p, -dep if dep else None, ev["char"]))
         elif e == "invoice":
             gross, cut = int(ev["gross"] or 0), int(ev["cut"] or 0)
@@ -819,7 +822,7 @@ def recommend(settings: Settings, model: dict, learned: Learned, ledger: Ledger,
         p, _obs = learned.item_sell.get(iid, (_liquidity_prior(m), 0))
         p_ev = 1 - (1 - p) ** 3                  # sells within 3 postings
         cycles = p_ev / p if p > 0 else 3
-        dep_unit = (led.deposits_paid / led.posted_units) if led and led.posted_units else expected * settings.deposit_pct
+        dep_unit = led.dep_unit if led and led.dep_unit is not None else expected * settings.deposit_pct
         # the deposit comes back when the item sells: only postings that expire lose it
         net = p_ev * expected * (1 - cut) - (cycles - p_ev) * dep_unit
         margin = margin_base + min(0.25, m.volatility * 0.5) + learned.item_margin_adj.get(iid, 0.0)
@@ -915,8 +918,8 @@ def planner_context(settings: Settings, learned: Learned, ledger: Ledger, holder
     for iid, led in ledger.items.items():
         if not isinstance(iid, int) or iid < 0:
             continue
-        if led.posted_units:
-            dep[iid] = led.deposits_paid / led.posted_units
+        if led.dep_unit is not None:
+            dep[iid] = led.dep_unit
         if len(led.days_to_sell) >= 2:
             own[iid] = statistics.median(led.days_to_sell)
     for iid, led in holder.items.items():

@@ -15,6 +15,9 @@ Use this list to confirm everything works on a live client. For anything that fa
 8. Open your mailbox after a sale: one summary line in chat, and a **Collect auction gold** button beside the mailbox that takes the gold from the sale mails only.
 9. With your own auctions up, open the auction house after a scan: if someone listed cheaper, one chat line names the biggest undercut, and the Overview shows "Your auctions: N up". (Tests the owned-auctions API and its unit prices.)
 
+9b. Sell tab of the auction house: the three auction lengths read 2, 8 and 24 hours, and the deposit in an item's tooltip matches the one the game shows.
+9c. Open the mailbox with an expired auction in it, then `/reload`: the app's trade history lists it as Expired.
+
 ## Combat helper
 10. Show the combat helper (FlipForever window), set a key, and fight a mob: each press casts and the icon moves on. (Tests the secure step button in combat.)
 11. With no target, press the key: it picks the nearest enemy.

@@ -13,14 +13,17 @@ Rules for each block:
 6. Betas `2.8.1-beta.N`, bundled, one a day at most. No stable without the owner. Never touch game files while WoW runs.
 7. End: schedule the next block 25 minutes after this block's start. Around 300k context, hand over to a fresh session.
 
-Weekly plan: 51% at 22 Dec 22:00, 0.54% an hour up to 100% on Sat 26 Dec 14:00. A block costs about 1% (the week is shared with
+Weekly plan: 67% at 23 Dec 03:35, 0.4% an hour up to 100% on Sat 26 Dec 14:00. A block costs about 1% (the week is shared with
 the other projects), so the next block waits until the plan has caught up with the use.
 
 Open bugs found (take these first):
-- none
+- Login recap and relisting look for "sold" lines from chat, which this client never sends (none in 824 real log lines);
+  let them use the sale mail ("invoice") too.
+- Setting "Auction duration" (app) still defaults to 2, chosen when that was thought to be 24 hours; it is 8.
 
 ## Log
 | Start | Done | Tests | Next |
 |---|---|---|---|
 | 22 Dec 21:59 | Income breakdown: repair and junk mix-up, wrong last week, clock change, old weeks in the app | Addon tests, app opens with every tab; not tried in game | Talent reset countdown |
 | 22 Dec 22:24 | Talent reset month kept, professions in every game language, skill-up crafts up to the cap | Addon tests; not tried in game | UI pass: check step 2 onwards against the code |
+| 23 Dec 03:30 | Owner request: market and tools research (MARKET_RESEARCH.md); real auction lengths and deposits; expired auctions from the mail | Addon tests, app opens with every tab; not tried in game | Sale mail in the login recap and relisting |

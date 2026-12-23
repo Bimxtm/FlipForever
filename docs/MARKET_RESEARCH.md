@@ -1,0 +1,53 @@
+# Market and tools research (23 Dec 2026)
+
+What the WoW: Forever auction house does, what other tools offer, and what that means for FlipForever.
+"Checked" means seen in our own recorded auctions; the rest is what the named sites report.
+
+## How the market works
+| Topic | Finding | Source |
+|---|---|---|
+| Auction lengths | 2, 8 and 24 hours | Wowhead, Umbral Market, Forever Guides |
+| Deposit | 5% / 20% / 60% of the merchant price, returned on a sale, lost on expiry or cancel | same; **checked**: the same stack cost 10c at length 1 and 40c at length 2 |
+| Smallest deposit | 1 copper since about 18 Nov (1 silver before) | Wowhead, wowfah |
+| Cut | 5% at faction houses, 15% at the neutral Blackwater house; not published by Blizzard | wowfah, Forever Guides |
+| Shared houses | One house per ruleset, faction and region, so many buyers and price gaps that close within hours | Forever Guides, warcraftmaps |
+| Outcomes | 60% sold, 21% expired, 19% cancelled over 108,901 postings | wowfah |
+| Price age | Large houses: about 3% off after an hour, 8% after a day. Small houses: often over 10% after a day | Umbral Market (own measurement) |
+| Crafting | Alchemy first, tailoring second on EU houses (23 Dec) | wowfah |
+| Risks | Items made soulbound by hotfixes, bulk buyouts that fake a price rise | warcraftmaps, wofwforever |
+
+No source showed a proven raid-reset or weekend price cycle.
+
+## Other tools
+| Tool | Strong points | Price data |
+|---|---|---|
+| TradeSkillMaster | Groups and rules for posting, cancelling and buying; sniper; crafting queue; regional sale rate | Its desktop app and account |
+| Auctionator | Quick to learn, shopping lists, undercut tab, warns about odd prices | Own scans |
+| Auctioneer | Batch posting, resale, disenchant and vendor searches | Own scans |
+| AHledger, wowfah, Umbral Market | Prices of every house, history, sold per day, alerts, bid snipes | Shared scans or Blizzard's web API |
+| Naowh Forever, Forever Profiteer | Ready price tables for every house | Blizzard auction data |
+
+FlipForever already has undercut checks, vendor flips, disenchant values, crafting profit, sell speed, watch lists, flood
+warnings, profit tracking and learning from your own sales. The clear gap: prices stand still between your own scans.
+
+## What changed because of this
+- Auction lengths and deposits were wrong (12, 24 and 48 hours, doubling). 101 of 125 recorded postings were up for only 2 hours.
+- Expired auctions were never recorded, so sell chances only learned from sales. They are now read from the mail.
+
+## Ideas, not built
+- Prices between scans from Blizzard's web API. Reports conflict on whether Forever auction data is available: test first.
+  It needs a developer key, and data may be kept for 30 days at most.
+- Comparing houses, with the 15% cut at Blackwater.
+- Auctions ending soon with a low bid.
+
+## Sources
+- https://www.wowhead.com/forever/news/auction-house-minimum-deposit-reduced-to-1-copper-in-wow-forever-383917
+- https://umbralmarket.com/forever/auction-houses and https://umbralmarket.com/forever/addons
+- https://theforeverguides.com/gold-making/auction-house/
+- https://wowfah.com/guides/wow-forever-auction-house-changes, https://wowfah.com/guides/how-to-make-gold-wow-forever-auction-house
+  and https://wowfah.com/guides/best-auction-house-addons-wow-forever
+- https://warcraftmaps.com/guides/auction-house-flipping
+- https://wofwforever.com/en/guides/wow-forever-gold-making-guide/
+- https://foreverbase.org/en/addons/catalog/tsm/, https://mmonster.co/wow-forever/guides/addons/auctionator, https://ahledger.com
+- https://us.forums.blizzard.com/en/blizzard/t/wow-forever-api-what-works-so-far-plus-a-ts-client/60334 and
+  https://github.com/jkc-be/goldbook/issues/67 (web API, conflicting)

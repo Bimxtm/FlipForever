@@ -375,6 +375,7 @@ end
 
 local SOLD = formatToPattern(_G.ERR_AUCTION_SOLD_S)
 local EXPIRED = formatToPattern(_G.ERR_AUCTION_EXPIRED_S)
+local EXPIRED_MAIL = formatToPattern(_G.AUCTION_EXPIRED_MAIL_SUBJECT or "Auction expired: %s")
 
 FF:On("CHAT_MSG_SYSTEM", function(msg)
   if type(msg) ~= "string" or (issecretvalue and issecretvalue(msg)) then return end  -- hidden text (e.g. in fights)
@@ -390,11 +391,32 @@ FF:On("CHAT_MSG_SYSTEM", function(msg)
 end)
 
 -- Mail invoices carry the exact sale price; record each once.
+-- Expired auctions: this client does not always announce them in chat, but each comes back by mail.
+-- shortcut: identical stacks that expire within the hour count once, like invoices; count them apart
+-- when mails carry an ID
+local function scanExpired(i, now)
+  local _, _, _, subject, _, _, daysLeft = GetInboxHeaderInfo(i)
+  if type(subject) ~= "string" or (issecretvalue and issecretvalue(subject)) then return end
+  if not subject:match(EXPIRED_MAIL) or not GetInboxItem then return end
+  local name, id, _, count = GetInboxItem(i, 1)
+  if not (name and id) then return end                 -- already emptied, or not loaded yet
+  local received = now - math.floor((30 - (daysLeft or 30)) * 86400)
+  local hour, seen = math.floor(received / 3600), FlipForeverDB.seenInvoices
+  local base = "expired|" .. id .. "|" .. (count or 1) .. "|"
+  if seen[base .. hour] or seen[base .. (hour - 1)] or seen[base .. (hour + 1)] then return end
+  seen[base .. hour] = now
+  for _, e in ipairs(FF:DB().log) do                   -- chat did announce this one
+    if e.e == "expired" and not e.mail and e.id == id and math.abs((e.t or 0) - received) < 3600 then return end
+  end
+  FF:Log({ e = "expired", name = name, id = id, q = count or 1, t = received, mail = true })
+end
+
 local function scanInvoices()
   if not GetInboxNumItems or not GetInboxInvoiceInfo then return end
   local seen = FlipForeverDB.seenInvoices
   local now = time()
   for i = 1, GetInboxNumItems() do
+    pcall(scanExpired, i, now)
     local invoiceType, itemName, _, bid, _, deposit, consignment, _, _, _, count = GetInboxInvoiceInfo(i)
     if invoiceType == "seller" and itemName and bid then
       local daysLeft = select(7, GetInboxHeaderInfo(i)) or 30

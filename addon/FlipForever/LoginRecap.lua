@@ -5,7 +5,7 @@ local FF = FlipForever
 local R = {}
 FF.LoginRecap = R
 
-local HOURS = { [1] = 12, [2] = 24, [3] = 48 }
+local HOURS = FF.Trader.HOURS
 local MIN_AWAY = 15 * 60 -- shorter breaks (a reload, a quick relog) get no recap
 
 function R:Enabled() return FlipForeverDB ~= nil and FlipForeverDB.settings.loginRecap ~= false end

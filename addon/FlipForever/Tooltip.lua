@@ -67,7 +67,7 @@ function TT:Lines(itemID)
     local ok, lines = pcall(FF.ExpirySaver.TooltipLines, FF.ExpirySaver, itemID)
     for _, l in ipairs(ok and lines or {}) do out[#out + 1] = l end
   end
-  -- at the auction house: what posting one costs in deposit for 12, 24 and 48 hours (switch depositTooltip)
+  -- at the auction house: what posting one costs in deposit for 2, 8 and 24 hours (switch depositTooltip)
   if #out > 0 and TT:AHOpen() then   -- only for items FlipForever knows something about
     local ok, l = pcall(TT.DepositLine, TT, itemID)
     if ok and l then out[#out + 1] = l end
@@ -177,17 +177,16 @@ end
 
 function TT:DepositEnabled() return FlipForeverDB ~= nil and FlipForeverDB.settings.depositTooltip ~= false end
 
-local MULT = { 1, 2, 4 }   -- the deposit doubles with each longer duration (12h, 24h, 48h)
-
 -- deposit for one unit per duration: your own last posting of it, else the game's figure for
--- commodities, else the usual 15% of the merchant price per 12 hours. Returns {d12, d24, d48}, source
+-- commodities, else the usual share of the merchant price. Returns {d2, d8, d24}, source
 function TT:Deposits(itemID)
+  local weight = FF.Trader.DEPOSIT_WEIGHT
+  local function each(base) return { math.ceil(base * weight[1]), math.ceil(base * weight[2]), math.ceil(base * weight[3]) } end
   local log = FF:DB().log or {}
   for i = #log, 1, -1 do
     local e = log[i]
     if e.e == "post" and e.id == itemID and (e.dep or 0) > 0 and (e.q or 0) > 0 then
-      local base = e.dep / e.q / (MULT[e.dur or 2] or 2)
-      return { math.ceil(base), math.ceil(base * 2), math.ceil(base * 4) }, "own"
+      return each(e.dep / e.q / (weight[e.dur or 2] or 4)), "own"
     end
   end
   local AH = C_AuctionHouse
@@ -201,15 +200,14 @@ function TT:Deposits(itemID)
   end
   local vendor = FF:VendorPrice(itemID)
   if not vendor or vendor <= 0 then return nil end
-  local base = vendor * 0.15
-  return { math.ceil(base), math.ceil(base * 2), math.ceil(base * 4) }, "vendor"
+  return each(vendor * FF.Trader.DEPOSIT_RATE), "vendor"
 end
 
 function TT:DepositLine(itemID)
   if not self:DepositEnabled() then return nil end
   local d = self:Deposits(itemID)
   if not d then return nil end
-  return { FF:T("  deposit 12/24/48h (each)"), ("%s / %s / %s"):format(FF:Money(d[1]), FF:Money(d[2]), FF:Money(d[3])) }
+  return { FF:T("  deposit 2/8/24h (each)"), ("%s / %s / %s"):format(FF:Money(d[1]), FF:Money(d[2]), FF:Money(d[3])) }
 end
 
 function TT:Upgrade(itemID)

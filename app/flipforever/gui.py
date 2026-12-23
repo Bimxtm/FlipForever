@@ -2099,7 +2099,7 @@ class App(tk.Tk):
         add("Max items on a shopping list", "max_plan_items", width=12)
         add("Ignore items worth less than", "min_value_copper", width=12, hint="copper (100 = 1 silver)")
         section("Auction house: selling")
-        add("Auction duration", "duration", "combo", 10, ["1", "2", "3"], "1 = 12h, 2 = 24h, 3 = 48h")
+        add("Auction duration", "duration", "combo", 10, ["1", "2", "3"], "1 = 2h, 2 = 8h, 3 = 24h")
         add("Also post my farmed loot", "sell_farmed", "bool", hint="items you didn't flip get posted at fair value (floor 75%)")
         add("Daily profit goal", "goal_day_gold", width=12, hint="gold; progress under Last 7 days on the Dashboard (0 = off)")
         add("Weekly profit goal", "goal_week_gold", width=12, hint="gold; 0 = off")

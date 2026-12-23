@@ -7,6 +7,11 @@ local AH = C_AuctionHouse
 local T = { mode = nil, state = "idle" }
 FF.Trader = T
 
+-- WoW: Forever's three auction lengths are 2, 8 and 24 hours; the deposit is 5%, 20% and 60% of the
+-- merchant price (seen in real postings: the same stack cost 4 times as much at length 2)
+T.HOURS = { 2, 8, 24 }
+T.DEPOSIT_RATE, T.DEPOSIT_WEIGHT = 0.05, { 1, 4, 12 }
+
 local SEARCH_TIMEOUT = 8
 
 local function plan() return FF:Plan() end
@@ -14,18 +19,21 @@ local function owned(row) return row.containsOwnerItem or row.containsAccountIte
 
 local function durationSetting(id)
   local p = plan()
-  local base = (p and p.duration) or 2 -- 1 = 12h, 2 = 24h, 3 = 48h
+  local base = (p and p.duration) or 2 -- 1 = 2h, 2 = 8h, 3 = 24h
   if not id or FlipForeverDB.settings.autoDuration == false then return base end
-  -- by sell speed: the deposit grows with the duration, so fast sellers go up for 12 hours
-  -- (cheapest, and they sell before it ends) and slow ones get longer to find a buyer
+  -- by sell speed: the deposit grows with the duration, so only what sells several times an hour goes
+  -- up for 2 hours, and slow sellers get the full day to find a buyer
   return T:DurationFor(id, base)
 end
 
 function T:DurationFor(id, base)
   local perDay = FF.Planner and FF.Planner:SellsPerDay(id)
   if not perDay then return base or 2 end
-  if perDay >= 12 then return 1 end
-  if perDay >= 3 then return 2 end
+  if perDay >= 72 then return 1 end
+  if perDay >= 12 then return 2 end
+  -- 24 hours cost 60% of the merchant price: too much to risk on something worth little more than that
+  local price, vendor = FF:PriceOf(id), FF:VendorPrice(id)
+  if price and vendor and vendor * T.DEPOSIT_RATE * T.DEPOSIT_WEIGHT[3] > price * 0.15 then return 2 end
   return 3
 end
 
@@ -825,7 +833,7 @@ function T:UndercutOn() return FlipForeverDB.settings.undercutFix ~= false end
 -- returns act, reason, newPrice
 function T:UndercutDecision(u, anchor, cheaperQty, perDay, floor, cut, newDep, cancelCost)
   if not anchor or anchor >= u.mine then return false, "cheapest" end
-  local hours = (u.timeLeft or 48 * 3600) / 3600
+  local hours = (u.timeLeft or 24 * 3600) / 3600
   if hours < 1 then return false, "ends" end
   local price = anchor - 1
   if FlipForeverDB.settings.silverOnly and u.commodity then price = math.floor(price / 100) * 100 end
@@ -849,11 +857,11 @@ function T:RepostDeposit(u)
   for i = #log, 1, -1 do
     local e = log[i]
     if e.e == "post" and e.id == u.id and e.dep and (e.q or 0) > 0 then
-      return math.ceil(e.dep / e.q * (u.qty or 1))
+      return math.ceil(e.dep / e.q / (T.DEPOSIT_WEIGHT[e.dur or 2] or 4) * T.DEPOSIT_WEIGHT[d] * (u.qty or 1))
     end
   end
   local vendor = FF:VendorPrice(u.id)
-  return vendor and math.ceil(vendor * (u.qty or 1) * 0.3) or 0
+  return vendor and math.ceil(vendor * (u.qty or 1) * T.DEPOSIT_RATE * T.DEPOSIT_WEIGHT[d]) or 0
 end
 
 -- what to post again after the mail comes back: { [itemID] = { t, price } } per character

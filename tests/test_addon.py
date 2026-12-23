@@ -2203,8 +2203,16 @@ assert _pc["Altchar"]["realized"] == 128 and _pc["Altchar"]["sold"] == 1 and "De
 lua.execute("""
 local T, P = FlipForever.Trader, FlipForever.Planner
 local oldSpeed, oldCalc = P.SellsPerDay, C_AuctionHouse.CalculateCommodityDeposit
-P.SellsPerDay = function(_, id) return ({ [1] = 30, [2] = 5, [3] = 0.5 })[id] end
+P.SellsPerDay = function(_, id) return ({ [1] = 100, [2] = 20, [3] = 0.5, [5] = 0.5 })[id] end
 DUR = T:DurationFor(1, 2) .. T:DurationFor(2, 2) .. T:DurationFor(3, 2) .. T:DurationFor(4, 2)
+-- close to the merchant price, the 24 hour deposit is not worth it
+local oldPrice, oldVendor = FlipForever.PriceOf, FlipForever.VendorPrice
+FlipForever.PriceOf = function() return 107 end
+FlipForever.VendorPrice = function() return 50 end
+DUR_CHEAP = T:DurationFor(5, 2)
+FlipForever.VendorPrice = function() return 5 end
+DUR_DEAR = T:DurationFor(5, 2)
+FlipForever.PriceOf, FlipForever.VendorPrice = oldPrice, oldVendor
 USED = nil
 C_AuctionHouse.CalculateCommodityDeposit = function(id, d, q) USED = d return 10 end
 FlipForeverDB.settings.autoDuration = nil
@@ -2216,7 +2224,24 @@ OFF = USED
 FlipForeverDB.settings.autoDuration = nil
 P.SellsPerDay, C_AuctionHouse.CalculateCommodityDeposit = oldSpeed, oldCalc
 """)
-print("durations (30/day, 5/day, 0.5/day, unknown):", L("DUR"), "| deposit asked for duration", L("AUTO"), "| switched off:", L("OFF"))
+print("durations (100/day, 20/day, 0.5/day, unknown):", L("DUR"), "| deposit asked for duration", L("AUTO"), "| switched off:", L("OFF"))
+lua.execute("""
+-- a repost without the game's own figure: the last posting's deposit, scaled to the new length
+local T, FF = FlipForever.Trader, FlipForever
+local calc, vp = C_AuctionHouse.CalculateCommodityDeposit, FF.VendorPrice
+C_AuctionHouse.CalculateCommodityDeposit = nil
+FlipForeverDB.settings.autoDuration = false        -- the plan's length (2)
+local log = FF:DB().log
+log[#log + 1] = { e = "post", id = 987655, q = 4, dep = 10, dur = 1 }
+REPOST = T:RepostDeposit({ id = 987655, qty = 4 })
+table.remove(log)
+FF.VendorPrice = function() return 50 end
+REPOST = REPOST .. ":" .. T:RepostDeposit({ id = 987655, qty = 4 })
+FlipForeverDB.settings.autoDuration = nil
+C_AuctionHouse.CalculateCommodityDeposit, FF.VendorPrice = calc, vp
+""")
+assert L("REPOST") == "40:40", L("REPOST")          # Sweet Nectar x4 in game: 10c for 2 hours, 40c for 8
+assert L("DUR_CHEAP") == 2 and L("DUR_DEAR") == 3
 assert L("DUR") == "1232" and L("AUTO") == 1 and L("OFF") == 2
 
 # --- combat helper smart mode: cooldowns go first when ready, the rest only moves on after a cast
@@ -4510,7 +4535,7 @@ TT.AHOpen, FF.VendorPrice, C_AuctionHouse = oldAH, oldVP, oldCAH
 DEPT = table.concat(r, "#")
 """)
 print("deposit tooltip:", L("DEPT"))
-assert L("DEPT") == "none#15,30,60,vendor#20,40,80,own#line#none", L("DEPT")
+assert L("DEPT") == "none#5,20,60,vendor#10,40,120,own#line#none", L("DEPT")
 
 # sell-now signal (switch sellNow / app sell_now): held items whose cheapest listing is 25%+ above usual
 lua.execute("""
@@ -7244,4 +7269,42 @@ _day = __import__("datetime").date
 assert _engine.money_breakdown(_mc, _day(2026, 12, 7)) == []   # an earlier week is not "this week"
 _mb = _engine.money_breakdown(_mc, _day(2026, 12, 6))
 assert [(r["char"], r["income"], r["spending"], r["net"], r["top_in"], r["top_out"]) for r in _mb] == [("Spender", 60000, 30000, 30000, "Mail", "Auction house")], _mb
+# --- expired auctions are read from the mail (this client does not announce them in chat)
+lua.execute("""
+local FF = FlipForever
+local old = { GetInboxNumItems, GetInboxHeaderInfo, GetInboxItem, GetInboxInvoiceInfo, FF.DB, time }
+local log = {}
+local db = setmetatable({ log = log }, { __index = old[5](FF) })
+FF.DB = function() return db end
+local base, off = 1800 + math.floor(time() / 3600) * 3600, 0
+time = function() return base + off end
+local mails = {
+  { "Auction expired: Tin Ore (7)", 29.9, "Tin Ore", 2771, 7 },
+  { "Auction expired: Silk Cloth", 29.9, "Silk Cloth", 4306, 20 },
+  { "Auction cancelled: Wool Cloth", 29.9, "Wool Cloth", 2592, 5 },
+  { "Auction expired: Emptied", 29.9 },
+}
+GetInboxNumItems = function() return #mails end
+GetInboxHeaderInfo = function(i) return nil, nil, "Auction House", mails[i][1], 0, 0, mails[i][2], 1 end
+GetInboxItem = function(i) return mails[i][3], mails[i][4], nil, mails[i][5] end
+GetInboxInvoiceInfo = function() return nil end
+log[1] = { e = "expired", id = 4306, t = time() - 8640 }   -- chat did announce the silk
+Fire("MAIL_INBOX_UPDATE")
+Fire("MAIL_INBOX_UPDATE")
+off = 600
+Fire("MAIL_INBOX_UPDATE")
+EXPM = #log .. ":" .. log[2].e .. ":" .. log[2].id .. ":" .. log[2].q .. ":" .. math.floor((base - log[2].t) / 360 + 0.5)
+GetInboxNumItems, GetInboxHeaderInfo, GetInboxItem, GetInboxInvoiceInfo, FF.DB, time = old[1], old[2], old[3], old[4], old[5], old[6]
+""")
+print("expired by mail:", L("EXPM"))
+assert L("EXPM") == "2:expired:2771:7:24", L("EXPM")
+
+# the planner uses the latest posting's deposit: lengths differ 12 times in price
+_dc = _sqlite3.connect(":memory:")
+_dc.row_factory = _sqlite3.Row
+_dc.executescript(_store.SCHEMA)
+for _t, _dep in ((1000, 10), (2000, 40)):
+    _dc.execute("INSERT INTO events (realm, char, t, e, id, name, q, p, dep) VALUES ('R', 'C', ?, 'post', 1708, 'Sweet Nectar', 4, 107, ?)", (_t, _dep))
+_dl = _engine.build_ledger(_dc, "R")
+assert _dl.items[1708].dep_unit == 10 and _dl.items[1708].deposits_paid == 50
 print("ALL ADDON TESTS PASSED")

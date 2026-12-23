@@ -3,7 +3,12 @@
 All notable changes to FlipForever. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- Auction length by sell speed: WoW: Forever's lengths are 2, 8 and 24 hours, not 12, 24 and 48. Items that used to go up for the shortest length mostly ran for only 2 hours. Now only very fast sellers (72 or more a day) go up for 2 hours, fast ones (12 or more) for 8 and the rest for 24, or 8 when the 24 hour deposit is too high for the item's price.
 ### Fixed
+- Expired auctions are read from the mail. They were not recorded before, so sell chances, the pause for items that keep expiring, the expiry saver and relisting only knew about sales.
+- Deposits: tooltips, reposts and buying limits use the real shares of the merchant price (5%, 20% and 60%), and buying uses your latest posting's deposit.
+- Login recap: works out which auctions ended with the real auction lengths.
 - Income breakdown: junk sold while repairing at the same merchant is counted as a sale, not as repair income; guild bank repairs no longer mark your own next expense as a repair.
 - `/ff money last` says nothing was recorded when there is no last week, instead of showing this week again. A character not played last week no longer shows an older week as last week.
 - The week always starts on Monday, also on the evening after a clock change.
